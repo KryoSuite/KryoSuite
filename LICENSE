@@ -1,0 +1,41 @@
+KryoSuite - public test version
+
+Copyright 2026 KryoWare. All rights reserved.
+
+This version is for everyone who wants to try KryoSuite.
+
+You may:
+- download it from this page, install it on your own PCs, use it and test it,
+- read the parts of its code that the setup puts on your PC.
+
+Please don't publish copies of it, neither the setup file nor its code. Send
+people a link to this page instead.
+
+The setup of version 0.2.25 still carries an older text that speaks of a
+"private test version" for "invited testers". If you got it from this page, you
+count as invited, and the text here comes first.
+
+What you make with KryoSuite is yours. The models and makers you download have
+licences of their own; KryoSuite shows them before the download.
+
+KryoSuite comes as it is, without any warranty. It is a beta: keep copies of
+files that matter to you.
+
+Planned: with the release of the source code, KryoSuite's own code gets the GNU
+General Public License, version 3 or later. It doesn't have it yet.
+
+Exception: four files that work inside ComfyUI and Blender
+
+These files already have the GNU General Public License, version 3 or later:
+kryo_detail.py, kryo_trellis1.py, kryo_outline.py and blender_tools.py. The
+setup holds them as readable source. The rules above don't limit what that
+licence lets you do with them. Its text:
+https://www.gnu.org/licenses/gpl-3.0.html, or licenses/GPL-3.0.txt in
+KryoSuite's folder.
+
+Parts made by others
+
+These rules are only for KryoSuite's own code. Parts made by others keep their
+own licences, and nothing here takes away a right that those licences give you.
+They are listed in THIRD_PARTY_NOTICES.md, with the full texts beside it, in the
+folder "licenses" of KryoSuite.
