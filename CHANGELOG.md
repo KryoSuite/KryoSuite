@@ -2,6 +2,18 @@
 
 All releases of KryoSuite, newest first. The form follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions count up as in [Semantic Versioning](https://semver.org/) and start with 0 while KryoSuite is a beta.
 
+## [0.2.28] - 2027-01-02
+
+**Two repairs: the preview beside the chat goes where you put it, and searching for a model finds and shows it.** Everything else is 0.2.27.
+
+### Fixed
+
+- The preview beside the chat was stuck near the top in KryoSuite's own look: its handle moved only a little, and in a low or narrow window it was missing. Now it is always there. Drag it up or down and the preview stays where you let go; the box above it fills the space. Double-click: normal size. KryoSuite remembers the place.
+- Add features, your own chat model: "Look at it" often seemed to do nothing. Many pages with a good model were refused because of one small extra file beside it. Now every size on the page is shown, also models that come in two parts.
+- Every size on a page has its own line: how large the whole download is, and a green, yellow or red light with the reason. The one that suits your PC best is marked, and you can choose any other.
+- "Look at it" always opens the page, right where you clicked. If KryoSuite can't run what is there, you see the files and one plain line why. If it isn't sure, it says so and you decide. Models made for another program stand further down, marked.
+- The search understands a size in any spelling and any order, for example "qwen4 iq3_xxs heretic-v3" or "q4km", marks the pages that have it and chooses it for you. If nothing has all your words, it shows the closest ones and says so.
+
 ## [0.2.27] - 2027-01-01
 
 **The first version for everybody.** KryoSuite is now free software under the GNU General Public License, version 3 or later, and its source code is public. It stays a beta: everybody who uses it is a tester. The versions before could be downloaded, but their source code wasn't public.

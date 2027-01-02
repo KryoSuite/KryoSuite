@@ -2,6 +2,12 @@
 
 Things that could have been decided another way. Tell us when you'd like one of them different.
 
+## New in 0.2.28
+
+- "Look at it" opens every model page, also one KryoSuite can't use. It says why, and you decide. Before, such a page was refused.
+- Every size on a page can be chosen, also one marked red as too big for your PC.
+- When no model has all the words you typed, the closest ones are shown, and it says so.
+
 ## New in 0.2.27
 
 - Modes got clearer names: Priority (AI, Shared), Method (Chat, Workflow, Plan), Harness. Typing the old words still works.

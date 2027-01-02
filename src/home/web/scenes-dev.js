@@ -388,25 +388,33 @@ function field(g,smooth){const W=2048,H=512,big=1e6,src=g.getImageData(0,0,2048,
     if (side || !q('#panel')) return; side = document.createElement('div'); side.id = 'kd-side'; side.innerHTML = '<section class="kd-pane"><h2>Cards</h2><div class="bars"></div><div class="speed"><span>Last answer</span><small></small></div></section><section class="kd-pane"><h2>Work</h2><ul></ul></section>';
     q('#panel').prepend(side); edge(); said = ''; cards(); tick = setInterval(() => dressed ? beat() : document.body.classList.contains('magic') || cards(), 400);
   }
-  // The edge under Cards and Work: up = the preview gets taller, down = they come back. Remembered; double-click or Home = normal
+  // The edge above the preview: always there, in every look and window. It goes from the very top down to a small rest of the preview. Remembered; double-click or Home = normal
   function edge() {
     const g = document.createElement('div'), KEY = 'panelSide', B = document.body; g.id = 'pv-grip'; g.tabIndex = 0; g.setAttribute('role', 'separator'); g.setAttribute('aria-orientation', 'horizontal'); g.setAttribute('aria-label', 'Height of the preview');
-    g.title = 'Drag up to make the preview taller, down to make it smaller. Double-click: normal size. Arrow keys work too.'; side.after(g);
+    g.title = 'Drag up or down to put the preview where you want it. Double-click: normal size. Arrow keys work too.'; side.after(g);
     // pulled up, a strip with its name and a button stays there, so there is always a way back to be seen
     const LOW = 34, strip = document.createElement('div'), back = document.createElement('button'), word = document.createElement('span'); strip.id = 'kd-back'; word.textContent = 'Cards and Work'; back.type = 'button'; back.textContent = 'Bring back'; back.title = 'Shows Cards and Work in full again, the preview goes back to its normal height'; strip.append(word, back); side.append(strip); back.addEventListener('click', e => { e.stopPropagation(); keep(null); });
     const panes = [...side.querySelectorAll('.kd-pane')], full = () => { const r = panes.map(p => p.getBoundingClientRect()).filter(x => x.height); return r.length ? Math.round(Math.max(...r.map(x => x.bottom)) - Math.min(...r.map(x => x.top))) : 0; };
-    const set = h => { const n = h === null || h >= full() - 6; if (!n) h = Math.max(LOW, h); side.classList.toggle('sized', !n); side.style.height = n ? '' : h + 'px'; B.classList.toggle('sidefold', !n && h < 60); g.setAttribute('aria-valuenow', Math.round(n ? full() : h)); return n ? null : h; };
-    const keep = h => { const v = set(h); if (v === null) localStorage.removeItem(KEY); else localStorage.setItem(KEY, Math.round(v)); }, old = () => { const v = localStorage.getItem(KEY); return v === null ? null : +v || 0; };
-    const fit = () => { g.hidden = getComputedStyle(side).display === 'none' || full() < 24; if (!B.classList.contains('sizing')) set(g.hidden ? null : old()); };
+    // a low or narrow window shows no Cards and Work by itself: there the edge starts at the top, and that height is remembered apart
+    const small = matchMedia('(max-height:760px),(max-width:900px)'), REST = 130, key = () => KEY + (small.matches ? 'Small' : '');
+    const most = () => { const p = q('#panel').getBoundingClientRect(), t = (side.offsetHeight ? side : g).getBoundingClientRect().top; return Math.max(LOW, Math.round(p.bottom - t - q('#tabs').offsetHeight - 20 - REST)); };
+    // how tall the boxes are by themselves (all), and how tall Cards and Work are together (both); measured apart from what is set right now
+    let all = 0, both = 0; const measure = () => { const c = side.className, h = side.style.height; side.style.height = ''; side.className = ''; all = small.matches ? 0 : full(); side.className = 'sized tall roomy'; both = full(); side.className = c; side.style.height = h; };
+    const set = h => {
+      const n = h === null || (small.matches ? h < LOW : Math.abs(h - all) <= 6); if (!n) h = Math.min(most(), Math.max(LOW, h));
+      side.classList.toggle('sized', !n); side.classList.toggle('tall', !n && (small.matches || h > all)); side.classList.toggle('roomy', !n && h > all && h >= both + 4); side.classList.toggle('small', small.matches); side.style.height = n ? '' : h + 'px'; B.classList.toggle('sidefold', !n && h < 60); g.setAttribute('aria-valuenow', Math.round(n ? all : h)); return n ? null : h;
+    };
+    const keep = h => { const v = set(h); if (v === null) localStorage.removeItem(key()); else localStorage.setItem(key(), Math.round(v)); }, old = () => { const v = localStorage.getItem(key()); return v === null ? null : +v || 0; };
+    const fit = () => { g.hidden = B.classList.contains('magic') || !q('#panel').offsetHeight; if (!B.classList.contains('sizing') && !g.hidden) { measure(); set(old()); } };
     g.addEventListener('pointerdown', e => {
-      e.preventDefault(); g.setPointerCapture(e.pointerId); B.classList.add('resizing', 'sizing'); const from = side.offsetHeight, y = e.clientY; let h = null, raf = 0;
-      const mv = v => { h = Math.max(LOW, from + v.clientY - y); if (!raf) raf = requestAnimationFrame(() => { raf = 0; set(h); }); };
+      e.preventDefault(); g.setPointerCapture(e.pointerId); B.classList.add('resizing', 'sizing'); measure(); const from = side.offsetHeight, y = e.clientY; let h = null, raf = 0;
+      const mv = v => { h = Math.max(small.matches ? 0 : LOW, from + v.clientY - y); if (!raf) raf = requestAnimationFrame(() => { raf = 0; set(h); }); };
       const up = () => { ['pointermove', 'pointerup', 'pointercancel'].forEach((n, i) => g.removeEventListener(n, i ? up : mv)); cancelAnimationFrame(raf); if (h !== null) keep(h); B.classList.remove('resizing', 'sizing'); };
       g.addEventListener('pointermove', mv); g.addEventListener('pointerup', up); g.addEventListener('pointercancel', up);
     });
     g.addEventListener('dblclick', () => keep(null));
     g.addEventListener('keydown', e => { const w = { ArrowUp: -1, ArrowDown: 1 }[e.key]; if (e.key === 'Home') { e.preventDefault(); keep(null); } else if (w) { e.preventDefault(); keep(side.offsetHeight + w * (e.shiftKey ? 100 : 30)); } });
-    const seen = new ResizeObserver(fit); [side, ...side.children, B].forEach(x => seen.observe(x)); addEventListener('resize', fit); fit();
+    const seen = new ResizeObserver(fit); [side, ...side.children, B, q('#panel')].forEach(x => seen.observe(x)); addEventListener('resize', fit); fit();
   }
   document.addEventListener('DOMContentLoaded', sections);
   function dress() {      // the look is on the screen

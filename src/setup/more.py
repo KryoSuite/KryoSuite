@@ -3,6 +3,7 @@
 # more.py - "Add features": the tested list (features_offers.json) and the person's own chat models (by search, link or file).
 # One engine for every feature: look what is here already, download only after a click, check, unpack, try, switch on. If something fails, only that feature stays off.
 # Used by the setup page and by KryoSuite itself; both work on data\features.json, one at a time. python more.py --check <file> looks a list over.
+import difflib
 import ctypes, copy, hashlib, json, os, re, struct, subprocess, sys, tempfile, threading, time, urllib.error, urllib.parse, urllib.request, zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -530,11 +531,81 @@ def _kin(r):
     return {"fam": {"key": k[0], "title": k[1], "say": k[2]}, "root": families.root(tags) or r["id"], "i1": bool(re.search(r"(?i)[-_.]i1[-_.]", name + "-")), "words": labels.words(name)}
 
 
-def search(words):
-    words = " ".join(str(words).split())[:120]
-    if not words:
+# A size as people type it or as it stands in a file's name: IQ2_S, iq2s, q4km, Q4_K_M, ud-q3_k_xl, q8
+SIZE = re.compile(r"(?<![A-Za-z0-9])(?:UD[-_ ]?)?(I?Q\d(?:[-_ ]?(?:NL|XXS|XS|XL|K|S|M|L|\d)(?![A-Za-z0-9]*B(?![A-Za-z0-9]))){0,3}|TQ\d_\d|MXFP4|BF16|F16|F32)(?![A-Za-z0-9])", re.I)
+plain_size = lambda t: re.sub(r"[^A-Z0-9]", "", t.upper())
+
+
+def sizes_in(names):
+    return {plain_size(m[1]) for n in names for m in SIZE.finditer(n.rsplit("/", 1)[-1])}
+
+
+def has_size(want, got):
+    """The asked size among these: exactly, or for a short "q4" every kind of it."""
+    return want in got or bool(re.fullmatch(r"I?Q\d", want)) and any(g.startswith(want) for g in got)
+
+
+def asked(text):
+    """What somebody typed -> (words for the name, size or "")"""
+    t = " ".join(str(text).split())[:120]; m = SIZE.search(t)
+    rest = re.sub(r"(?i)(?<![A-Za-z0-9])gguf(?![A-Za-z0-9])", " ", SIZE.sub(" ", t))
+    return [w for w in re.split(r"[\s_/\-,;]+", rest) if w], plain_size(m[1]) if m else ""
+
+
+def listing(words, most=30):
+    return [r for r in hub("models", search=words, filter="gguf", sort="downloads", direction="-1", limit=str(most), full="true") if isinstance(r, dict) and "/" in r.get("id", "")]
+
+
+def near(words, r):
+    """How well a page's name fits the typed words; a slip of the pen counts nearly as much."""
+    parts = re.split(r"[-_./\s]+", r["id"].lower())
+    return sum(max((1 if w == p else .9 if w in p else x if (x := difflib.SequenceMatcher(None, w, p).ratio()) > .75 else 0) for p in parts) for w in map(str.lower, words))
+
+
+def pages(text):
+    """-> (pages, one plain line or ""). The size is looked for in the files, the other words in the name. Nothing with all words: the closest ones, and that is said."""
+    words, size = asked(text)
+    if not words and not size:
         raise get.Fail("Type a name first, for example qwen.")
-    return hits(hub("models", search=words, filter="gguf", sort="downloads", direction="-1", limit="30"))
+    said, rows = "", []
+
+    def add(new):
+        have = {r["id"] for r in rows}; rows.extend(r for r in new if r["id"] not in have)
+    if words:
+        add(listing(" ".join(words), 100 if size else 30))
+        less = [w for w in words if not re.fullmatch(r"(?i)uncensored|abliterated|unfiltered", w)]
+        if less and len(less) < len(words):              # makers use different words for it
+            add(r for r in listing(" ".join(less), 100) if FREE.search(r["id"]))
+    if size:                                             # some pages have the size in their own name
+        m = SIZE.search(text)
+        for s in dict.fromkeys((re.sub(r"[-\s]+", "_", m[1]), re.sub(r"^(I?Q\d)_?(.+)$", r"\1_\2", size), size)):
+            add(listing(" ".join(words + [s])))
+    if not rows and words:
+        for few in ([words[:i] + words[i + 1:] for i in range(len(words))] if 1 < len(words) < 7 else []):
+            add(listing(" ".join(few), 100))
+        if not rows and len(words) > 1:
+            for w in sorted(words, key=len, reverse=True)[:3]:
+                add(listing(w, 100))
+        rows.sort(key=lambda r: (-round(near(words, r), 1), -(r.get("downloads") or 0)))
+        said = "Nothing has all of these words. Closest:" if rows else ""
+    names = lambda r: [str(s.get("rfilename", "")) for s in r.get("siblings") or []]
+    if size and rows:
+        fit = [r for r in rows if has_size(size, sizes_in(names(r)))]
+        if fit:
+            rows = fit
+        else:
+            said = "Nothing here has the size you asked for. Closest:"
+    out = hits(rows[:60])
+    for r, h in zip(rows, out):
+        n = names(r); c = choices([{"rfilename": x, "size": 1, "lfs": {"sha256": "-"}} for x in n])[0] if n else None
+        h["cannot"] = "" if c is None or any(not x["odd"] for x in c) else "Made for another program. KryoSuite can't run it." if not any(x.lower().endswith(".gguf") for x in n) else "Only a part of a model."
+        h["sign"] = bool(r.get("gated")); h["asked"] = size if size and has_size(size, sizes_in(n)) else ""
+    out.sort(key=lambda h: bool(h["cannot"]))
+    return out[:40], said
+
+
+def search(words):
+    return pages(words)[0]
 
 
 def own_id(repo, key):
@@ -549,6 +620,11 @@ def link(text):
         raise get.Fail("KryoSuite can fetch from huggingface.co. For another site, download the file with your browser and choose \"A file on this PC\".")
     f = urllib.parse.unquote(m[2] or "")
     return m[1], f if f.lower().endswith(".gguf") else None
+
+
+# Files that belong to a model but aren't one: changes to lay over it, the word table on its own, a model whose table was taken out
+PART = re.compile(r"(?:^|[-_./])(?:lora|adapters?|no[-_]ple|ple|ngram)(?=[-_./]|$)", re.I)
+TABLE = re.compile(r"(?:^|[-_./])(?:ple|ngram)(?=[-_./])", re.I)
 
 
 def choices(siblings):
@@ -572,7 +648,16 @@ def choices(siblings):
         if set(rows) == set(range(1, many + 1)):
             fs = [rows[k] for k in sorted(rows)]
             q = QUANT.search(stem.rsplit("/", 1)[-1])
-            out.append({"key": fs[0]["path"], "quant": q[1].upper() if q else "", "files": fs, "bytes": sum(f["bytes"] for f in fs)})
+            out.append({"key": fs[0]["path"], "quant": q[1].upper() if q else "", "files": fs, "bytes": sum(f["bytes"] for f in fs), "odd": bool(PART.search(fs[0]["path"]))})
+    tables = [c for c in out if c["odd"] and len(c["files"]) == 1 and TABLE.search(c["key"]) and not re.search(r"no[-_]ple", c["key"], re.I)]
+    for (stem, many), rows in sets.items():              # the last piece is the word table, and it lies beside the others under its own name: one model for each
+        if many > 1 and set(rows) == set(range(1, many)) and not PART.search(stem):
+            q = QUANT.search(stem.rsplit("/", 1)[-1])
+            for t in tables:
+                last = {**t["files"][0], "file": "%s-%05d-of-%05d.gguf" % (stem.rsplit("/", 1)[-1], many, many)}; fs = [rows[k] for k in sorted(rows)] + [last]
+                out.append({"key": fs[0]["path"] + "+" + last["path"], "quant": q[1].upper() if q else "", "files": fs, "bytes": sum(f["bytes"] for f in fs), "odd": False, "table": t["quant"]})
+    if any(not c["odd"] for c in out):
+        out = [c for c in out if not c["odd"]]
     order = ("F16", "BF16", "Q8_0", "F32")
     readers.sort(key=lambda r: next((i for i, k in enumerate(order) if re.search(r"(?<![A-Za-z0-9])%s(?![A-Za-z0-9])" % k, r["file"], re.I)), 2))
     return sorted(out, key=lambda c: c["bytes"]), readers
@@ -589,6 +674,35 @@ def ask_file():
     u.GetForegroundWindow.restype = V
     o = O(size=ctypes.sizeof(O), owner=u.GetForegroundWindow(), filter="Models (*.gguf)\0*.gguf\0", fi=1, file=ctypes.cast(b, V), nfile=32768, title="Choose a model file", flags=0x81808)       # must exist, don't change the folder
     return b.value if ctypes.windll.comdlg32.GetOpenFileNameW(ctypes.byref(o)) else ""
+
+
+class Shown(get.Fail):
+    """There is a page, but nothing on it that KryoSuite can add: the reason, and the page to show with it."""
+    def __init__(self, why, page):
+        super().__init__(why); self.page = page
+
+
+def unsure(m):
+    """Not clearly a chat model, yet it has what a model that writes needs: the person decides."""
+    g = m["facts"]; a = str(g.get("general.architecture", "")).lower()
+    return gguf.role(m) == "other" and str(g.get("general.type", "model")).lower() in ("model", "") and len(m["tensors"]) > 2 and bool(g.get(a + ".block_count")) and any(k.startswith("tokenizer.ggml") for k in g)
+
+
+UNSURE = "KryoSuite isn't sure that this is a chat model. You can add it anyway: it is tried after the download, and you are told what came of it."
+
+
+def light(plan, size, here):
+    """What one size means on this PC -> (green | yellow | red, one plain line). It informs, it never blocks."""
+    if plan["fit"] == "no":
+        if plan.get("table_on_disk"):
+            return "red", plan["why"]
+        return "red", "Too big: it needs about %s of memory, and this PC can give it about %s. The rest stays free for Windows and your programs." % (gb(plan["need_mb"] * 2 ** 20), gb(max(0, plan.get("have_mb") or 0) * 2 ** 20))
+    quick = " It should write about %d tokens per second." % max(1, round(plan["speed"])) if plan.get("speed") else ""
+    if "tight" in plan["why"] or "very little memory" in plan["why"] or plan.get("close_first"):
+        return "yellow", "Fits, but memory gets tight: it needs %s of normal memory, so close big programs first.%s" % (gb(plan["ram_mb"] * 2 ** 20), quick)
+    if not plan["good"]:
+        return "yellow", ("Works, but slowly: most of it has to run from normal memory." if plan["fit"] != "card" else "Works, but not at its best here.") + quick
+    return "green", ("Fits on the graphics card." if plan["fit"] == "card" else "Fits.") + quick
 
 
 class Host:
@@ -1328,7 +1442,8 @@ class More:
             self.again(i, b.get("rec") or {})
             return self._act("add", {"id": i, "agree": b.get("agree")})
         elif a == "search":
-            return {"found": self.known(search(b.get("words", "")))}
+            r, said = pages(b.get("words", ""))
+            return {"found": self.known(r), "said": said}
         elif a == "sizes":
             return {"sizes": self.other_sizes(i)}
         elif a == "view":
@@ -1347,7 +1462,14 @@ class More:
         elif a == "has":
             return self.has(str(b.get("kind") or ""))
         elif a == "pick":
-            r = self.pick(*link(str(b.get("link") or "")))
+            try:
+                r = self.pick(*link(str(b.get("link") or "")))
+            except Shown as e:                           # looking is always possible
+                return {"pick": {**e.page, "cannot": str(e)}}
+            size = plain_size(str(b.get("size") or ""))
+            if size and r.get("sizes"):                  # the one that was searched for is chosen
+                z = [z for z in r["sizes"] if has_size(size, sizes_in([z["quant"]]))]
+                r["want"] = next((x["key"] for x in z if x["key"] == r["best"]), z[0]["key"] if z else "")
             if r.get("others"):
                 self.known(r["others"])
             for z in r.get("sizes") or []:
@@ -1414,9 +1536,21 @@ class More:
 
     # ---------------- the person's own chat models
     def pick(self, repo, one=None):
-        """Everything worth knowing before the download: sizes that suit this PC, measured from the file's own numbers."""
+        """The page of a model. One with nothing to add is shown as well (Shown); only a page that can't be read is an error."""
         self.looked()
         d = hub("models/" + repo, blobs="true")
+        try:
+            return self.pick_(repo, one, d)
+        except Shown:
+            raise
+        except get.Offline:
+            raise
+        except get.Fail as e:
+            fs = [{"file": str(s.get("rfilename", "")), "size": gb(s["size"]) if s.get("size") else ""} for s in sorted(d.get("siblings") or [], key=lambda s: -(s.get("size") or 0)) if not re.search(r"(^|/)\.git|(?i:readme|license|\.(?:md|png|jpe?g|gif|webp|txt)$)", str(s.get("rfilename", "")))]
+            raise Shown(str(e), {"repo": repo, "name": repo.split("/")[1], "license": licence(d) or "not stated", "source": "%s/%s" % (HUB, repo), "uncensored": bool(FREE.search(repo)), "files": fs[:40], "more": max(0, len(fs) - 40)}) from e
+
+    def pick_(self, repo, one, d):
+        """Everything worth knowing before the download: sizes that suit this PC, measured from the file's own numbers."""
         sets, readers = choices(d.get("siblings") or [])
         half = halves(d.get("siblings") or [])
         if not sets and half:                            # said plainly, and whole from our own list when it is there
@@ -1429,25 +1563,35 @@ class More:
             rows = hits(hub("models", filter=["gguf", "base_model:quantized:" + repo], sort="downloads", direction="-1", limit="20"))
             if rows:
                 return {"repo": repo, "others": rows}
-            raise get.Fail("There is no model file KryoSuite can use on that page. It needs files that end in .gguf. Search for the name and look for one with GGUF in it.")
+            raise get.Fail("This one is made for another program: there is no model file KryoSuite can use on that page. It needs files that end in .gguf. Search for the name and look for one with GGUF in it.")
         if d.get("gated"):
             raise get.Fail("The maker only gives this model to people who sign in. KryoSuite uses no accounts: download it with your browser, then choose \"A file on this PC\".")
         name, commit, base = repo.split("/")[1], d["sha"], None
         has = lambda c: one in [f["path"] for f in c["files"]]
-        mid = next((c for c in sets if one and has(c)), None) or min(sets, key=lambda c: (len(c["files"]) > 1, abs(c["bytes"] - 6 * 2 ** 30)))
-        first = mid["files"][0]
-        m = peek_all(lambda p: "%s/%s/resolve/%s/%s" % (HUB, repo, commit, urllib.parse.quote(p)), mid["files"]) if len(mid["files"]) < 5 else None
+        for _ in range(5):                               # a page can have more than models: a file that isn't one is left out, and the next one is asked
+            mid = next((c for c in sets if one and has(c)), None) or min(sets, key=lambda c: (not c["quant"], "/" in c["key"], len(c["files"]) > 1, abs(c["bytes"] - 6 * 2 ** 30)))
+            m = peek_all(lambda p: "%s/%s/resolve/%s/%s" % (HUB, repo, commit, urllib.parse.quote(p)), mid["files"]) if len(mid["files"]) < 5 else None
+            what = gguf.role({**m, "path": mid["files"][0]["file"]}) if m else "chat"
+            doubt = what == "other" and unsure({**m, "path": mid["files"][0]["file"]})
+            if what == "chat" or doubt:
+                break
+            sets = [c for c in sets if c is not mid]
+            if not sets or one and has(mid):
+                break
+        if what == "helper":
+            raise get.Fail(gguf.IS_DRAFTER)
+        if what != "chat" and not doubt:
+            t = str(m["facts"].get("general.type", "")).lower()
+            raise get.Fail("This page only has a small change for a model, not the model itself. Search for the name and look for a page that has all of it." if t == "adapter" else "This page only has a part of a model (its word table). Search for the name and look for a page that has all of it." if len(m["tensors"]) < 3 else "This one isn't a chat model, so it can't answer." + (" %s: you can add these under Add features." % self.later() if self.later() else ""))
         if m:
-            if gguf.role({**m, "path": first["file"]}) == "helper":
-                raise get.Fail(gguf.IS_DRAFTER)
-            if gguf.role({**m, "path": first["file"]}) != "chat":
-                raise get.Fail("This one isn't a chat model, so it can't answer." + (" %s: you can add these under Add features." % self.later() if self.later() else ""))
             base = numbers(m)
+            sets = [c for c in sets if c is mid or c["quant"] or c["bytes"] > m["bytes"] * .08]
         rd = readers[0] if readers else None
         for c in sets:
             c["numbers"] = scaled(base, c["bytes"]) if base else guess(c["bytes"], name, (d.get("gguf") or {}).get("context_length"))
             c["plan"] = rules.plan(rules.roomy(self.pc), shape_of(c["numbers"]), rd["bytes"] if rd else 0)
-        plain = [c for c in sets if not re.search(r"F16|F32", c["quant"])] or sets
+        top = lambda c: c["key"].count("/") and any(x["quant"] == c["quant"] and "/" not in x["key"] for x in sets)          # the same size once more in a folder, mostly an older one
+        plain = [c for c in sets if not re.search(r"F16|F32", c["quant"]) and not top(c)] or sets
         runs = [c for c in plain if c["plan"]["fit"] != "no"]
         mine, why = next((c for c in sets if one and has(c)), None), ""
         best, why = (mine, "You chose this file yourself.") if mine else advise(runs)
@@ -1456,8 +1600,8 @@ class More:
         free = pc.free_bytes(self.base({"models": True}, self.state().get("drive", self.h.drive()) or ""))
         extra = rd["bytes"] if rd else 0
         kind = lambda p: "well" if p["good"] else "slower" if p["fit"] != "no" else "big"
-        return {"repo": repo, "name": name, "license": self.picks[repo]["license"], "source": "%s/%s" % (HUB, repo), "uncensored": bool(FREE.search(repo)), "pictures": bool(rd), "measured": bool(base), "best": best["key"], "best_why": why,
-                "sizes": [{"key": c["key"], "quant": c["quant"], "size": gb(c["bytes"] + extra), "bytes": c["bytes"] + extra, "file": c["files"][0]["file"], **self.needs(c["plan"], c["bytes"] + extra), "room": c["bytes"] + extra + get.SPARE <= free, "runs": kind(c["plan"]), "why": c["plan"]["why"] if c["plan"]["fit"] != "no" else "Made for a PC with more memory. You can still add it and see."} for c in sets]}
+        return {"repo": repo, "name": name, "license": self.picks[repo]["license"], "source": "%s/%s" % (HUB, repo), "uncensored": bool(FREE.search(repo)), "pictures": bool(rd), "unsure": UNSURE if doubt else "", "measured": bool(base), "best": best["key"], "best_why": why,
+                "sizes": [{"key": c["key"], "quant": c["quant"] + (", table " + c["table"] if c.get("table") else ", in the folder " + c["key"].rsplit("/", 1)[0] if "/" in c["key"] and sum(x["quant"] == c["quant"] for x in sets) > 1 else ""), "size": gb(c["bytes"] + extra), "bytes": c["bytes"] + extra, "file": c["files"][0]["file"], **self.needs(c["plan"], c["bytes"] + extra), "room": c["bytes"] + extra + get.SPARE <= free, **dict(zip(("fit", "fit_why"), light(c["plan"], c["bytes"] + extra, self.pc))), "runs": kind(c["plan"]), "why": c["plan"]["why"] if c["plan"]["fit"] != "no" else "Made for a PC with more memory. You can still add it and see."} for c in sets]}
 
     def needs(self, p, size):
         """what this size takes here, in MB, and how quick it will be. Worked out, not measured."""
@@ -1517,7 +1661,7 @@ class More:
             raise get.Fail("This file can't be used: %s." % e) from e
         if gguf.role(m) == "helper":
             raise get.Fail(gguf.IS_DRAFTER)
-        if gguf.role(m) != "chat":
+        if gguf.role(m) != "chat" and not unsure(m):     # unsure: it is tried, and the person is told
             raise get.Fail("This one isn't a chat model, so it can't answer.")
         d, readers = os.path.dirname(first), []
         for f in os.listdir(d):

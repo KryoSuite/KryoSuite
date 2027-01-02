@@ -79,7 +79,7 @@ body.next.th-dev #sidebar{padding:14px 10px} body.next.th-dev #panel{display:gri
 body.next:not(.th-dev) #kd-side{--ok:var(--acc);--soft:var(--dim);--r:12px;margin:10px 10px 4px;flex:none} body.next:not(.th-dev) #kd-side .kd-pane:first-child{display:none} body.next:not(.th-dev) #kd-side .kd-pane{border:1px solid var(--line);border-radius:12px;background:var(--bg2);padding:10px 12px} body.next:not(.th-dev) #kd-side h2{font:600 13px/1.2 inherit;font-size:13px;margin:0 0 8px} body.magic #kd-side{display:none}
 /* the same numbers once: the card bars of the top row rest while the Cards panel shows them */
 @media (min-height:761px) and (min-width:901px){body.next.th-dev:not(.nopanel):not(.sidefold) #top #statusrow>#stats{display:none!important}}
-@media (max-height:860px){body.th-dev #kd-side .kd-pane:nth-child(2),#kd-side .what{display:none}} @media (max-height:760px),(max-width:900px){#kd-side{display:none!important}}
+@media (max-height:860px){body.th-dev #kd-side .kd-pane:nth-child(2),#kd-side .what{display:none}} @media (max-height:760px),(max-width:900px){#kd-side:not(.sized){display:none!important}}
 
 /* ---- buttons, fields, lists ---- */
 body.next.th-dev :is(button,select,input,textarea){font-family:inherit} body.next.th-dev button{border-radius:var(--r3);border-color:var(--line);background:none;color:var(--ink)} body.next.th-dev button:hover:not(:disabled){background:var(--lift)}

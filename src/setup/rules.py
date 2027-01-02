@@ -394,7 +394,7 @@ def plan(pc, s, pictures=0, disk=None, path=None, reader=None, draft=0, draft_pa
                 break
     if fit is None:
         least = need(min(sizes), len(cards)) + ram
-        return {"fit": "no", "good": False, "ctx": 0, "ram_mb": 0, "speed": None, "pictures": False, "close_first": False, "table_on_disk": False, "lines": {}, "need_mb": round(least),
+        return {"fit": "no", "good": False, "ctx": 0, "ram_mb": 0, "speed": None, "pictures": False, "close_first": False, "table_on_disk": False, "lines": {}, "need_mb": round(least), "have_mb": round(room(cards) + usable),
                 "why": "Too big for this PC. It needs about %s of memory." % _gb(least)}
     gb, longest, took = MEASURED.get(s["bytes"], (0, 0, 0))          # counted, a chat comes out shorter than what was really seen to fit: only for exactly this model and card
     if longest > ctx and pc.get("leave") and not s.get("old") and not draft and len(use) == 1 and use[0].get("kind") == "CUDA" and use[0].get("speed") and abs(use[0]["mb"] - gb * 1024) <= 64:
