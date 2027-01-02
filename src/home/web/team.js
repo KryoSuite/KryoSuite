@@ -22,7 +22,7 @@
     if (!pop) { pop = mk('div', 'team-pop'); pop.id = 'team-pop'; document.body.appendChild(pop); }
     const c = $1('#composer'); if (c) pop.style.bottom = Math.max(16, innerHeight - c.getBoundingClientRect().top + 8) + 'px';
     if (pop.contains(document.activeElement) && document.activeElement.tagName === 'INPUT') return;   // don't pull the box away while typing a new direction
-    const done = t.helpers.filter(h => h.state === 'done').length, top = mk('div', 'team-top', `Helpers: ${done} of ${t.helpers.length} ready, ${t.secs} s${t.steps ? `, ${t.steps} step${t.steps === 1 ? '' : 's'}` : ''}`), x = mk('button', 'tiny', 'Close'); x.type = 'button'; x.onclick = btn.onclick; top.append(x);
+    const done = t.helpers.filter(h => h.state === 'done').length, top = mk('div', 'team-top', `Helpers: ${done} of ${t.helpers.length} ready, ${KSTime.said(t.secs)}${t.steps ? `, ${t.steps} step${t.steps === 1 ? '' : 's'}` : ''}`), x = mk('button', 'tiny', 'Close'); x.type = 'button'; x.onclick = btn.onclick; top.append(x);
     const grid = mk('div', 'team-grid');
     t.helpers.forEach(h => {
       const c = mk('div', 'team-card ' + h.state); c.append(mk('b', '', h.n + '. ' + h.title), mk('div', 'team-st', (STATE[h.state] || h.state) + (h.words ? `, ${h.words} words` : '') + (h.steps ? `, ${h.steps} step${h.steps === 1 ? '' : 's'}` : '') + (h.state === 'working' && h.tps ? `, ${Math.round(h.tps)} tok/s` : '')));

@@ -6,8 +6,8 @@
   const box = document.querySelector('#messages'), st = () => typeof S === 'undefined' ? {} : S, here = () => (st().chat || {}).id || '';
   const mk = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
   const many = (n, one, more) => `${n} ${n === 1 ? one : more || one + 's'}`;
-  const time = s => s == null ? '' : s < 9.95 ? (Math.round(s * 10) / 10) + ' s' : s < 59.5 ? Math.round(s) + ' s' : s < 3600 ? `${Math.floor(Math.round(s) / 60)} min ${Math.round(s) % 60} s` : `${Math.floor(s / 3600)} h ${Math.floor(s % 3600 / 60)} min`;
-  const whole = s => s < 0.95 ? 'under 1 s' : time(s < 59.5 ? Math.round(s) : s);
+  const time = s => s == null ? '' : KSTime.said(s);
+  const whole = time;
   const HARNESS = { claude: 'Claude Code', opencode: 'OpenCode' }, who = h => ((st().harnesses || []).find(x => x.id === h) || {}).label || HARNESS[h] || h;
 
   // ---------- plain words: [what it did, what it tried to do]; # = the file, command or search ----------

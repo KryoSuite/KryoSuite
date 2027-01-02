@@ -25,6 +25,8 @@ Windows Defender or another virus scanner may remove one file of KryoSuite: Kryo
 ## New in this version, and what isn't tested
 
 - The new settings for graphics cards with 2 to 4 GB were measured with part of a bigger card's memory, and by hand on one laptop with an NVIDIA MX250. This version itself hasn't been tried on such a laptop yet. Please tell us what you see.
+- "View my usage": answers saved before this version hold no token numbers, so old chats start at zero. The total takes over what KryoSuite's speed history already had; thinking is counted as writing there.
+- "Make it faster" was tried with one real model on one NVIDIA card, and its download page with a pretend download. Other cards haven't been tried.
 - LFM3 1.7B and MiniCPM5 2B are quick, but they know less and make more mistakes than bigger models. Check what matters to you.
 - When a very long chat is summed up, the AI can leave single facts out. The chat itself keeps everything.
 - Sending a report with "Tell us" was tested with a stand-in mailbox, not yet with the real one from a second PC. If it doesn't go through, the report stays saved on your PC.
@@ -41,8 +43,6 @@ Windows Defender or another virus scanner may remove one file of KryoSuite: Kryo
 
 ## Not repaired yet
 
-- A very big model that has an engine of its own can be started twice when it loads slowly and you send your message again. You see it by the PC getting very full and slow. Until then: wait until the model is loaded, and don't send the message again. If it happened: press "Kill everything", then ask again. Repaired in 0.2.28.
-- Going back with "Versions" in Settings puts back almost everything. Three small program files and the version number shown stay the newer ones, and the page doesn't reload by itself. KryoSuite still starts and works. Until then: close KryoSuite and open it again afterwards. A repair is planned for 0.2.28.
 - Very small models can still mix up "I" and "you", less often than before. Until then: choose a bigger model if your PC has room for one.
 - Pictures are made with about 1 megapixel, for example 1248x832. "8K" in your wish doesn't change that. Until then: "make it bigger" enlarges the finished picture up to four times. That isn't the same as a picture made in that size.
 - Nobody looks at a finished video before the AI says it's done. Doors, hands and faces can be wrong. Until then: look at it yourself and say what is wrong.

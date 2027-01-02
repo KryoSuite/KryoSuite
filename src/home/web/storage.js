@@ -13,14 +13,14 @@
   function draw(el) {
     if (!v || !v.there || !el) return; const can = v.rows.filter(x => x.state === 'replaced'), rest = v.rows.filter(x => x.state !== 'replaced'), gone = v.gone.filter(g => g.state === 'gone'), dev = !magic();
     if (!can.length && !gone.length && !v.low && !v.slow && !dev && !v.going.length) { el.innerHTML = ''; return; }
-    el.innerHTML = `<h4>Room on this PC</h4>${v.going.length ? '<p role="status">Making room\u2026</p>' : v.say ? `<p class="kf-n" role="status">${e(v.say)}</p>` : ''}${can.length && !v.going.length ? `<p>${but('Yes, free ' + gb(v.bytes), 'clean', '', 1)} ${but(open ? 'Hide' : 'Show me', 'show')}</p>` : ''}
+    el.innerHTML = `<details class="kf-x" data-k="x-room"${open ? ' open' : ''}><summary><b>Room on this PC</b> <span class="dim">${v.going.length ? 'making room\u2026' : can.length ? gb(v.bytes) + ' can be freed' : v.low ? 'a drive is nearly full' : gone.length ? gone.length + ' removed, can come back' : 'nothing to clear'}</span></summary>${v.going.length ? '<p role="status">Making room\u2026</p>' : v.say ? `<p class="kf-n" role="status">${e(v.say)}</p>` : ''}${can.length && !v.going.length ? `<p>${but('Yes, free ' + gb(v.bytes), 'clean', '', 1)} ${but(open ? 'Hide' : 'Show me', 'show')}</p>` : ''}
       ${open ? can.map(line).join('') : ''}${v.slow ? `<p class="dim">${e(v.slow)}</p>` : ''}
       ${gone.length ? `<details data-k="st-gone"><summary>Removed (${gone.length})</summary>${gone.map(g => `<div class="kf-c"><b>${e(g.name)}</b> <span class="dim">${gb(g.bytes)}, ${day(g.when)}</span><p class="dim">${e(g.what)} ${e(g.why)}.</p>${but('Bring back', 'back', g.id)}</div>`).join('')}</details>` : ''}
       ${dev ? `<details data-k="st-all"><summary>Everything KryoSuite put here (${rest.length})</summary>${v.drives.map(d => `<p class="dim">Drive ${e(d.drive)} ${gb(d.free)} free of ${gb(d.total)}</p>`).join('')}${rest.map(line).join('')}
-        <p><label>Suggest a replaced part after <input type="number" min="1" max="365" value="${+v.days}" data-days style="width:80px"> days without use</label></p><p><label><input type="checkbox" data-auto${v.auto ? ' checked' : ''}> Remove them by itself. You can still bring them back.</label></p></details>` : ''}`;
+        <p><label>Suggest a replaced part after <input type="number" min="1" max="365" value="${+v.days}" data-days style="width:80px"> days without use</label></p><p><label><input type="checkbox" data-auto${v.auto ? ' checked' : ''}> Remove them by itself. You can still bring them back.</label></p></details>` : ''}</details>`;
   }
   async function fresh(el, keep) {
-    clearTimeout(timer); const was = [...el.querySelectorAll('details[open]')].map(d => d.dataset.k); if (!keep) v = await ask({}); draw(el); el.querySelectorAll('details').forEach(d => { d.open = was.includes(d.dataset.k); });
+    clearTimeout(timer); const had = !!el.querySelector('details'), was = [...el.querySelectorAll('details[open]')].map(d => d.dataset.k); if (!keep) v = await ask({}); draw(el); if (window.KSBack) { KSBack.on(el.querySelector('[data-days]'), v.days_default); KSBack.on(el.querySelector('[data-auto]'), false); } el.querySelectorAll('details').forEach(d => { if (d.dataset.k !== 'x-room' || had) d.open = was.includes(d.dataset.k) || d.dataset.k === 'x-room' && open; });
     if (v && v.going && v.going.length && el.isConnected) timer = setTimeout(() => fresh(el), 1500);
   }
   async function act(el, d, i, b) {

@@ -72,7 +72,9 @@ def spread(r):
 
 def words(lo, hi):
     """'40 to 65 seconds'. Rounded outwards, never more exact than it is."""
-    if hi <= 90:
+    if 60 < hi <= 90:
+        return "about a minute"          # rule 270: seconds only under a minute
+    if hi <= 60:
         unit, step, name = 1, 5, "seconds"
     elif hi <= 5400:
         unit, step, name = 60, 1, "minutes"

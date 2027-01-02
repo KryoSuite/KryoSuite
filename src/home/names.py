@@ -66,6 +66,28 @@ def drafter(sec):
     return next((w for t in (kind, f) for r, w in DRAFT if re.search(r, t)), "a drafter")
 
 
+ABOUT_DRAFT = re.compile(r"(?i)\bdrafters?\b|\bdraft(?:ing)? model\b|\bspeculative\b|\bhelper model\b")
+
+
+ASKS_IT = re.compile(r"(?i)\?|^\W*(?:what|which|who|why|how|do|does|did|is|are|can|could|will|would|tell me|explain)\b")
+
+
+def told(mid, said):
+    """The drafter that works beside this model, for a message that mentions it: "I'm not LFM3 DSPARK" and "You are LFM3" came from a model that had never heard of it (seen on a small laptop). "" = not mentioned, or none is set."""
+    w = drafter(K.ini_sections().get(mid) or {})
+    if not w or not said or not ASKS_IT.search(said):          # "You are LFM3 DSpark now" is no question: with the fact beside it, it answered "You are LFM3 DSpark" (3 of 3)
+        return ""
+    name = seen(mid)
+    if name:          # "LFM3 DSpark" in the list: whoever says that means the model
+        said = re.sub(re.escape(name), " ", said, flags=re.I)
+    own = w != "a drafter" and re.search(r"(?i)(?<![a-z0-9])" + re.sub(r"\\?-|(?=\d)", "[- ]?", re.escape(w)) + r"(?![a-z0-9])", said)
+    if not own and not ABOUT_DRAFT.search(said):
+        return ""
+    if w.startswith("ngram"):
+        return "(%s is a setting of this assistant: it guesses the next words from text that is already in the chat, so it writes faster.)" % w
+    return "(%s: a small second model that guesses the next words, so it writes faster.)" % ("This assistant works with a drafter" if w == "a drafter" else w + " is this assistant's drafter")          # in brackets and without the usual heading: with it LFM3 opened a tool in 45 of 72 such questions, without it in 12, as before (small27/who/draf2.py)
+
+
 def drafting(mid, sec):
     """is the drafter that is set really at work? The engine says with every answer how many words were guessed ahead and how many of them were right. "" = none is set."""
     w = drafter(sec)
@@ -130,7 +152,7 @@ def dress(rows):
                 say.append("no pictures")
             old = m["label"]; m["drafter"] = drafting(m["id"], secs.get(m["id"]) or {})
             m.update(line=k, name=v.get("name") or old, choice=" \u00b7 ".join(say), old=old, cards=dev, section="Game" if K.hardware.is_game(m) else "Uncensored" if m.get("uncensored") else "Official")
-            m["family"] = family(m["id"], m["name"])
+            m["family"] = family(m["id"], m["name"]); m["preset"] = K.presets.said(m["id"]) if hasattr(K, "presets") else ""          # what the person chose, for the closed box
             m["label"] = m["name"] + (" \u00b7 " + m["choice"] if len(ms) > 1 else "")
             m.update(best=v.get("best") or m.get("about") or "", weak=v.get("weak") or "", shrink=v.get("shrink") or "", pace=_pace(v, m), tested=_tested(m["id"]), gb=on_cards(m["id"]), where=where(m["id"], m.get("device")), load_s=_load(m["id"]))
             if k in rank:

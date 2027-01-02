@@ -187,7 +187,7 @@ def view():
         say = "Drive %s is nearly full: %s left. " % (low["drive"], gb(low["free"])) + (say or "KryoSuite has nothing there that you don\u2019t use.")
     hide = ("rec", "files", "foreign")
     return {"there": bool(K.more_file()), "rows": [{k: v for k, v in x.items() if k not in hide} for x in rows], "can": [x["id"] for x in go], "bytes": free, "say": say, "low": bool(low), "drives": dr, "slow": slow(),
-            "gone": [{k: v for k, v in g.items() if k != "rec"} for g in reversed(d["gone"])], "going": list(_going), "days": d.get("days", AWAY), "auto": bool(d.get("auto")),
+            "gone": [{k: v for k, v in g.items() if k != "rec"} for g in reversed(d["gone"])], "going": list(_going), "days": d.get("days", AWAY), "days_default": AWAY, "auto": bool(d.get("auto")),
             "said": time.time() - (d.get("said") or 0) < 7 * DAY}
 
 

@@ -261,8 +261,8 @@ def _think(model, msgs, stop, deep, emit=None, stop_key=None):
     b = K.nano_body({"model": model, "messages": msgs, "max_tokens": 9000 if deep else 6000, "stream": True, "chat_template_kwargs": K.thinking_for(model, "medium" if deep else "off")})
     end, helped = time.time() + 180, 0
     while not stop():
-        out, whole = [], False
-        with create_api.chat_slot(emit, stop_key, K.on_main(model)) as go, K.card_turn(model, emit, stop_key) as mine, K.stuck.watch(model, stop_key, helped) as w:
+        out, whole, meter = [], False, K.usage.Meter(model, stop_key, own=True)
+        with meter, create_api.chat_slot(emit, stop_key, K.on_main(model)) as go, K.card_turn(model, emit, stop_key) as mine, K.stuck.watch(model, stop_key, helped) as w:
             if not (go and mine):
                 return ""
             with swarm._lines(urllib.request.Request(K.engine_for(model) + "/v1/chat/completions", json.dumps(b).encode(), {"Content-Type": "application/json"})) as lines:
@@ -275,7 +275,7 @@ def _think(model, msgs, stop, deep, emit=None, stop_key=None):
                         whole = True
                     if raw and raw.startswith(b"data: {"):
                         try:
-                            d = json.loads(raw[6:]); c = (d.get("choices") or [{}])[0]; w.heard(d)
+                            d = json.loads(raw[6:]); c = (d.get("choices") or [{}])[0]; w.heard(d); meter.see(d)
                             out.append((c.get("delta") or {}).get("content") or ""); whole = whole or bool(c.get("finish_reason"))
                             if d.get("error"):
                                 lines.err = (503, "the engine stopped in the middle")

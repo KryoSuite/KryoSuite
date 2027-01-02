@@ -451,6 +451,9 @@ def before(chat, tools, said="", key=None):
         if m is not last or not t:
             return None
         kinds = about(t)
+        mid = chat.get("model") or ""          # asked about its own drafter, a small model gets that one fact alone (names.told), no Help entry on top
+        if "app" in kinds and hasattr(K, "tiny_model") and K.tiny_model(mid) and K.names.told(mid, t):
+            kinds = [k for k in kinds if k != "app"]
         rows = facts(chat, t, kinds, lambda: key in K.state["stops"]) if kinds else []
         note = [HEAD + (PICK if "models" in kinds and not SELF.search(t) else "") + END + "\n".join(rows)] if rows else []
         words = K.labels.note(chat, t) if hasattr(K, "labels") else ""          #

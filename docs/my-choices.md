@@ -2,6 +2,13 @@
 
 Things that could have been decided another way. Tell us when you'd like one of them different.
 
+## New in 0.2.29
+
+- The numbers under "View my usage" are kept on this PC only, and only as sums: today, this month, and since the counting began. You can switch the counting off or set it back to zero.
+- Automatic backups are on, small, and never hold models, pictures, videos, music or keys. You can change the limit or switch them off.
+- Dice, timers and lists start from finished programs. "Write it from scratch" gives you one of its own.
+- KryoSuite never calls settings "the best": only the best known so far.
+
 ## New in 0.2.28
 
 - "Look at it" opens every model page, also one KryoSuite can't use. It says why, and you decide. Before, such a page was refused.

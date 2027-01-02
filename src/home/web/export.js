@@ -4,7 +4,7 @@
 // what KryoSuite said in between, and one line of numbers under each answer. What a step found stays out unless it is asked for: it can be long or private.
 (() => {
   'use strict';
-  const time = s => s == null ? '' : s < 9.95 ? Math.round(s * 10) / 10 + ' s' : s < 59.5 ? Math.round(s) + ' s' : s < 3600 ? Math.floor(Math.round(s) / 60) + ' min ' + Math.round(s) % 60 + ' s' : Math.floor(s / 3600) + ' h ' + Math.floor(s % 3600 / 60) + ' min';
+  const time = s => s == null ? '' : KSTime.said(s);
   const n_ = n => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, ','), words = c => typeof c === 'string' ? c : (c || []).filter(p => p.type === 'text').map(p => p.text).join('\n');
   const last = t => String(t || '').split('__').pop(), one = t => String(t || '').replace(/\s+/g, ' ').trim();
   const how = t => t == null ? 'no result came back' : /^Set aside/.test(t) ? 'set aside for your OK' : /^Not (?:done|run|made|split)\b/.test(t) ? 'not done' : /^Error|declined|Blocked/.test(t) ? 'did not work' : 'worked';

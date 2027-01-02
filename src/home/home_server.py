@@ -11,6 +11,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mcp_client import Registry
+import spans
 import sizes  # one way of counting GB
 import shorten  # texts longer than the model's memory
 import added  # what is typed while an answer runs, each message exactly once
@@ -60,6 +61,7 @@ import selfback  # KryoSuite itself copies its files before a Self-improve job
 import unseen  # nobody sees the window, so nothing is drawn
 import makers  # how the maker of a model says it should be asked
 import swapped  # the chat got another model
+import about  # which version this is, also for the copies of "Versions"
 import pc_look  # 0.2.25 (P3): is something about the PC itself holding it back? Reads only
 import storage  # 0.2.25 (P26): what KryoSuite put on this PC, what may go, and the way back
 import lend  # a model without eyes or without tools borrows them
@@ -74,6 +76,12 @@ import create_api  # songs, 3D, sounds, materials, song splitting
 import this_pc  # PCs where scripts are forbidden, that fall asleep, or that several people use
 import anycard  # cards of other makers than NVIDIA
 import gpu_info  # card numbers without starting nvidia-smi / PowerShell
+import packings  # the same model in another package
+import allsettings  # every setting the engine has
+import modelpage  # a model's own page with all its settings
+import presets  # named settings of a model, in the model list
+import usage  # how many tokens, and where they went
+import inuse  # context size, KV cache quality and temperature from the line below the chat
 import inicheck  # the model list is tried before the engine restarts with it
 import hardware  # card names and 'which card' decisions, from the detected cards + models.ini
 import places  # every folder, port and program of this PC
@@ -85,7 +93,9 @@ import room  # is there still room on the card? asked before each load
 import desk_tools  # Desktop tool group mirroring the Claude app's computer-use toolset
 
 if __name__ == "__main__" and not places.only_one():
-    sys.exit(76)        # KryoSuite runs already with these chats; the launcher shows that one
+    _gone = places.stuck()      # does it hang? Then the person can end it, with one click
+    if _gone is not True:
+        sys.exit(75 if _gone is False else 76)        # 76: KryoSuite runs already with these chats; the launcher shows that one
 if __name__ == "__main__" and not places.mine and not places._free(places.port("app")):      # only then: a program the person uses as engine stays where it is
     places.settle()     # another program, or another KryoSuite, has our port: free ones are taken. Here, because the window starts this file directly
 HOST, PORT = "127.0.0.1", places.port("app")
@@ -111,7 +121,7 @@ for d in (DATA, CHATS, CFG, os.path.join(HOME, "workspace"), os.path.join(HOME, 
 
 DEFAULT_SETTINGS = {
     "theme": "dark", "default_model": "work-be-32k", "default_harness": "direct", "default_groups": ["studio", "files"],
-    "think_mine": {}, "executive_minutes": 30, "rest_minutes": 15, "manage_light": False, "look_older": False, "review": False, "self_tune": True, "tune_asked": False, "tune_hidden": {}, "auto_improve": False, "radar": places.mine, "gui_official": False, "picture_words": "exact", "show_real": True, "look_first": True, "first_words": False, "think_back": False, "check_wish": False, "look_after": False, "manage": False, "best_model": False, "lead_words": "", "freedom": True, "thinking": "high", "auto_compact_pct": 75, "suggestions": True, "play_choice": "", "voice_words": True, "notes": True,
+    "think_mine": {}, "keep_auto": True, "keep_mb": 0, "keep_to": "", "keep_id": "", "executive_minutes": 30, "rest_minutes": 15, "manage_light": False, "look_older": False, "review": False, "self_tune": True, "tune_asked": False, "tune_hidden": {}, "auto_improve": False, "radar": places.mine, "gui_official": False, "picture_words": "exact", "show_real": True, "look_first": True, "first_words": False, "think_back": False, "check_wish": False, "look_after": False, "manage": False, "best_model": False, "lead_words": "", "freedom": True, "thinking": "high", "auto_compact_pct": 75, "suggestions": True, "play_choice": "", "voice_words": True, "notes": True,
     "workspace": os.path.join(HOME, "workspace"), "blocked_paths": places.get("private", []),
     "hard_ask_patterns": [r"remove-item", r"\brm\s", r"\bdel\s", r"rmdir", r"format\s+[a-z]:", r"diskpart", r"shutdown", r"reg\s+delete", r"stop-computer", r"restart-computer"],
 }
@@ -313,6 +323,27 @@ def own_settings():
     return good
 
 
+def defaults():
+    """What the settings windows call "default": ours, as it is on this PC. A value that means nothing here is left out."""
+    d = {k: DEFAULT_SETTINGS.get(k) for k in ("default_model", "default_harness", "auto_compact_pct", "rest_minutes", "play_choice", "suggestions", "gui_official", "team", "voice_words", "notes", "workspace", "blocked_paths", "show_real", "look_first", "picture_words")}
+    d["team"] = bool(d["team"])
+    d["freedom"] = "1" if DEFAULT_SETTINGS.get("freedom") else "0"
+    ids = [k for k in ini_sections() if k != "*"]
+    if d["default_model"] not in ids:          # the same rule as in settings(): the first one of the list
+        d["default_model"] = ids[0] if ids else None
+    out = {"settings": {k: v for k, v in d.items() if v is not None}, "studio": {}}
+    try:
+        if places.tool("pictures"):
+            sys.path.insert(0, places.at("stack", "image"))
+            import studio
+            s = dict(studio.DEFAULTS)
+            s["picture_engine"] = "auto" if s.get("auto_painter") else s.get("picture_engine")
+            out["studio"] = s
+    except Exception as e:
+        log("no defaults of the pictures part: %s" % type(e).__name__)
+    return out
+
+
 def settings():
     s = dict(DEFAULT_SETTINGS)
     s.update(own_settings())
@@ -369,7 +400,10 @@ def http(method, url, body=None, timeout=60):
     data = None if body is None else json.dumps(body).encode()
     req = urllib.request.Request(url, data=data, method=method, headers={"Content-Type": "application/json"})
     with (dial if method == "POST" else urllib.request.urlopen)(req, timeout=timeout) as r:
-        return r.read()
+        got = r.read()
+    if method == "POST" and url.endswith("/v1/chat/completions") and isinstance(body, dict):          # KryoSuite's own short questions: summaries, titles, checks
+        usage.answer(body.get("model"), got, getattr(_TURN, "key", None))
+    return got
 
 
 # ---------------- MCP config (first run writes a default) ----------------
@@ -638,6 +672,8 @@ import dropin  # 0.2.20: any file or folder dropped into the chat
 dropin.start(sys.modules[__name__])
 import moveit  # everything a person has here in one file, and back again
 moveit.start(sys.modules[__name__])
+import keepsafe  # small automatic backups of chats and settings
+keepsafe.start(sys.modules[__name__])
 import results  # the next step for a finished result, with one click
 results.start(sys.modules[__name__])
 tidy.start(sys.modules[__name__])
@@ -694,6 +730,8 @@ def models():
                     "label": lab[0], "about": lab[1], "group": lab[2], "uncensored": lab[3], "speed": measured_speeds().get(mid) or lab[4], "speed_measured": mid in measured_speeds()})
     rank = list(MODEL_LABELS)
     order = lambda x: (x.get("section") == "Game", not x.get("uncensored"), x.get("rank", 99), "Both" not in str(x.get("cards")), x["ctx"], rank.index(x["id"]) if x["id"] in rank else 99, x["id"])
+    for m in out:          # the thinking levels this model really has, and what a saved one is on it
+        p = model_profile(m["id"]); m["think"] = {"offers": model_profiles.offers(p), "map": {lv: model_profiles.shown(lv, p) for lv in ("off", "minimal", "low", "medium", "high", "extra", "xhigh")}}
     return sorted(names.dress(out), key=order)
 
 
@@ -1507,10 +1545,10 @@ def auto_improve_loop():
 HEART_FILE = places.at("KryoSuite", "data", "heart.jsonl")
 VERSIONS = places.at("backups", "app-versions")
 APP_DIR = os.path.dirname(os.path.abspath(__file__))  # the app's own code (AI\\stack\\home)
-VERSION_FILES = ["home_server.py", "onesum.py", "stays.py", "switched.py", "planlock.py", "claims.py", "reviewer.py", "unchecked.py", "proof.py", "kept.py", "jobrecord.py", "led.py", "ocwatch.py", "onepass.py", "anyharness.py", "wayjob.py", "workrules.py", "whole.py", "plays.py", "happened.py", "loops.py", "older.py", "talk.py", "model_notes.json", "outside.py", "ourtab.py", "ownnames.py", "measured.py", "results.json", "quiet.py", "filing.py", "tidy.py", "opener.py", "engine_start.py", "realthing.py", "added.py", "before.py", "results.py", "everyfile.py", "dropin.py", "filetext.py", "safe_json.py", "shorten.py", "engines.py", "improve.py", "model_profiles.py", "desk_tools.py", "local_api.py", "board.py", "radar.py", "music.py", "create_api.py", "features.py", "features_guide.py", "help.json", "gpu_info.py", "anycard.py", "hardware.py", "features_curated.json", "mcp_client.py", "small_api.py", "job_times.py", "installs.py", "piles.py", "places.py", "quietlog.py", "lostcard.py", "goon.py", "showme.py", "onward.py", "caller.py", "nolimits.py", "reads.py", "moveit.py", "aside.py", "lockbox.py",
+VERSION_FILES = ["home_server.py", "spans.py", "onesum.py", "stays.py", "switched.py", "planlock.py", "claims.py", "reviewer.py", "unchecked.py", "proof.py", "kept.py", "jobrecord.py", "led.py", "ocwatch.py", "onepass.py", "anyharness.py", "wayjob.py", "workrules.py", "whole.py", "plays.py", "happened.py", "loops.py", "older.py", "talk.py", "model_notes.json", "outside.py", "ourtab.py", "ownnames.py", "measured.py", "results.json", "quiet.py", "filing.py", "tidy.py", "opener.py", "engine_start.py", "realthing.py", "added.py", "before.py", "results.py", "everyfile.py", "dropin.py", "filetext.py", "safe_json.py", "shorten.py", "engines.py", "improve.py", "model_profiles.py", "desk_tools.py", "local_api.py", "board.py", "radar.py", "music.py", "create_api.py", "features.py", "features_guide.py", "help.json", "gpu_info.py", "anycard.py", "hardware.py", "features_curated.json", "mcp_client.py", "small_api.py", "job_times.py", "installs.py", "piles.py", "places.py", "quietlog.py", "lostcard.py", "goon.py", "showme.py", "onward.py", "caller.py", "nolimits.py", "reads.py", "moveit.py", "aside.py", "keepsafe.py", "lockbox.py",
     # everything else that belongs together, so going back never leaves a mix. A new file in this folder comes in here (a test looks after it)
-    "KRYOSUITE-GUIDE.md", "WORKFLOW-RULES.md", "about.py", "maker.json", "readme.py", "readme.json", "tell.py", "tell.json", "update.py", "update.json", "ahead.py", "aim.py", "answers.py", "apps.py", "asks.py", "basic_check.py", "blender_tools.py", "cards.py", "carryon.py",
-    "claude_home.py", "csharp.py", "shown.py", "switches.py", "firstly.py", "watched.py", "finished.py", "manage.py", "lend.py", "storage.py", "selfback.py", "selfproof.py", "keepon.py", "pc_look.py", "swapped.py", "makers.py", "unseen.py", "sizes.py", "families.py", "labels.py", "labels.json", "plainq.py", "whatfor.py", "aimless.py", "inicheck.py", "oncard.py", "pace.py", "ramneeds.py", "slow.py", "nohelper.py", "tune.py", "norun.py", "rest.py", "inside/sitecustomize.py", "wishes.py", "everyday.py", "exact.py", "exact_manual.txt", "knowhow.py", "knowhow/big-build.md", "knowhow/film-3d.md", "plans.py", "shot.py", "plans/game-engine-plan/01-Architecture.md", "plans/game-engine-plan/02-RepoAndBuild.md", "plans/game-engine-plan/03-CoreSystems.md", "plans/game-engine-plan/04-AssetSystem.md", "plans/game-engine-plan/05-ECS-Scene.md", "plans/game-engine-plan/06-Renderer.md", "plans/game-engine-plan/07-Physics.md", "plans/game-engine-plan/08-Audio.md", "plans/game-engine-plan/09-Scripting.md", "plans/game-engine-plan/10-Editor.md", "plans/game-engine-plan/11-AgentControl.md", "plans/game-engine-plan/12-Export.md", "plans/game-engine-plan/13-Testing.md", "plans/game-engine-plan/14-CodeStyle.md", "plans/game-engine-plan/15-AgentsAndSkills.md", "plans/game-engine-plan/16-ImplementationPlan.md", "plans/game-engine-plan/17-OpenQuestions.md", "plans/game-engine-plan/18-Glossary.md", "plans/game-engine-plan/19-DecisionsAndRationale.md", "plans/game-engine-plan/20-EditorUX.md", "plans/game-engine-plan/AGENTS.md", "plans/game-engine-plan/Acceptance/MarbleMaze/README.md", "plans/game-engine-plan/Acceptance/MarbleMaze/Transcript.md", "plans/game-engine-plan/Acceptance/MarbleMaze/play-first-level.png", "plans/game-engine-plan/Acceptance/MarbleMaze/play.png", "plans/game-engine-plan/Acceptance/MarbleMaze/tests.txt", "plans/game-engine-plan/Acceptance/Tetris/README.md", "plans/game-engine-plan/Acceptance/Tetris/Transcript.md", "plans/game-engine-plan/Acceptance/Tetris/first-piece.png", "plans/game-engine-plan/Acceptance/Tetris/play.png", "plans/game-engine-plan/Acceptance/Tetris/tests.txt", "plans/game-engine-plan/AgentGuide.md", "plans/game-engine-plan/DESIGN.md", "plans/game-engine-plan/LICENSE", "plans/game-engine-plan/README.md", "plans/game-engine-plan/ThirdParty.md", "plans/game-engine-plan/skills/.gitkeep", "plans/game-engine-plan/skills/add-component/SKILL.md", "plans/game-engine-plan/skills/add-rpc-command/SKILL.md", "plans/game-engine-plan/skills/add-script-api/SKILL.md", "plans/game-engine-plan/skills/build/SKILL.md", "plans/game-engine-plan/skills/code-review/SKILL.md", "plans/game-engine-plan/skills/debug-gpu/SKILL.md", "plans/game-engine-plan/skills/drive-editor/SKILL.md", "plans/game-engine-plan/skills/export-game/SKILL.md", "plans/game-engine-plan/skills/make-game/SKILL.md", "plans/game-engine-plan/skills/renderer-change/SKILL.md", "plans/game-engine-plan/skills/run-tests/SKILL.md", "knowhow/multiplayer.md", "exact_recipes.py", "features_ship.json", "fit.py", "gamemode.py", "leave.py", "nv_ai_switch.py", "nv_sysmem.py", "grain.py", "helpers.py", "kryo_tools.py",
+    "KRYOSUITE-GUIDE.md", "WORKFLOW-RULES.md", "about.py", "maker.json", "readme.py", "readme.json", "whats-new.txt", "release.txt", "tell.py", "tell.json", "update.py", "update.json", "ahead.py", "aim.py", "answers.py", "apps.py", "asks.py", "basic_check.py", "blender_tools.py", "cards.py", "carryon.py",
+    "usage.py", "claude_home.py", "presets.py", "modelpage.py", "allsettings.py", "ownengine.py", "packings.py", "drafters_net.py", "drafters.py", "starters.py", "starters/dice.txt", "starters/lists.json", "starters/stopwatch.txt", "csharp.py", "shown.py", "switches.py", "firstly.py", "watched.py", "finished.py", "manage.py", "lend.py", "storage.py", "selfback.py", "selfproof.py", "keepon.py", "pc_look.py", "swapped.py", "makers.py", "unseen.py", "sizes.py", "families.py", "labels.py", "labels.json", "plainq.py", "whatfor.py", "aimless.py", "inicheck.py", "inuse.py", "oncard.py", "pace.py", "ramneeds.py", "slow.py", "nohelper.py", "tune.py", "norun.py", "rest.py", "inside/sitecustomize.py", "wishes.py", "everyday.py", "exact.py", "exact_manual.txt", "knowhow.py", "knowhow/big-build.md", "knowhow/film-3d.md", "plans.py", "shot.py", "plans/game-engine-plan/01-Architecture.md", "plans/game-engine-plan/02-RepoAndBuild.md", "plans/game-engine-plan/03-CoreSystems.md", "plans/game-engine-plan/04-AssetSystem.md", "plans/game-engine-plan/05-ECS-Scene.md", "plans/game-engine-plan/06-Renderer.md", "plans/game-engine-plan/07-Physics.md", "plans/game-engine-plan/08-Audio.md", "plans/game-engine-plan/09-Scripting.md", "plans/game-engine-plan/10-Editor.md", "plans/game-engine-plan/11-AgentControl.md", "plans/game-engine-plan/12-Export.md", "plans/game-engine-plan/13-Testing.md", "plans/game-engine-plan/14-CodeStyle.md", "plans/game-engine-plan/15-AgentsAndSkills.md", "plans/game-engine-plan/16-ImplementationPlan.md", "plans/game-engine-plan/17-OpenQuestions.md", "plans/game-engine-plan/18-Glossary.md", "plans/game-engine-plan/19-DecisionsAndRationale.md", "plans/game-engine-plan/20-EditorUX.md", "plans/game-engine-plan/AGENTS.md", "plans/game-engine-plan/Acceptance/MarbleMaze/README.md", "plans/game-engine-plan/Acceptance/MarbleMaze/Transcript.md", "plans/game-engine-plan/Acceptance/MarbleMaze/play-first-level.png", "plans/game-engine-plan/Acceptance/MarbleMaze/play.png", "plans/game-engine-plan/Acceptance/MarbleMaze/tests.txt", "plans/game-engine-plan/Acceptance/Tetris/README.md", "plans/game-engine-plan/Acceptance/Tetris/Transcript.md", "plans/game-engine-plan/Acceptance/Tetris/first-piece.png", "plans/game-engine-plan/Acceptance/Tetris/play.png", "plans/game-engine-plan/Acceptance/Tetris/tests.txt", "plans/game-engine-plan/AgentGuide.md", "plans/game-engine-plan/DESIGN.md", "plans/game-engine-plan/LICENSE", "plans/game-engine-plan/README.md", "plans/game-engine-plan/ThirdParty.md", "plans/game-engine-plan/skills/.gitkeep", "plans/game-engine-plan/skills/add-component/SKILL.md", "plans/game-engine-plan/skills/add-rpc-command/SKILL.md", "plans/game-engine-plan/skills/add-script-api/SKILL.md", "plans/game-engine-plan/skills/build/SKILL.md", "plans/game-engine-plan/skills/code-review/SKILL.md", "plans/game-engine-plan/skills/debug-gpu/SKILL.md", "plans/game-engine-plan/skills/drive-editor/SKILL.md", "plans/game-engine-plan/skills/export-game/SKILL.md", "plans/game-engine-plan/skills/make-game/SKILL.md", "plans/game-engine-plan/skills/renderer-change/SKILL.md", "plans/game-engine-plan/skills/run-tests/SKILL.md", "knowhow/multiplayer.md", "exact_recipes.py", "features_ship.json", "fit.py", "gamemode.py", "leave.py", "nv_ai_switch.py", "nv_sysmem.py", "grain.py", "helpers.py", "kryo_tools.py",
     "listen_reader.py", "lookup.py", "magic_api.py", "modes.py", "names.py", "nogo.py", "nogo_hook.py", "nolimits_window.py", "oc_home.py", "pc_rules.py", "pc_run.py", "readable.py",
     "report.py", "room.py", "runner.py", "seams.py", "search_run.py", "shelf.py", "show.py", "steps.py", "stuck.py", "swarm.py", "this_pc.py", "when.py",
     "workflow_rules.md", "appkit/Frame.cs", "appkit/Tester.cs", "appkit/Theme.xaml", "appkit/app.manifest", "appkit/guide.txt", "trip.py", "appcore/Core.cs", "appcore/CoreWindow.cs", "appcore/core_check.py", "appcore/core_form.py", "appcore/core_ref.py", "appcore/core_trip.py", "appcore/core_way.py", "appcore/guide_core.txt"]
@@ -1573,9 +1611,11 @@ def snapshot_version(note="automatic"):
         if jload(os.path.join(VERSIONS, d, "version.json"), {}).get("hash") == hsh:
             return d
     vid = datetime.datetime.now().strftime("%Y%m%d-%H%M%S"); dst = os.path.join(VERSIONS, vid)
+    while os.path.exists(dst):      # two within one second: the second one wrote over the first, and that was the one to go back to
+        time.sleep(.2); vid = datetime.datetime.now().strftime("%Y%m%d-%H%M%S"); dst = os.path.join(VERSIONS, vid)
     for p in _app_files():
         rel = os.path.relpath(p, APP_DIR); os.makedirs(os.path.dirname(os.path.join(dst, rel)), exist_ok=True); shutil.copy2(p, os.path.join(dst, rel))
-    jsave(os.path.join(dst, "version.json"), {"hash": hsh, "time": time.time(), "note": note, "files": len(_app_files())})
+    jsave(os.path.join(dst, "version.json"), {"hash": hsh, "time": time.time(), "note": note, "files": len(_app_files()), "number": about.number()})
     keep = [d for d in sorted(os.listdir(VERSIONS)) if selfback.MARK not in d]      # those have their own count
     for old in keep[:-30]:  # keep the last 30 versions
         shutil.rmtree(os.path.join(VERSIONS, old), ignore_errors=True)
@@ -1599,14 +1639,17 @@ def restore_version(vid):
     if not os.path.isfile(os.path.join(src, "apps.py")):        # saved before 0.2.19: only a part of the files is in there
         return {"ok": False, "error": "That version was saved by an older KryoSuite, and only a part of it was kept. So nothing was changed, and nothing is lost."}
     snapshot_version("before going back to " + vid)  # so going back can itself be undone
-    n = 0
+    n, put = 0, []
     for root, _, files in os.walk(src):
         for fn in files:
             if fn == "version.json":
                 continue
             rel = os.path.relpath(os.path.join(root, fn), src); dst = os.path.join(APP_DIR, rel)
-            os.makedirs(os.path.dirname(dst), exist_ok=True); shutil.copy2(os.path.join(root, fn), dst); n += 1
-    log("restored app version %s (%d files); watchdog restarts the server when idle" % (vid, n))
+            os.makedirs(os.path.dirname(dst), exist_ok=True); shutil.copy2(os.path.join(root, fn), dst); n += 1; put.append(rel)
+    # which number that was: noted since 0.2.29, before that the readme saved along with it says it
+    number = jload(os.path.join(src, "version.json"), {}).get("number") or jload(os.path.join(src, "readme.json"), {}).get("version")
+    said = about.went(number, put)
+    log("restored app version %s (%d files, number %s%s); %s" % (vid, n, number or "not known", "" if said else ", the list couldn't be corrected", "watchdog restarts the server when idle" if places.mine else "it runs after KryoSuite was closed and opened again"))
     return {"ok": True, "files": n}
 
 
@@ -2035,7 +2078,7 @@ def save_chat(chat, used=True):
         if chat.get("_over"):
             return False  # an old answer whose place was taken by a newer message
         try:
-            done = _save_chat(chat, used)
+            usage.put(chat); done = _save_chat(chat, used)
             UNSAVED.pop(chat["id"], None)
             if done and state["inject"]:
                 state["inject"].settle(chat)        # added words that stand in it are off the list now, not before
@@ -2791,6 +2834,13 @@ def put_beside(chat, newest):
 def beside(chat):
     """what belongs to the newest message only. It stood in the text at the front, so every change made the engine read the whole chat again."""
     said, notes = last_user_text(chat) or "", [match_skills(chat)]
+    try:
+        mid = chat.get("model") or settings()["default_model"]; fact = names.told(mid, said)
+        if fact and tiny_model(mid):          # a small one gets this alone, no Help entry on top
+            return fact
+        notes.append(fact)
+    except Exception as e:
+        log("drafter: %s" % type(e).__name__)
     if FIND_MODEL.search(said) and talk.chooses(said):         # F4 rows 59 and 61
         notes.append("FINDING AI MODELS: look for the uncensored build first (names with abliterated, heretic, uncensored) and compare it with the official one. Suggest an official one only when there is no uncensored build, and say so. "
                      "Before you name a model, check its file size against this PC: %s. When the best one doesn't fit, don't stop at that: name the version or the next model that does fit. Say what each is good for; the choice stays with the user." % hardware.pc_text())
@@ -2945,7 +2995,7 @@ def to_api_messages(chat):
     msgs = [{"role": "system", "content": sysmsg}]
     if chat.get("summary"):
         msgs.append({"role": "system", "content": "Summary of the earlier conversation:\n" + chat["summary"] + ("" if onward._on(chat) else K_KEPT.words(chat, 6000))})
-    mine = thoughts(chat)
+    mine = thoughts(chat); small_ = tiny_model(chat.get("model") or settings()["default_model"])
     newest = next((m for m in reversed(chat["messages"]) if m.get("role") == "user" and not m.get("auto")), None)
     if newest is not None:
         put_beside(chat, newest)
@@ -2976,7 +3026,7 @@ def to_api_messages(chat):
             if m["role"] == "user" and m.get("older"):          # word for word from the older part of this chat
                 mm["content"] = answers.give(mm["content"], m["older"])
             if m["role"] == "user" and (m.get("beside") or {}).get("t"):
-                mm["content"] = answers.give(mm["content"], talk.beside(m["beside"]["t"]))
+                mm["content"] = answers.give(mm["content"], talk.beside(m["beside"]["t"], small_ and talk.brief(m.get("content"))))
             msgs.append(mm)
             if m.get("after"):          # it changed in the middle of the work: said where the work stood then
                 if m["role"] == "user":
@@ -3249,7 +3299,7 @@ def stream_answer(body, emit, stop_key, said="", tries=5):
                 return said, think, [], None, None
             body = dict(body, chat_template_kwargs=thinking_for(body.get("model"), "off")); body.pop("thinking_budget_tokens", None); body.pop("reasoning_budget_message", None)
             body.update(makers.ask(body.get("model"), body["chat_template_kwargs"]))
-            emit("notice", "Here is the answer with what it has so far." if e.asked else "It thought long enough for this PC. Now comes the answer. To let it think as long as it likes, choose Think: high or max.")
+            emit("notice", "Here is the answer with what it has so far." if e.asked else "It thought long enough for this PC. Now comes the answer. To let it think as long as it likes, choose a thinking level yourself, next to the model.")
             state.get("think_secs", {}).pop(stop_key, None)
             rounds.again(stop_key)
         except EngineDropped as e:
@@ -3289,6 +3339,15 @@ STRAY = re.compile(r"(?<!`)</think>(?:[ \t]*(?:\r?\n\s*|$)|(?=[A-Z0-9*#\"\u201c]
 
 
 def _stream_completion(body, emit, stop_key, resumed, gap, w):
+    own_ = engines.owner_of(body.get("model")); field_ = (own_[1] if own_ else engines.router()[1]).get("reasoning_field")
+    meter = usage.Meter(body.get("model"), stop_key, thinks=(field_,) if field_ else ("reasoning_content", "reasoning"))
+    try:
+        return _stream_completion_(body, emit, stop_key, resumed, gap, w, meter)
+    finally:
+        meter.end()          # also after Stop and after a broken line: what was worked out was worked out
+
+
+def _stream_completion_(body, emit, stop_key, resumed, gap, w, meter):
     """gap = spaces or line breaks already on screen that a continued answer will write again; they are shown once."""
     room.before(body.get("model"), emit)
     tell_load(body.get("model"), emit, stop_key)
@@ -3386,7 +3445,7 @@ def _stream_completion(body, emit, stop_key, resumed, gap, w):
                 continue
             if not isinstance(ch, dict):
                 continue
-            w.heard(ch)
+            w.heard(ch); meter.see(ch)
             if ch.get("error"):
                 why = json.dumps(ch["error"])[:300]
                 if "exceed" in why or "memory" in why.lower():
@@ -3960,7 +4019,7 @@ def run_direct(chat, emit, stop_key):
             job_note(chat, model, level)
             body = {"model": model, "messages": msgs, "stream": True, "stream_options": {"include_usage": True},
                     "chat_template_kwargs": thinking_for(model, level)}
-            body.update(makers.ask(model, body["chat_template_kwargs"]))
+            body.update(makers.ask(model, body["chat_template_kwargs"])); inuse.put_temp(body, chat)
             most_ = goon.think_room(ctx, max(int(chat.get("last_prompt_tokens") or 0), shorten.letters(msgs, tools or []) // 4))
             if most_:
                 body["thinking_budget_tokens"] = most_          # an engine that doesn't know it takes no notice
@@ -4612,6 +4671,7 @@ def run_claude(chat, text_in, emit, stop_key, _try=0):
     pics = lend.pictures(chat)
     say(([{"type": "text", "text": text_in}] + [{"type": "image", "source": {"type": "base64", "media_type": u[5:u.index(";")].replace("/jpg", "/jpeg"), "data": u.split(",", 1)[1]}} for u in pics]) if pics else text_in)
     sent, results = 1, 0
+    heard = usage.Claude(model, chat["id"])
     for raw in p.stdout:
         if stop_key in state["stops"]:
             p.kill()
@@ -4645,6 +4705,7 @@ def run_claude(chat, text_in, emit, stop_key, _try=0):
         if words.see(ev) and not told:
             told = True
             emit("notice", "One moment, getting the model back. Your answer carries on by itself.")
+        heard.see(ev)
         if t == "stream_event":
             d = ev.get("event", {}).get("delta", {})
             if d.get("type") == "thinking_delta":
@@ -4669,7 +4730,7 @@ def run_claude(chat, text_in, emit, stop_key, _try=0):
                      ", ".join(sorted({d.get("tool_name", "?") for d in ev["permission_denials"]} - said_no)))
             u = ev.get("usage") or {}
             emit("usage", {"prompt": (u.get("input_tokens") or 0) + (u.get("cache_read_input_tokens") or 0), "completion": u.get("output_tokens"), "ctx": ctx_of(model)})
-    p.wait()
+    p.wait(); heard.end()
     content = words.text()
     errtxt = p.stderr.read().decode("utf-8", "replace")[-800:] if p.stderr and p.returncode else ""
     alive = stop_key not in state["stops"] and not state.get("quitting")
@@ -4711,7 +4772,7 @@ def opencode_providers_all():
                      "settings": {"baseURL": rcfg["url"].rstrip("/") + "/v1", "apiKey": "local", "timeout": False}, "models": ms}
     for p in prov.values():         # (P12): how hard it thinks, in each model's own words. Without this OpenCode said nothing, and a model fell back on its own highest level
         for mid, m in p["models"].items():
-            m["variants"] = [{"id": lv, "body": b} for lv in model_profiles.KRYO_LEVELS for b in [oc_level(mid, lv)] if b]
+            m["variants"] = [{"id": lv, "body": b} for lv in model_profiles.LEVELS for b in [oc_level(mid, lv)] if b]
             if not m["variants"]:
                 del m["variants"]
     return {"providers": prov}
@@ -4719,15 +4780,15 @@ def opencode_providers_all():
 
 def oc_level(model, level):
     """What goes into the request for this level, {} = this model has no levels."""
-    level = {"xhigh": "max", "on": "high", "minimal": "low"}.get(level, level or "medium")
-    kw = thinking_for(model, level if level in model_profiles.KRYO_LEVELS else "medium")
+    level = {"xhigh": "max", "on": "high"}.get(level, level or "medium")
+    kw = thinking_for(model, level if level in model_profiles.LEVELS else "medium")
     return {k: v for k, v in nano_body({"model": model, "chat_template_kwargs": kw}).items() if k != "model"} if kw else {}
 
 
 def oc_variant(chat, model):
     """The end of the model's name for OpenCode: #high"""
-    lv = goon.thinking(chat, chat.get("thinking") or settings()["thinking"]); lv = {"xhigh": "max", "on": "high", "minimal": "low"}.get(lv, lv)
-    lv = lv if lv in model_profiles.KRYO_LEVELS else "medium"
+    lv = goon.thinking(chat, chat.get("thinking") or settings()["thinking"]); lv = {"xhigh": "max", "on": "high"}.get(lv, lv)
+    lv = lv if lv in model_profiles.LEVELS else "medium"
     return "#" + lv if oc_level(model, lv) else ""
 
 
@@ -5098,7 +5159,7 @@ def run_opencode(chat, text_in, emit, stop_key):
 
 
 def _opencode_read(p, chat, emit, stop_key, model, words, watch):
-    err = None
+    err, thought_ = None, str(chat.get("thinking") or "") != "off"          # OpenCode doesn't always show that the model thought
     for raw in p.stdout:
         if stop_key in state["stops"]:
             p.kill()
@@ -5144,6 +5205,7 @@ def _opencode_read(p, chat, emit, stop_key, model, words, watch):
             rounds.finished(stop_key, tk.get("input"), tk.get("output"))
             words.pace.over(keep=True)
             if tk:
+                usage.opencode(model, chat["id"], tk, thought_)
                 emit("usage", {"prompt": tk.get("input"), "completion": tk.get("output"), "ctx": ctx_of(model)})
             if state["inject"].get(chat["id"]) and str(chat.get("opencode_session") or "").startswith("ses") and part.get("reason") != "stop":
                 p.kill()  # step saved; continue the same session with their addition
@@ -6060,8 +6122,21 @@ class H(BaseHTTPRequestHandler):
             if u.path == "/api/about":      # which KryoSuite this is, for Settings
                 import about
                 return self.send(200, about.info())
+            if u.path == "/api/defaults":       # what each setting was before anybody changed it
+                return self.send(200, defaults())
+            if u.path == "/api/usage":       # numbers only
+                cid_ = (urllib.parse.parse_qs(u.query).get("chat") or [""])[0]
+                return self.send(200, usage.view(cid_ if re.fullmatch(r"[A-Za-z0-9_-]{1,40}", cid_) else None))
+            if u.path == "/api/inuse":       #
+                ask_ = urllib.parse.parse_qs(u.query); cid_ = (ask_.get("chat") or [""])[0]
+                return self.send(200, inuse.view((ask_.get("model") or [""])[0], load_chat(cid_) if cid_ else None))
+            if u.path == "/api/modelpage":       #
+                return self.send(200, modelpage.view((urllib.parse.parse_qs(u.query).get("model") or [""])[0]))
+            if u.path == "/api/presets":       #
+                ask_ = urllib.parse.parse_qs(u.query); cid_ = (ask_.get("chat") or [""])[0]
+                return self.send(200, presets.view((ask_.get("model") or [""])[0], load_chat(cid_) if cid_ else None))
             if u.path == "/api/tune":       #
-                return self.send(200, tune.view())
+                return self.send(200, tune.view((urllib.parse.parse_qs(u.query).get("model") or [""])[0]))
             if u.path == "/api/rules":      #
                 return self.send(200, workrules.seen())
             if u.path == "/api/kept":       # what was decided in this chat
@@ -6070,6 +6145,8 @@ class H(BaseHTTPRequestHandler):
             if u.path == "/api/readme":     # welcome, what's new since the person's own version, known issues ...
                 return self.send(200, dict(readme.page(), **({"show": ""} if os.environ.get("KRYO_NO_NOTE") else {})))
             if u.path == "/api/update":
+                if "opened" in u.query:
+                    update.opened()
                 return self.send(200, update.show())
             if u.path == "/api/tell":
                 return self.send(200, {"waiting": tell.waiting(), "can": bool(tell.address()), "who": tell.readers(), "contact": str(tell._set().get("contact") or "")[:200]})
@@ -6233,6 +6310,17 @@ class H(BaseHTTPRequestHandler):
             no = nolimits.refuse(self, u.path, b) or ourtab.box(self, u.path, b)
             if no:
                 return self.send(403, {"error": no})
+            if u.path == "/api/usage":       # only the person's own click gets here (nolimits.refuse)
+                return self.send(200, usage.reset() if b.get("do") == "reset" else {"error": "Nothing to do"})
+            if u.path == "/api/inuse":       # only the person's own click gets here (nolimits.refuse)
+                got = inuse.act(b)
+                return self.send(400 if got.get("error") else 200, got)
+            if u.path == "/api/modelpage":       # "use" only from the person's own click (nolimits.refuse); "try" only works something out
+                got = modelpage.act(b)
+                return self.send(400 if got.get("error") else 200, got)
+            if u.path == "/api/presets":       # only the person's own click gets here (nolimits.refuse)
+                got = presets.act(b, load_chat(b["chat"]) if b.get("chat") else None)
+                return self.send(400 if got.get("error") else 200, got)
             if u.path == "/api/tune":       # only the person's own click gets here (nolimits.refuse)
                 got = tune.act(b)
                 return self.send(400 if got.get("error") else 200, got)
@@ -6324,6 +6412,11 @@ class H(BaseHTTPRequestHandler):
                     no = move_chat(c, b["project"]) if "project" in b else ""
                     if no:
                         return self.send(409, {"error": no})
+                    if "temp" in b:          # for this chat, from its next message on. None = the model's own again
+                        t_ = b["temp"]; ok_ = isinstance(t_, (int, float)) and not isinstance(t_, bool) and 0 <= t_ <= 2
+                        for x in (c, state.setdefault("live", {}).get(cid)):
+                            if x is not None:
+                                x.update(temp=round(t_, 2)) if ok_ else x.pop("temp", None)
                     live = state.setdefault("live", {}).get(cid)
                     for x in [c] + ([live] if live is not None and live is not c else []) if live is not None or "kind" in b else ():          # what a change in the middle ends
                         switched.before(x, b)
@@ -6350,7 +6443,7 @@ class H(BaseHTTPRequestHandler):
                     if "branch" in b:  # Edit: the original chat stays as it is, the edited message continues in a copy
                         n = json.loads(json.dumps({k: v for k, v in c.items() if not k.startswith("_")}))
                         n["id"], n["messages"] = uuid.uuid4().hex[:12], n["messages"][:int(b["branch"])]
-                        for k in ("claude_session", "opencode_session", "sessions", "copies", "last_prompt_tokens", "pinned", "full", "full_note", "plan"):
+                        for k in ("claude_session", "opencode_session", "sessions", "copies", "last_prompt_tokens", "pinned", "full", "full_note", "plan", "tokens"):
                             n.pop(k, None)
                         if not nolimits.inside(n):         # the copy of a plan's chat is an ordinary one
                             n["handsoff"] = False
@@ -6576,7 +6669,7 @@ class H(BaseHTTPRequestHandler):
                 if b.get("restore"):
                     if any(a.get("busy") for a in ACTIVE.values()):
                         return self.send(200, {"ok": False, "error": "An answer is being written. Try again when it finishes."})
-                    return self.send(200, restore_version(b["restore"]))
+                    return self.send(200, dict(restore_version(b["restore"]), reloads=places.mine))
                 return self.send(200, {"ok": True, "id": snapshot_version(b.get("note") or "saved by you")})
             if u.path == "/api/improve":  # Self-improve - makes the job chat; the page sends the brief so they see it work
                 pr = projects()
@@ -6613,6 +6706,8 @@ class H(BaseHTTPRequestHandler):
                 return self.send(200, piles.answer(b))
             if u.path == "/api/piles":  # count first, then empty exactly what was counted
                 return self.send(200, piles.plan(b["count"]) if b.get("count") in ("trash", "uploads") else piles.empty(b.get("empty")))
+            if u.path == "/api/keep":    # automatic backups
+                return keepsafe.post(self, b)
             if u.path == "/api/moveit":  # save everything, bring everything back
                 return moveit.post(self, b)
             if u.path == "/api/full":  # Full control of one chat, on and off
@@ -6742,7 +6837,7 @@ class H(BaseHTTPRequestHandler):
                             c, n = pr.get("chunk", 1), pr["chunks"]
                             el = time.time() - t0
                             eta = el / max(c - 0.5, 0.5) * (n - c + 0.5) if c > 1 else None
-                            j["stage"] = "part %d of %d (%s s of video)%s" % (c, n, pr.get("seconds_of_video"), (" - about %d min left" % max(1, round(eta / 60))) if eta else "")
+                            j["stage"] = "part %d of %d (%s s of video)%s" % (c, n, pr.get("seconds_of_video"), (" - %s left" % spans.about(eta)) if eta else "")
                             j["progress"] = round((c - 0.5) / n, 2)
                             publish("job", dict(j, id=jid))
 
@@ -6977,8 +7072,8 @@ class H(BaseHTTPRequestHandler):
             if u.path == "/api/labels":       #
                 return self.send(200, labels.answer(b))
             if u.path == "/api/more":       # Add features (setup\more.py); the page asks "there" first
-                r = {"there": bool(more_file())} if b.get("do") == "there" else more_ask(b); own = update.row() if isinstance(r, dict) and "loads" in r else None
-                return self.send(200, dict(r, loads=[own] + list(r["loads"] or [])) if own else r)
+                r = {"there": bool(more_file())} if b.get("do") == "there" else more_ask(b); own = [x for x in [update.row()] if x] + sys.modules["drafters_net"].loads() if isinstance(r, dict) and "loads" in r else None
+                return self.send(200, dict(r, loads=own + list(r["loads"] or [])) if own else r)
             if u.path == "/api/recall/rebuild":  # A2: rebuild the recall index
                 result = rebuild_recall_index()
                 return self.send(200, result)
@@ -7817,7 +7912,7 @@ def routine_fresh(c, r):
         elif m.get("role") == "assistant" and mine and isinstance(m.get("content"), str) and m["content"].strip():
             last = m["content"].strip()
     if len(c["messages"]) > 200 or os.path.getsize(chat_path(c["id"])) > 3_000_000:
-        gone = ("messages", "summary", "summary_upto", "last_prompt_tokens", "claude_session", "opencode_session", "copies")
+        gone = ("messages", "summary", "summary_upto", "last_prompt_tokens", "claude_session", "opencode_session", "copies", "tokens")
         n = dict({k: v for k, v in c.items() if not k.startswith("_") and k not in gone}, id="routine" + uuid.uuid4().hex[:8], messages=[], created=time.time())
         save_chat(n)
         jsave(os.path.join(DATA, "routines-chat.json"), {"chat": n["id"]})
@@ -8726,7 +8821,7 @@ OFF_CSS = {**{"tool-" + t: "[data-tool=%s]" % t for t in ("sing", "quick_upscale
            "materials": "[data-kc-group=material]", "split": "[data-kc-group=split]", "songreader": "[data-mus=mash],#mus-mash,label:has(#mu-ref),[data-need=songreader]",
            "listen": "#mic-btn,.mg-mic", "modes": "#top .modes,.modes,[data-mode],[data-piece=modes]", "game": "[data-mode=game]", "gallery": "[data-tab=gallery],#tab-gallery",
            "create": "[data-tab=create],#tab-create", "studio": "label:has([data-group=studio])", "pc": "label:has([data-group=pc])", "browser": "label:has([data-group=browser])",
-           "owner": ".ks-pins,#st-addons", "nvidia": "#s-nv", "harness": "#harness,[data-piece=harness],[title^='Ask the same model through each harness']"}
+           "owner": ".ks-pins,#st-addons", "nvidia": "#s-nv", "harness": "[title^='Ask the same model through each harness']"}
 # what an address needs: (start of the address, tool). The first one that fits counts.
 NEEDS = (("/api/regen", "gallery"), ("/api/studio-tool", "gallery"), ("/api/studio-settings", "pictures"), ("/api/addons", "pictures"), ("/api/comfy-pins", "pictures"), ("/api/music/mashup", "songreader"), ("/api/music/refs", "songreader"), ("/api/music/add-ref", "songreader"), ("/api/music/", "music"),
          ("/api/say", "voice"), ("/api/listen", "listen"), ("/api/mode", "modes"), ("/api/nvidia-ai", "nvidia"))
@@ -9083,6 +9178,7 @@ def more_ask(b):
             sys.path.insert(0, os.path.dirname(p))      # the setup's own helpers, only while they are read
             try:
                 import more
+                more.trial.COUNT = lambda d: usage.answer("First tries of new models", d)
                 try:
                     import vc  # noqa: F401  (used later by name)
                 except ImportError:
@@ -9119,7 +9215,7 @@ def more_ask(b):
 def loads():
     """All downloads in one list: KryoSuite's own new version first, then what the person added."""
     own = update.row()
-    return ([own] if own else []) + _loads()
+    return ([own] if own else []) + sys.modules["drafters_net"].loads() + _loads()
 
 
 def _loads():
@@ -9191,7 +9287,7 @@ def auto_refit(chat):
 piles.K = sys.modules[__name__]
 shown.K, shown.before = sys.modules[__name__], before
 slow.K = ramneeds.K = sys.modules[__name__]
-keepon.K = selfproof.K = selfback.K = makers.K = swapped.K = wishes.K = switches.K = firstly.K = lend.K = storage.K = pc_look.K = nohelper.K = tune.K = sys.modules[__name__]
+usage.K = modelpage.K = packings.K = presets.K = inuse.K = keepon.K = selfproof.K = selfback.K = makers.K = swapped.K = wishes.K = switches.K = firstly.K = lend.K = storage.K = pc_look.K = nohelper.K = tune.K = sys.modules[__name__]
 
 
 def room_used():
@@ -9517,6 +9613,7 @@ if __name__ == "__main__":
         everyday.reset()
     except Exception:
         log("routines reset ERR " + traceback.format_exc())
+    threading.Thread(target=keepsafe.loop, daemon=True).start()       # small backups by themselves, when nothing is going on
     threading.Thread(target=update.loop, daemon=True).start()         # P40: is there a newer KryoSuite?
     threading.Thread(target=routines_loop, daemon=True).start()  # scheduled routines
     def music_watch():  # Music Library: import Suno downloads + measure new songs in music\\References
@@ -9529,6 +9626,7 @@ if __name__ == "__main__":
     threading.Thread(target=music_watch, daemon=True).start()
     rest.start(sys.modules[__name__])
     tune.start(sys.modules[__name__])
+    inuse._rest()
     if not os.environ.get("KRYO_NO_LOOK"):
         ourtab.few_dumps(places.at("KryoSuite", "window-profile"))
         threading.Thread(target=ourtab.look_after, args=("http://127.0.0.1:%d%s" % (PORT, "/" if places.mine else "/next"),), daemon=True).start()

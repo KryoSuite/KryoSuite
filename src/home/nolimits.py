@@ -205,6 +205,10 @@ def refuse(handler, path, b=None):
         return (caller.refuse(handler) or _mouse()) if any(isinstance(o, dict) and o.get("op") == "answer" for o in [b] + (b["ops"] if isinstance(b.get("ops"), list) else [])) else ""
     if path == "/api/kept":                 # the list of a chat is put right only by the person
         return caller.refuse(handler) or _mouse()
+    if path == "/api/modelpage" and b.get("do") == "try":          # only worked out, nothing is written; typing a number is no mouse click
+        return caller.refuse(handler)
+    if path in ("/api/inuse", "/api/presets", "/api/modelpage", "/api/usage"):                 # the same
+        return caller.refuse(handler) or _mouse()
     if path == "/api/tune":                 # the engine's settings are changed only by the person's own click
         return caller.refuse(handler) or _mouse()
     if path == "/api/update":               # P40: KryoSuite is changed only by the person's own click, also with Full control on

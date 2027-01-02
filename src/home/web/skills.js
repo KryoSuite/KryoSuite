@@ -10,7 +10,7 @@
     .sk-b pre{white-space:pre-wrap;font-size:12px;max-height:220px;overflow:auto}.sk-b summary{font-size:12px;color:var(--dim);cursor:pointer}`;
   document.head.appendChild(css);
   const times = n => n === 1 ? 'once' : n === 2 ? 'twice' : n + ' times';
-  const ago = t => { const h = (Date.now() / 1000 - t) / 3600; return h < 1 ? 'just now' : h < 24 ? Math.round(h) + ' h ago' : Math.round(h / 24) + ' d ago'; };
+  const ago = t => KSTime.ago(Date.now() / 1000 - t);
   const about = s => s.about || (s.use_when ? 'Helps when you ask for: ' + s.use_when + '.' : 'A way of working it wrote down after a job went well.');
   const record = s => !s.uses ? 'Not used yet' : 'Used ' + times(s.uses) + (s.last_used ? ', last ' + ago(s.last_used) : '') + (s.wins || s.fails ? ` \u00B7 went well ${times(s.wins || 0).replace(/^0 times$/, 'never')}${s.fails ? ', went wrong ' + times(s.fails) : ''}` : '');
   async function draw(box) {

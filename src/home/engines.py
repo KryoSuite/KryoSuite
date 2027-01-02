@@ -46,7 +46,8 @@ def load():
                 json.dump(cfg, fh, indent=1)
         except Exception:
             pass
-    return {k: v for k, v in cfg.items() if not k.startswith("_") and isinstance(v, dict) and v.get("enabled", True)}
+    import ownengine
+    return ownengine.sizes({k: v for k, v in cfg.items() if not k.startswith("_") and isinstance(v, dict) and v.get("enabled", True)})
 
 
 def router():
@@ -267,7 +268,36 @@ def end_all(router=True, log=print):
 
 
 def start(eid, cfg=None, notify=None, free_cards=None, gpu_used=None, log=print):
-    """Start a single engine and wait until it answers. free_cards(cards) unloads router models on those cards first."""
+    """Start a single engine and wait until it answers. With a setting it doesn't start with, the last set that worked comes back by itself."""
+    import ownengine
+    try:
+        _start(eid, cfg, notify, free_cards, gpu_used, log)
+    except RuntimeError as e:
+        if CLOSED() or isinstance(e, StillLoading) or not ownengine.back(eid):          # slow isn't wrong: a big file from a busy drive took 270 s
+            raise
+        log("engine %s: not with the changed settings, the ones from before are back" % eid)
+        if notify:
+            notify("It didn\u2019t start with the changed settings. Starting it with the ones from before...")
+        _start(eid, None, notify, free_cards, gpu_used, log)
+    else:
+        ownengine.works(eid)
+
+
+class _There:
+    """A program that was running before we looked, asked the same way as one we started."""
+    def __init__(self, p):
+        self.p = p
+
+    def poll(self):
+        return None if self.p.is_running() else 0
+
+
+class StillLoading(RuntimeError):
+    """The time is over, but the program is there and goes on loading."""
+
+
+def _start(eid, cfg=None, notify=None, free_cards=None, gpu_used=None, log=print):
+    """free_cards(cards) unloads router models on those cards first."""
     if CLOSED():
         raise RuntimeError("Kill everything was pressed, so nothing starts by itself.")
     cfg = cfg or load().get(eid) or {}
@@ -275,7 +305,8 @@ def start(eid, cfg=None, notify=None, free_cards=None, gpu_used=None, log=print)
     with lock:
         if state(eid, cfg) == "loaded":
             return
-        if cfg.get("free_cards_on_start") and free_cards:
+        there = ours(cfg) if cfg.get("stop_match") else []          # it is loading already (the last one who asked ran out of time): wait for it, never a second one beside it
+        if cfg.get("free_cards_on_start") and free_cards and not there:
             try:
                 free_cards(cfg.get("cards") or [])
             except Exception:
@@ -284,20 +315,23 @@ def start(eid, cfg=None, notify=None, free_cards=None, gpu_used=None, log=print)
             notify("Loading %s - about a minute the first time..." % cfg.get("name", eid))
         STARTING[eid] = time.time()
         try:
-            if gpu_used:
+            if gpu_used and not there:
                 for _ in range(15):  # wait for the card memory to actually free up
                     if all((gpu_used(c) or 0) < 4000 for c in cfg.get("cards") or []):
                         break
                     time.sleep(1)
-            s, p = sheet(cfg), None
-            if s:
+            import ownengine
+            s, p = None if there else ownengine.dress(eid, sheet(cfg)), None
+            if there:
+                p = _There(there[0])
+            elif s:
                 try:
                     p = direct(s)
                 except OSError as e:
                     raise RuntimeError("%s did not start: Windows said no (%s)" % (cfg.get("name", eid), getattr(e, "winerror", None) or type(e).__name__))
             else:
                 subprocess.Popen(["powershell", "-NoProfile", "-ExecutionPolicy", "RemoteSigned", "-WindowStyle", "Hidden", "-File", cfg["start"]], creationflags=NOWIN)
-            log("engine %s starting" % eid)
+            log("engine %s %s" % (eid, "is loading already" if there else "starting"))
             for _ in range(int(cfg.get("start_timeout", 300)) // 2):
                 time.sleep(2)
                 if state(eid, cfg) == "loaded":
@@ -306,6 +340,8 @@ def start(eid, cfg=None, notify=None, free_cards=None, gpu_used=None, log=print)
                     break
         finally:
             STARTING.pop(eid, None)
+        if p and p.poll() is None:
+            raise StillLoading("%s is still loading after %d minutes. It goes on by itself; ask again in a moment." % (cfg.get("name", eid), max(1, round(int(cfg.get("start_timeout", 300)) / 60))))
         raise RuntimeError("%s did not start - see %s" % (cfg.get("name", eid), cfg.get("log", "its log")))
 
 

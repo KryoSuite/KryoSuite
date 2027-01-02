@@ -9,7 +9,10 @@ const api = async (path, body, method) => {
   return j;
 };
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const toast = (t, ms = 2500) => { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('on'), ms); };
+// a fault of the program in its own language says nothing to a person: a plain sentence instead, the exact words stay in the log
+const ksPlain = t => { const s = String(t ?? ''); if (!/Cannot (read|set|access) |is not (a function|a constructor|defined|iterable)|(undefined|null) \(|Unexpected (token|end)|\b(Type|Reference|Syntax|Range)Error\b/.test(s)) return s; console.error(s); return 'That didn\u2019t work. Please try it once more.'; };
+window.ksPlain = ksPlain;
+const toast = (t, ms = 2500) => { const e = $('#toast'); e.textContent = t = ksPlain(t); e.classList.add('on'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('on'), ms); };
 window.ksToast = toast;
 const fileUrl = p => '/api/file?path=' + encodeURIComponent(p);
 
@@ -52,17 +55,32 @@ async function fillHarnesses() {
   try {
     const r = await api('/api/harnesses'); S.harnesses = r.harnesses || [];
     const opts = S.harnesses.map(h => `<option value="${esc(h.id)}">${esc(h.id === 'direct' ? 'KryoSuite agent' : h.label + ' harness')}</option>`).join('');
-    if (opts) { const sel = $('#harness'); const v = sel.value; sel.innerHTML = opts; if ([...sel.options].some(o => o.value === v)) sel.value = v; }
+    if (opts) { const sel = $('#harness'); const v = sel.value; sel.innerHTML = opts; if ([...sel.options].some(o => o.value === v)) sel.value = v; if (S.harnesses.length === 1) sel.title = 'Harness: the program around the model that opens files, runs programs and brings back results. This PC has one. Claude Code and OpenCode appear here when they are installed.'; }
   } catch (e) { /* keep the built-in list */ }
 }
 function harnessOptions() { return (S.harnesses && S.harnesses.length ? S.harnesses : [{ id: 'direct' }, { id: 'claude', label: 'Claude Code' }, { id: 'opencode', label: 'OpenCode' }].filter(h => !(window.KS_OFF || []).includes(h.id))).map(h => `<option value="${esc(h.id)}">${esc(h.id === 'direct' ? 'KryoSuite agent' : h.label + ' harness')}</option>`).join(''); }
+// On a slow PC the first answer can take a while. Until it is there the page says so, asks again by itself, and keeps the last click: it is done as soon as it can be
+const LATE = { free: '#exit-btn,.mg-exit,.mg-leave,#kill-btn,#theme-btn,#up-line,#up-bad,.up-set,.modal,#ks-gone', last: null, line: null };
+LATE.show = t => { if (!t) { if (LATE.line) LATE.line.remove(); LATE.line = null; return; } if (!LATE.line) { LATE.line = document.createElement('div'); LATE.line.id = 'ks-starting'; LATE.line.setAttribute('role', 'status'); LATE.line.style.cssText = 'position:fixed;left:50%;bottom:140px;transform:translateX(-50%);z-index:9998;max-width:calc(100vw - 24px);box-sizing:border-box;padding:9px 16px;border-radius:14px;background:var(--panel,#23262d);color:var(--fg,#e8e8e8);border:1px solid var(--line,#3a3f4a);font-size:14px;pointer-events:none'; LATE.line.style.setProperty('display', 'block', 'important'); document.body.append(LATE.line); } if (LATE.line.textContent !== t) LATE.line.textContent = t; };
+LATE.hold = e => {
+  if (S.state || !e.target.closest) return; const b = e.type === 'click' ? e.target.closest('button,a,summary,[role=button]') : e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.target.closest('textarea,input'); if (!b || b.closest(LATE.free)) return;
+  e.preventDefault(); e.stopImmediatePropagation(); LATE.last = [b, e.type]; LATE.show('Still starting. Your click is kept and done in a moment.');
+};
+document.addEventListener('click', LATE.hold, true); document.addEventListener('keydown', LATE.hold, true);
+LATE.first = async () => { for (let n = 1; ; n++) { try { const s = await api('/api/state'); if (s && s.settings && s.models) return s; } catch (e) { console.error('first answer: ' + e.message); } await new Promise(r => setTimeout(r, Math.min(5000, 500 * n))); } };
+LATE.begin = async () => {
+  const t0 = Date.now(), tell = setInterval(() => { if (!S.state && Date.now() - t0 > 1500 && !LATE.last) LATE.show('Still starting. You don\u2019t need to do anything.'); if (!S.state && Date.now() - t0 > 60000) LATE.show('Still starting. This takes longer than it should. KryoSuite keeps trying by itself.'); }, 500);
+  for (let n = 1; ; n++) { try { await boot(); break; } catch (e) { console.error('start of the page: ' + e.message); S.state = null; await new Promise(r => setTimeout(r, Math.min(5000, 500 * n))); } }
+  clearInterval(tell); LATE.show(''); document.removeEventListener('click', LATE.hold, true); document.removeEventListener('keydown', LATE.hold, true);
+  const l = LATE.last; LATE.last = null; if (l && l[0].isConnected) { if (l[1] === 'click') l[0].click(); else l[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', keyCode: 13, bubbles: true, cancelable: true })); }
+};
 async function boot() {
-  S.state = await api('/api/state');
+  S.state = S.state || await LATE.first();
   const st = S.state.settings;
   document.body.classList.remove('light', 'dark'); document.body.classList.add(st.theme === 'light' ? 'light' : 'dark');  // keep other body classes (nosidebar etc.)
   fillModels();
   await fillHarnesses();  /* 23 Dec 2026 layer-agnostic: harness list comes from the server */
-  $('#harness').value = st.default_harness; $('#thinking').value = st.thinking;
+  $('#harness').value = st.default_harness; setThink(st.thinking);
   renderProjects();
   await refreshChats();
   const last = localStorage.getItem('lastChat');
@@ -74,13 +92,22 @@ async function boot() {
 }
 function toolTag(id) { const r = (S.state.toolcheck || {})[id]; return r && r.of ? `  · PC/browser ${r.correct}/${r.of}` : ''; }
 function modelName(id) { return ((S.state && S.state.models.find(m => m.id === id)) || {}).label || id; }
+// the thinking levels of the chosen model, no others. data-want = what the chat has saved; on another model it can be a level that one doesn't have: then the nearest is shown, and it says so
+function setThink(want) {
+  const t = $('#thinking'), m = ((S.state || {}).models || []).find(x => x.id === $('#model').value), k = m && m.think; if (want) t.dataset.want = want; want = t.dataset.want || 'high'; if (!k) { t.value = want; return ''; }
+  const list = k.offers, key = JSON.stringify(list), at = list.length ? (k.map[want] || list[list.length - 1].id) : '';
+  if (t.dataset.list !== key) { t.dataset.list = key; t.innerHTML = list.length ? list.map(o => `<option value="${esc(o.id)}">Think: ${esc(o.word)}</option>`).join('') : '<option value="">Think: fixed</option>'; }
+  t.disabled = !list.length; t.value = at; const o = list.find(x => x.id === at), other = at !== want && !(want === 'xhigh' && at === list[list.length - 1].id) && o;
+  t.title = !list.length ? 'This model decides itself how long it thinks. There is nothing to set.' : 'How hard the model thinks. More takes longer and helps with hard questions.' + (list.length === 2 && list[1].word === 'on' ? ' This model only knows on and off.' : ' These are the levels this model has.') + (other ? ` This chat is set to \u201c${want === 'extra' ? 'extra high' : want}\u201d, which this model doesn\u2019t have: it uses \u201c${o.word}\u201d.` : '');
+  return other ? `This model has no thinking level \u201c${want === 'extra' ? 'extra high' : want}\u201d. It uses \u201c${o.word}\u201d.` : '';
+}
 function fillModels() {
   const sel = $('#model'); const cur = sel.value;
   const fam = m => (m.family || {}).title || 'Other models', groups = [...new Set(S.state.models.map(fam))].sort((a, b) => (a === 'Other models') - (b === 'Other models'));          // by family, as in the open list
   sel.innerHTML = groups.map(g => `<optgroup label="${esc(g)}">` + S.state.models.filter(m => fam(m) === g).map(m =>
-    `<option value="${esc(m.id)}" title="${esc((m.about || '') + (m.speed ? (m.speed_setup ? ' | Speed ' + m.speed + ' tok/s: measured by the setup on this PC.' : m.speed_measured ? ' | Speed ' + m.speed + ' tok/s: measured from your real answers on this PC (the slower quarter, so it usually beats this).' : ' | Speed ' + m.speed + ' tok/s: estimate until you have used it a few times.') : ''))}">${esc(m.label || m.id)}</option>`).join('') + '</optgroup>').join('');
+    `<option value="${esc(m.id)}" title="${esc((m.about || '') + (m.speed ? (m.speed_setup ? ' | Speed ' + m.speed + ' tok/s: measured by the setup on this PC.' : m.speed_measured ? ' | Speed ' + m.speed + ' tok/s: measured from your real answers on this PC (the slower quarter, so it usually beats this).' : ' | Speed ' + m.speed + ' tok/s: estimate until you have used it a few times.') : ''))}">${esc((m.label || m.id) + (m.preset ? ' \u00b7 ' + m.preset : ''))}</option>`).join('') + '</optgroup>').join('');
   const has = id => id && S.state.models.some(m => m.id === id), first = (S.state.models[0] || {}).id;
-  sel.value = [cur, S.chat && S.chat.model, S.state.settings.default_model].find(has) || first || '';
+  sel.value = [cur, S.chat && S.chat.model, S.state.settings.default_model].find(has) || first || ''; setThink();
 }
 // a model was added, archived, brought back, renamed or measured: every open page shows it at once, an open list stays as it is
 function modelsChanged(d) { if (!S.state || !d || !d.models) return; const v = $('#model').value; S.state.models = d.models; S.state.archived = d.archived || []; S.state.held = d.held || []; fillModels(); if (v && $('#model').value !== v) toast('That model isn\u2019t here any more. This chat now uses ' + modelName($('#model').value) + '.', 7000); if (window.ksModels) ksModels.fresh(); }
@@ -163,7 +190,7 @@ function putHTML(box, html) {
 function renderJobs(jobs) {
   if (!document.hidden && $('#tab-jobs').classList.contains('on')) api('/api/parked', {}).then(r => { const el = $('#parked'); if (!el) return; putHTML(el, r.parked.length ? r.parked.map(m => `Ready on the graphics card: <b>${esc(modelName(m.id))}</b> (${esc(m.cards || '?')})`).join('<br>') + ' <button class="tiny" id="unload-btn">Unload</button>' : ''); }).catch(() => { });
   if (!$('#parked')) $('#jobs').insertAdjacentHTML('beforebegin', '<div id="parked" class="dim"></div><button class="tiny" id="pause-tests" title="Stops what KryoSuite does by itself in the background, for one hour, so the PC is free. Your chats go on.">Pause background tests</button>');
-  putHTML($('#jobs'), jobs.length ? jobs.map(j => `<div class="job"><span>${esc((j.title || j.tool || '').split('__').pop())}${j.owner && j.owner !== 'kryosuite' ? ' <i>(' + esc(j.owner) + ')</i>' : ''}${j.stage ? ' - ' + esc(j.stage) : ''}${j.progress ? ' <span class="gbar" style="display:inline-block;vertical-align:middle"><i style="width:' + Math.round(j.progress * 100) + '%"></i></span> ' + Math.round(j.progress * 100) + '%' : ''}</span><span>${j.state === 'running' ? '<i class="spin"></i> ' + Math.round(Date.now() / 1000 - j.started) + ' s' : j.state}${j.state === 'running' ? `<button class="jcancel" data-jcancel="${esc(j.id)}" ${(j.owner && j.owner !== 'kryosuite' && !j.abort_url && !j.chat) ? 'disabled title="' + esc(j.owner) + ' has not given a way to stop this job yet"' : 'title="Stop this job"'}>Cancel</button>` : ''}</span></div>`).join('') : '<div class="empty">No background jobs.</div>');
+  putHTML($('#jobs'), jobs.length ? jobs.map(j => `<div class="job"><span>${esc((j.title || j.tool || '').split('__').pop())}${j.owner && j.owner !== 'kryosuite' ? ' <i>(' + esc(j.owner) + ')</i>' : ''}${j.stage ? ' - ' + esc(j.stage) : ''}${j.progress ? ' <span class="gbar" style="display:inline-block;vertical-align:middle"><i style="width:' + Math.round(j.progress * 100) + '%"></i></span> ' + Math.round(j.progress * 100) + '%' : ''}</span><span>${j.state === 'running' ? '<i class="spin"></i> ' + KSTime.said(Date.now() / 1000 - j.started) : j.state}${j.state === 'running' ? `<button class="jcancel" data-jcancel="${esc(j.id)}" ${(j.owner && j.owner !== 'kryosuite' && !j.abort_url && !j.chat) ? 'disabled title="' + esc(j.owner) + ' has not given a way to stop this job yet"' : 'title="Stop this job"'}>Cancel</button>` : ''}</span></div>`).join('') : '<div class="empty">No background jobs.</div>');
   for (const j of jobs) { if (seenJobs[j.id] === 'running' && j.state !== 'running' && !writing.size && Date.now() - (jobSince[j.id] || Date.now()) >= LONG) winNote((/^(done|finished|ok)$/.test(j.state) ? 'Finished: ' : j.state + ': ') + (j.title || j.tool || 'a job').split('__').pop(), 'ks-job-' + j.id); if (j.state === 'running') jobSince[j.id] = jobSince[j.id] || Date.now(); seenJobs[j.id] = j.state; }
 }
 
@@ -404,7 +431,7 @@ function showDraft(text) {
   }; look();
 }
 function showPicks() {
-  $('#model').value = S.chat.model; $('#harness').value = S.chat.harness || 'direct'; $('#kind').value = S.chat.kind || 'chat'; $('#thinking').value = S.chat.thinking || 'high'; if (!$('#thinking').value) $('#thinking').value = 'high'; ksStraight(!!S.chat.straight);
+  $('#model').value = S.chat.model; $('#harness').value = S.chat.harness || 'direct'; $('#kind').value = S.chat.kind || 'chat'; setThink(S.chat.thinking || 'high'); ksStraight(!!S.chat.straight);
   $$('[data-group]').forEach(x => x.checked = (S.chat.groups || []).includes(x.dataset.group)); $('#private').checked = !!S.chat.private;
 }
 // -> the new chat, or false when a later click won
@@ -412,7 +439,7 @@ function newChat(silent, full, quiet) { const p = $('#private').checked; return 
 async function newChatNow(silent, full) {
   const nth = S.opening = (S.opening || 0) + 1;
   const groups = $$('[data-group]').filter(x => x.checked).map(x => x.dataset.group);
-  const made = await api('/api/chats', { model: $('#model').value, harness: $('#harness').value, kind: $('#kind').value, thinking: $('#thinking').dataset.auto ? S.state.settings.thinking : $('#thinking').value, groups, project: (full && S.chat && S.chat.project) || KSP.target(), private: $('#private').checked, plain: document.body.classList.contains('magic'), handsoff: document.body.classList.contains('magic'), full: full || undefined });
+  const made = await api('/api/chats', { model: $('#model').value, harness: $('#harness').value, kind: $('#kind').value, thinking: $('#thinking').dataset.auto ? S.state.settings.thinking : $('#thinking').dataset.want || $('#thinking').value, groups, project: (full && S.chat && S.chat.project) || KSP.target(), private: $('#private').checked, plain: document.body.classList.contains('magic'), handsoff: document.body.classList.contains('magic'), full: full || undefined });
   if (nth !== S.opening) return false; leaveChat(made.id); S.chat = made; KSP.label(); $('#private').checked = !!made.private;
   localStorage.setItem('lastChat', S.chat.id); renderChat(); if (!silent) $('#input').focus(); refreshChats(); return made;
 }
@@ -446,7 +473,7 @@ async function loadAgain(b) {       // the note's button, "Reload the model" and
 const ksStraight = on => { const t = $('#thinking'); if (on) t.value = 'off'; t.dataset.auto = on ? '1' : ''; };      // KryoSuite chose "off" here, not the person
 function smallNote(n, text) {      // "running smaller": the only note with a button, also seen in Magic
   if (/^This PC would think for minutes/.test(text)) {          // thinking starts off here, one click turns it on for this chat and asks again
-    ksStraight(true); n.classList.add('offer'); const b = document.createElement('button'); b.type = 'button'; b.className = 'tiny'; b.style.marginLeft = '8px'; b.textContent = 'Think longer about this'; b.onclick = async () => { if (S.busy) return toast('One moment: when this answer is finished, press it again.', 4000); b.disabled = true; try { await saveChatMeta({ thinking: 'high', think_here: true }); S.chat.straight = S.chat.quick_note = null; ksStraight(false); $('#thinking').value = 'high'; n.remove(); await retry(); } finally { b.disabled = false; } }; n.appendChild(b); return;
+    ksStraight(true); n.classList.add('offer'); const b = document.createElement('button'); b.type = 'button'; b.className = 'tiny'; b.style.marginLeft = '8px'; b.textContent = 'Think longer about this'; b.onclick = async () => { if (S.busy) return toast('One moment: when this answer is finished, press it again.', 4000); b.disabled = true; try { await saveChatMeta({ thinking: 'high', think_here: true }); S.chat.straight = S.chat.quick_note = null; ksStraight(false); setThink('high'); n.remove(); await retry(); } finally { b.disabled = false; } }; n.appendChild(b); return;
   }
   if (!/^The model is running smaller since /.test(text)) return;
   n.classList.add('offer'); const b = document.createElement('button'); b.type = 'button'; b.className = 'primary'; b.style.margin = '8px 0 0'; b.style.display = 'block'; b.textContent = 'Load it again'; b.dataset.model = S.small || (S.chat && S.chat.model) || ''; b.onclick = () => loadAgain(b); n.appendChild(b);
@@ -606,7 +633,7 @@ function paintSoon(node, fn) {
   node._pend = setTimeout(() => requestAnimationFrame(() => { node._pend = 0; node._last = performance.now(); fn(); }), wait);
 }
 const speedWords = p => { const n = (p || {}).now, x = n || p || {}; return x.write_tps ? (n ? 'Now: ' : 'Last: ') + (x.about ? '~' : '') + x.write_tps + ' tok/s' + (!n && x.whole ? ', finished in ' + wholeTime(x.whole) : '') : 'Last: -'; };
-const wholeTime = s => s < 60 ? Math.max(1, Math.round(s)) + ' s' : Math.floor(s / 60) + ' min ' + Math.round(s % 60) % 60 + ' s';      // ~ = counted by KryoSuite, this engine sends no numbers
+const wholeTime = s => KSTime.said(Math.max(1, s));      // ~ = counted by KryoSuite, this engine sends no numbers
 function appendText(el, t) { const p = flowPart(el, 'md'); p._raw = (p._raw || '') + t; el._full = (el._full || '') + t; paintSoon(p, () => { p.innerHTML = md(p._raw); }); }
 function takeBack(el, n) { const p = flowPart(el, 'md'); const cut = s => n > 0 ? [...(s || '')].slice(0, -n).join('') : s || ''; p._raw = cut(p._raw); el._full = cut(el._full); }  // the server counts an emoji as one letter, slice() as two  // these letters come again, worded anew
 function setThinking(el, t) { const f = el.querySelector('.flow'); let th = f.querySelector('details.think'); if (!th) { th = document.createElement('details'); th.className = 'think'; th.innerHTML = '<summary>Thinking</summary><div></div>'; f.prepend(th); } th.querySelector('div').textContent = t; }
@@ -810,7 +837,7 @@ function turnLine() {
   const doing = !tool && S.doing && S.doing.at > (S.turnLast || 0) && Date.now() - S.doing.at < 20000 ? S.doing.text : '';       // what KryoSuite itself says about the silence
   const load = !S.turnChars && !tool && window.ksLoading ? ksLoading(S.lastStatus) : '';
   if (waitingCard()) { $('#tl-t').textContent = 'Waiting for your OK above. Nothing happens until you answer.'; $('#mid-now').classList.add('hidden'); return; }
-  const pulse = load ? ' \u00B7 ' + load : tool ? (window.ksLeft && ksLeft(S.lastStatus, S.chat && S.chat.id) ? ' \u00B7 ' + ksLeft(S.lastStatus, S.chat && S.chat.id) : quiet > 5 ? ' \u00B7 still working (' + (quiet < 120 ? quiet + ' s' : Math.floor(quiet / 60) + ' min') + (/make.app/i.test(S.turnWhat || '') ? ', writing and trying out a program takes several rounds; the Jobs tab shows the step)' : /voice|speech|picture|image|photo|video|film|song|music|sound|3d/i.test(S.turnWhat || '') ? ', normal for voice, pictures and video)' : ')') : '') : (quiet >= 45 ? (swapNote() || (quiet < 300 ? ' \u00B7 nothing new for ' + (quiet < 120 ? quiet + ' s' : Math.floor(quiet / 60) + ' min') + ', it may still be reading, which takes longer on a slow PC. Esc stops it' : ' \u00B7 \u26A0 nothing new for ' + Math.floor(quiet / 60) + ' min, it may be stuck. Esc stops it')) : ' \u00B7 \u2714 alive: ' + (S.turnChars || 0).toLocaleString() + ' characters so far');
+  const pulse = load ? ' \u00B7 ' + load : tool ? (window.ksLeft && ksLeft(S.lastStatus, S.chat && S.chat.id) ? ' \u00B7 ' + ksLeft(S.lastStatus, S.chat && S.chat.id) : quiet > 5 ? ' \u00B7 still working (' + KSTime.said(quiet) + (/make.app/i.test(S.turnWhat || '') ? ', writing and trying out a program takes several rounds; the Jobs tab shows the step)' : /voice|speech|picture|image|photo|video|film|song|music|sound|3d/i.test(S.turnWhat || '') ? ', normal for voice, pictures and video)' : ')') : '') : (quiet >= 45 ? (swapNote() || (quiet < 300 ? ' \u00B7 nothing new for ' + KSTime.said(quiet) + ', it may still be reading, which takes longer on a slow PC. Esc stops it' : ' \u00B7 \u26A0 nothing new for ' + KSTime.said(quiet) + ', it may be stuck. Esc stops it')) : ' \u00B7 \u2714 alive: ' + (S.turnChars || 0).toLocaleString() + ' characters so far');
   $('#tl-t').textContent = doing ? `${doing} \u00B7 ${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}` + after + ' \u00B7 Stop (Esc) works any time' : `${S.turnNote || ''}${S.answering ? 'Ending the thinking, the answer comes now' : S.turnWhat || 'Working'}${S.thinkMost && !S.answering ? ' (at most ' + (S.thinkMost < 90 ? '1 minute' : Math.round(S.thinkMost / 60) + ' minutes') + ' on this PC)' : ''}\u2026 ${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}` + pulse + after + (S.queue ? ' \u00B7 next message queued' : '') + ' \u00B7 type to add to this task \u00B7 Stop (Esc) unlocks the box';
   $('#mid-now').classList.toggle('hidden', !S.midPending);
 }
@@ -848,7 +875,7 @@ function approvalCard(el, d) {
 function updateCtx(used, ctx) {
   ctx = ctx || (S.state.models.find(m => m.id === (S.chat && S.chat.model)) || {}).ctx || 32768; used = used || 0;
   const p = Math.min(100, Math.round(100 * used / ctx)); $('#ctx-bar').style.setProperty('--p', p + '%');
-  $('#ctx-text').textContent = used ? `Context ${Math.round(used / 1000)}K / ${Math.round(ctx / 1000)}K (${p}%)` : `Context 0 / ${Math.round(ctx / 1000)}K`;
+  $('#ctx-text').textContent = used ? `Context ${Math.round(used / 1024)}K / ${Math.round(ctx / 1024)}K (${p}%)` : `Context 0 / ${Math.round(ctx / 1024)}K`;
 }
 async function suggest() {
   try { const c = S.chat.id, r = await api('/api/suggest', { chat_id: c, model: S.chat.model }); if (S.chat.id !== c || S.busy) return; $('#suggest').innerHTML = r.suggestions.map(s => `<button data-sug="${esc(s)}">${esc(s)}</button>`).join(''); } catch { }
@@ -857,7 +884,7 @@ async function suggest() {
 // ---------- slash commands + palette ----------
 const PRIO = { work: 'AI', desk: 'Shared', game: 'Sidekick' };      // the names of; inside the program they stay work, desk and game
 // the words people used before still find it
-const ALSO = { '/chat': 'chat mode plain chat approach', '/work': 'workflow mode', '/plan': 'plan mode', '/mode work': 'work mode power', '/mode desk': 'desk mode balanced light mode for pc', '/mode game': 'game mode gaming mode play', '/sidekick': 'game mode gaming companion light assistant co-pilot copilot', '/free': 'game mode gaming mode play unload', '/theme': 'dark mode light mode look' };
+const ALSO = { '/usage': 'tokens token count usage used how much have i used statistics counter reading thinking writing', '/chat': 'chat mode plain chat approach', '/work': 'workflow mode', '/plan': 'plan mode', '/mode work': 'work mode power', '/mode desk': 'desk mode balanced light mode for pc', '/mode game': 'game mode gaming mode play', '/sidekick': 'game mode gaming companion light assistant co-pilot copilot', '/free': 'game mode gaming mode play unload', '/theme': 'dark mode light mode look' };
 const COMMANDS = [
   ['/reload', 'Load the model again, at full size if the graphics card has room', () => loadAgain()],
   ['/new', 'New chat', () => newChat()], ['/chat', 'Method: Chat. The normal way', () => setKind('chat')], ['/work', 'Method: Workflow. Also follows your written working rules', () => setKind('workflow')],
@@ -869,6 +896,7 @@ const COMMANDS = [
   ['/private', 'Toggle private chat', () => { $('#private').click(); }], ['/theme', 'Light / dark', toggleTheme], ['/project', 'New project', () => projectDialog()],
   ['/health', 'Health: checks every part of KryoSuite, like the AI engine and the tools. "Fix it" starts what should be running', () => healthDialog()], ['/jobs', 'Jobs: what is being made right now', () => openTab('jobs')], ['/help', 'Help: how everything works', () => KSHelp.open()], ['/deleted', 'Deleted chats: bring one back', () => deletedDialog()],
   ['/room', 'Room on this PC: what KryoSuite put here, and what can go', () => KSMore.page(), () => !!$('#side-more')],
+  ['/usage', 'View my usage: how many tokens this chat and all of KryoSuite have used, and where they went', () => KSUsage.page(S.chat && S.chat.id !== 'new' ? S.chat.id : ''), () => !!window.KSUsage],
   ['/downloads', 'Downloads: what is arriving, what waits and what is ready', () => KSLoads.open(), () => !!window.KSLoads],
   ['/features', 'Add features: download more things KryoSuite can do, and more models', () => KSMore.page(), () => !!$('#side-more')],
   ['/skills', 'Skills (instruction packs)', skillsDialog], ['/tools', 'Tool servers (MCP manager)', mcpDialog], ['/models', 'Edit models (models.ini)', modelsDialog],
@@ -982,7 +1010,11 @@ async function compactNow() {
   if (S.chat && S.chat.id === id && !(S.chat.go_on && !S.busy) && ![...$$('#messages .notice')].slice(-2).some(x => x.textContent === say)) { const n = document.createElement('div'); n.className = 'notice'; n.textContent = say; const last = S.busy ? $$('#messages .msg.user').pop() : null; last ? last.before(n) : $('#messages').appendChild(n); }
 }
 function exportChat() { KSExport.ask(); }      // export.js
-function openTab(t) { document.body.classList.remove('nopanel'); $$('#tabs [data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === t)); $$('.tab').forEach(x => x.classList.toggle('on', x.id === 'tab-' + t)); if (t === 'gallery') loadGallery(); if (t === 'help') loadHelp(); if (t === 'status') loadBoard(); if (t === 'jobs') pollStatus(); if (window.fitTabs) fitTabs(); if (t === 'music') loadMusic(); }
+// a menu closes when the keyboard leaves it with Tab. Only then: the app itself moving the keyboard elsewhere closes nothing
+const TABBED = []; function tabLeaves(pop, buttons, shut) { TABBED.push([pop, buttons, shut]); }
+{ let by = false; document.addEventListener('keydown', e => { by = e.key === 'Tab'; if (by) setTimeout(() => { const at = document.activeElement; for (const [pop, buttons, shut] of TABBED) { const p = document.querySelector(pop); if (p && p.getClientRects().length && !p.contains(at) && !(at && at.closest(buttons))) shut(); } }, 0); }); }
+function sidePanel() { if (document.body.classList.toggle('nopanel')) { ST.openSec = {}; $$('.tab details[open]').forEach(d => { d.open = false; }); } }          // closed: next time every box in it is closed, too
+function openTab(t) { const at = $('#tab-' + t); if (at && (!at.classList.contains('on') || document.body.classList.contains('nopanel'))) { ST.openSec = {}; at.querySelectorAll('details[open]').forEach(d => { d.open = false; }); } document.body.classList.remove('nopanel'); $$('#tabs [data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === t)); $$('.tab').forEach(x => x.classList.toggle('on', x.id === 'tab-' + t)); if (t === 'gallery') loadGallery(); if (t === 'help') loadHelp(); if (t === 'status') loadBoard(); if (t === 'jobs') pollStatus(); if (window.fitTabs) fitTabs(); if (t === 'music') loadMusic(); }
 async function explain() {
   const topic = $('#explain-topic').value.trim(); if (!topic) return;
   $('#explain-out').innerHTML = '<i class="spin"></i> Thinking...';
@@ -1076,7 +1108,7 @@ function compareDialog() {
   $('#cmp-go').onclick = async () => {
     const q = $('#cmp-q').value; for (const [sel, out] of [['#cmp-a', '#cmp-oa'], ['#cmp-b', '#cmp-ob']]) {
       const m = $(sel).value; $(out).innerHTML = `<b>${esc(modelName(m))}</b><br><i class="spin"></i>`; const t0 = Date.now();
-      try { const r = await api('/api/explain', { topic: q, raw: true, model: m }); $(out).innerHTML = `<b>${esc(modelName(m))}</b> <span style="color:var(--dim)">(${((Date.now() - t0) / 1000).toFixed(1)} s)</span>` + md(r.text); } catch (e) { $(out).textContent = e.message; }
+      try { const r = await api('/api/explain', { topic: q, raw: true, model: m }); $(out).innerHTML = `<b>${esc(modelName(m))}</b> <span style="color:var(--dim)">(${KSTime.said((Date.now() - t0) / 1000)})</span>` + md(r.text); } catch (e) { $(out).textContent = e.message; }
     }
   };
 }
@@ -1110,6 +1142,7 @@ async function settingsDialog() {
     try { S.state.settings = await api('/api/settings', { ...(wsNew ? { workspace: a } : {}), ...(bpNew ? { blocked_paths: is } : {}) }); toast('Saved'); }
     catch (e) { await askUser(e.message, { yes: 'OK', no: '' }); await settingsDialog(); $('#s-ws').value = a; $('#s-bp').value = b; }
   };
+  if (window.KSBack) KSBack.add([['#s-model', 'default_model'], ['#s-h', 'default_harness'], ['#s-ac', 'auto_compact_pct'], ['#s-rest', 'rest_minutes'], ['#s-play', 'play_choice'], ['#s-ws', 'workspace'], ['#s-sug', 'suggestions'], ['#s-gui', 'gui_official'], ['#s-team', 'team'], ['#s-vw', 'voice_words'], ['#s-note', 'notes'], ['#s-bp', 'blocked_paths']], 'settings');
   $('#s-save').onclick = closeModals;
   $('#s-models').onclick = modelsDialog; $('#s-mcp').onclick = mcpDialog; $('#s-skills').onclick = skillsDialog; $('#s-rules').onclick = () => KSRules.show(); $('#s-tune').onclick = () => KSTune.show(); $('#s-nv').onclick = nvidiaDialog; $('#s-studio').onclick = studioDialog;
 }
@@ -1257,14 +1290,14 @@ $('#new-chat').onclick = () => newChat(); $('#send-btn').onclick = () => send();
 $('#kill-btn').onclick = killAll; $('#theme-btn').onclick = toggleTheme; $('#settings-btn').onclick = settingsDialog;
 $('#compare-btn').onclick = compareDialog; $('#export-btn').onclick = exportChat; $('#new-project').onclick = () => projectDialog();
 $('#ideas-btn').onclick = async () => { $('#ideas-out').innerHTML = '<i class="spin"></i>'; const ctx = [...$$('.msg')].slice(-6).map(m => m._full || m._text || '').join('\n'); try { $('#ideas-out').innerHTML = md((await api('/api/ideas', { context: ctx, model: S.chat.model })).text); } catch (e) { $('#ideas-out').textContent = e.message; } };
-$('#panel-close').onclick = () => document.body.classList.toggle('nopanel');
+$('#panel-close').onclick = () => sidePanel();
 $('#attach-btn').onclick = () => $('#file-input').click(); $('#file-input').onchange = async e => { await addFiles([...e.target.files]); e.target.value = ''; };
 $('#search').oninput = e => { clearTimeout(S._sq); S._sq = setTimeout(() => refreshChats(e.target.value), 250); };
 $('#search').onkeydown = e => { if (e.key === 'Escape' && e.target.value) { e.preventDefault(); e.stopPropagation(); clearTimeout(S._sq); e.target.value = ''; refreshChats(); } };
 $('#chat-title').onchange = e => saveChatMeta({ title: e.target.value }).then(refreshChats);
 window.KSUseModel = async id => { const m = $('#model'); if (![...m.options].some(o => o.value === id)) { try { modelsChanged(await api('/api/state')); } catch (e) { } } if (![...m.options].some(o => o.value === id)) return toast('It is ready. Reload the page once, then it stands in the model list.'); m.value = id; m.dispatchEvent(new Event('change')); $('#dialog').classList.add('hidden'); toast('This chat uses it from now on.'); };
-$('#model').onchange = e => { saveChatMeta({ model: e.target.value }); updateCtx(S.chat.last_prompt_tokens, (S.state.models.find(m => m.id === e.target.value) || {}).ctx); };
-$('#harness').onchange = e => saveChatMeta({ harness: e.target.value }); $('#kind').onchange = e => setKind(e.target.value); $('#thinking').onchange = e => { e.target.dataset.auto = ''; saveChatMeta({ thinking: e.target.value }); };
+$('#model').onchange = e => { const n = setThink(); if (n) toast(n, 5000); saveChatMeta({ model: e.target.value }); updateCtx(S.chat.last_prompt_tokens, (S.state.models.find(m => m.id === e.target.value) || {}).ctx); };
+$('#harness').onchange = e => saveChatMeta({ harness: e.target.value }); $('#kind').onchange = e => setKind(e.target.value); $('#thinking').onchange = e => { e.target.dataset.auto = ''; setThink(e.target.value); saveChatMeta({ thinking: e.target.value }); };
 $$('[data-group]').forEach(x => x.onchange = () => saveChatMeta({ groups: $$('[data-group]').filter(y => y.checked).map(y => y.dataset.group) }));
 $('#private').onchange = async e => { const on = e.target.checked; const wait = S.moving && !S.moving.same; await saveChatMeta({ private: on }); refreshChats(); if (wait || !!(S.chat && S.chat.private) !== on || window.KSSays && KSSays.shows()) return; toast(on ? 'Private: saved only on this PC.' : 'Private is off for this chat.', 6000); };
 $('#input').addEventListener('input', autosize);
@@ -1278,7 +1311,7 @@ document.addEventListener('keydown', e => {
   else if (e.ctrlKey && k === 'n') { e.preventDefault(); newChat(); }
   else if (e.ctrlKey && k === 'f' && !e.shiftKey) { e.preventDefault(); $('#search').focus(); $('#search').select(); }
   else if (e.ctrlKey && k === ',') { e.preventDefault(); settingsDialog(); }
-  else if (e.ctrlKey && e.key === '\\') { e.preventDefault(); document.body.classList.toggle('nopanel'); }
+  else if (e.ctrlKey && e.key === '\\') { e.preventDefault(); sidePanel(); }
   else if (e.ctrlKey && e.shiftKey && k === 'l') { e.preventDefault(); toggleTheme(); }
   else if (e.ctrlKey && e.shiftKey && k === 'e') { e.preventDefault(); const s = String(getSelection()).trim(); if (s) { $('#explain-topic').value = s; openTab('explain'); explain(); } }
   else if (e.key === 'Escape') { const hm = $('#health-modal'); if (hm) hm.remove(); else if (!$('#palette').classList.contains('hidden') || !$('#dialog').classList.contains('hidden')) closeModals(); else if (!$('#tab-more-menu').classList.contains('hidden')) $('#tab-more-menu').classList.add('hidden'); else if (S.busy && !document.body.classList.contains('mg-full') && !$$('#mg-things,#view-pop,#ml-pop,#more-pop,#kmodels,.next-pop').some(x => x.checkVisibility())) $('#stop-btn').click(); }
@@ -1292,7 +1325,7 @@ document.addEventListener('keydown', e => {
 { const thin = matchMedia('(max-width:900px)'); let mine = false; const fit = () => { if (thin.matches && !document.body.classList.contains('nopanel')) { mine = true; document.body.classList.add('nopanel'); } else if (!thin.matches && mine) { mine = false; document.body.classList.remove('nopanel'); } }; thin.addEventListener('change', fit); fit(); }
 if (!document.body.classList.contains('next')) { const b = document.createElement('button'); b.id = 'panel-open'; b.type = 'button'; b.title = 'Show the side panel again'; b.textContent = 'Side panel'; b.onclick = () => document.body.classList.remove('nopanel'); document.body.appendChild(b); }
 $('#explain-topic').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); explain(); } });
-boot().catch(e => { document.body.innerHTML = '<div class="empty">KryoSuite could not start: ' + esc(e.message) + '</div>'; });
+LATE.begin();
 
 document.addEventListener('DOMContentLoaded', () => {
   document.addEventListener('click', async e => {
@@ -1421,6 +1454,7 @@ async function studioDialog() {
   one('#st-pe', v => ({ picture_engine: v === 'auto' ? 'ming' : v, auto_painter: v === 'auto' })); one('#st-vs', v => ({ video_seconds: v }), wholeNumber(2, 20));
   for (const [id, key] of [['gs', 'game_safe'], ['vm', 'video_model'], ['ps', 'picture_speed'], ['pr', 'picture_reader'], ['ph', 'picture_helper'], ['ve', 'video_engine'], ['vr', 'video_reader'], ['vh', 'video_helper'], ['2g', 'twogpu_reader']]) one('#st-' + id, v => ({ [key]: v }));
   own('#st-real', 'show_real'); own('#st-look', 'look_first'); own('#st-words', 'picture_words'); own('#st-free', 'freedom', v => v === '1'); $('#st-save').onclick = closeModals;
+  if (window.KSBack) { KSBack.add([['#st-pe', 'picture_engine'], ['#st-gs', 'game_safe'], ['#st-vm', 'video_model'], ['#st-ps', 'picture_speed'], ['#st-pr', 'picture_reader'], ['#st-ph', 'picture_helper'], ['#st-ve', 'video_engine'], ['#st-vr', 'video_reader'], ['#st-vh', 'video_helper'], ['#st-vs', 'video_seconds'], ['#st-2g', 'twogpu_reader']], 'studio'); KSBack.add([['#st-free', 'freedom'], ['#st-words', 'picture_words'], ['#st-real', 'show_real'], ['#st-look', 'look_first']], 'settings'); }
 }
 // ---------- auto-refresh: when KryoSuite's page files are updated, reload once it is safe (not writing, box empty) ----------
 // (done by the one check in "Live UI updates" below)
@@ -1591,8 +1625,8 @@ document.addEventListener('click', e => { if (e.target.id === 'answer-now') KSAn
 document.addEventListener('click', e => { if (e.target.id !== 'mid-now') return; S.midPending = 0; $('#stop-btn').click(); });
 
 // ---------- Status tab: live project board. Read-only: agents, Claude and the setup log keep it current ----------
-const ST = { filter: '', q: '', mtime: 0, seen: +(localStorage.getItem('stSeen') || 0), openSec: JSON.parse(localStorage.getItem('stOpen') || '{}'), prevIds: {} };
-const stAgo = t => { const s = Date.now() / 1000 - t; return s < 90 ? 'just now' : s < 3600 ? Math.round(s / 60) + ' min ago' : s < 86400 ? Math.round(s / 3600) + ' h ago' : Math.round(s / 86400) + ' d ago'; };
+const ST = { filter: '', q: '', mtime: 0, seen: +(localStorage.getItem('stSeen') || 0), openSec: {}, prevIds: {} };
+const stAgo = t => KSTime.ago(Date.now() / 1000 - t);
 async function loadBoard(quiet) {
   let d; try { d = await api('/api/board'); } catch (e) { if (!quiet) $('#st-list').textContent = e.message; return; }
   const looking = $('#tab-status').classList.contains('on') && !document.body.classList.contains('nopanel');
@@ -1614,11 +1648,11 @@ async function loadBoard(quiet) {
 <div class="st-meta" title="${esc(labels[it.status])} - by ${esc(it.by || '')}">${esc(labels[it.status])}<br>${stAgo(it.updated)}</div></div>`;
   let html = '';
   const waiting = b.sections.flatMap(s => s.items.filter(it => it.status === 'waiting' && match(it)).map(it => [it, s.name]));
-  if (waiting.length && (!ST.filter || ST.filter === 'waiting')) html += `<details class="st-sec wait" open><summary>Waiting on you <span class="dim">${waiting.length}</span></summary>${waiting.map(([it, s]) => row(it, s)).join('')}</details>`;
+  if (waiting.length && (!ST.filter || ST.filter === 'waiting')) html += `<details class="st-sec wait" data-sec="waiting" ${ST.openSec.waiting || ST.filter || q ? 'open' : ''}><summary>Waiting on you <span class="dim">${waiting.length}</span></summary>${waiting.map(([it, s]) => row(it, s)).join('')}</details>`;
   for (const s of b.sections) {
     const items = s.items.filter(it => match(it) && !(it.status === 'waiting' && !ST.filter)).sort((a, c) => order.indexOf(a.status) - order.indexOf(c.status) || c.updated - a.updated);
     if (!items.length) continue;
-    const open = ST.openSec[s.id] ?? true, active = items.filter(i => i.status !== 'done' && i.status !== 'dropped').length;
+    const open = ST.openSec[s.id] || !!ST.filter || !!q, active = items.filter(i => i.status !== 'done' && i.status !== 'dropped').length;
     html += `<details class="st-sec" data-sec="${esc(s.id)}" ${open ? 'open' : ''}><summary>${esc(s.name)} <span class="dim">${active} open · ${items.length - active} done</span></summary>${items.filter(i => ST.filter || q || !i.proof).map(it => row(it)).join('')}${!ST.filter && !q && items.some(i => i.proof) ? `<details class="st-fin" data-sec="${esc(s.id)}/fin" ${ST.openSec[s.id + '/fin'] ? 'open' : ''}><summary>Finished, with proof <span class="dim">${items.filter(i => i.proof).length}</span></summary>${items.filter(i => i.proof).map(it => row(it)).join('')}</details>` : ''}</details>`;
   }
   $('#st-list').innerHTML = html || '<div class="empty">Nothing here yet.</div>';
@@ -1631,7 +1665,7 @@ document.addEventListener('click', e => {
   const c = e.target.closest('[data-stf]'); if (c) { ST.filter = c.dataset.stf; loadBoard(); }
   const a = e.target.closest('[data-sta]'); if (a) { a.parentNode.querySelectorAll('button').forEach(b => { b.disabled = true; }); api('/api/board', { op: 'answer', id: a.dataset.id, what: a.dataset.sta }).catch(x => toast(x.message, 6000)).then(() => loadBoard()); }
 });
-document.addEventListener('toggle', e => { const s = e.target.closest && e.target.closest('details[data-sec]'); if (s) { ST.openSec[s.dataset.sec] = s.open; localStorage.setItem('stOpen', JSON.stringify(ST.openSec)); } }, true);
+document.addEventListener('toggle', e => { const s = e.target.closest && e.target.closest('details[data-sec]'); if (s && !ST.filter && !ST.q) ST.openSec[s.dataset.sec] = s.open; }, true);          // only while the page is open: every box starts closed (rule 265)
 document.addEventListener('input', e => { if (e.target.id === 'st-q') { ST.q = e.target.value; loadBoard(); } });
 if (location.hash === '#status') setTimeout(() => openTab('status'), 300);  // link straight to the Status tab
 // changes are pushed ('board' event); with the tab closed, a look every 2 minutes is only a safety net
@@ -1690,7 +1724,7 @@ let stTick = 0; setInterval(() => { stTick++; const looking = $('#tab-status').c
   const wider = new ResizeObserver(() => { if (tabs.scrollWidth > tabs.clientWidth + 1) fitTabsSoon(); }); tabs.querySelectorAll(':scope > button[data-tab]').forEach(b => wider.observe(b));      // letters of another look arrive later
   more.addEventListener('click', e => { e.stopPropagation(); menu.classList.toggle('hidden'); if (!menu.classList.contains('hidden')) { const r = more.getBoundingClientRect(); menu.style.top = (r.bottom + 4) + 'px'; menu.style.right = Math.max(4, innerWidth - r.right) + 'px'; menu.style.maxHeight = (innerHeight - r.bottom - 12) + 'px'; } });  // fixed-position so the tab bar can't clip it
   menu.addEventListener('click', e => { const b = e.target.closest('[data-more-tab]'); if (!b) return; menu.classList.add('hidden'); openTab(b.dataset.moreTab); fitTabs(); });
-  document.addEventListener('click', e => { if (!e.target.closest('#tab-more-wrap')) menu.classList.add('hidden'); });
+  document.addEventListener('click', e => { if (!e.target.closest('#tab-more-wrap')) menu.classList.add('hidden'); }); tabLeaves('#tab-more-menu', '#tab-more', () => menu.classList.add('hidden'));
   tabs.addEventListener('click', e => { if (e.target.closest('button[data-tab]')) setTimeout(fitTabs, 0); });
   // Chat list: button or Ctrl+Shift+B; remembers your choice, folds away by itself in narrow windows if you never chose
   const sideAuto = () => { const pick = localStorage.getItem('sideHidden'); document.body.classList.toggle('nosidebar', pick === null ? window.innerWidth < 1000 : pick === '1'); };

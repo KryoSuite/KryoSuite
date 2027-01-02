@@ -185,3 +185,5 @@ These are not part of KryoSuite. Each has its own license, and KryoSuite shows i
 | LFM3 1.7B, the original (Q6_K) | lfm1.0 (LFM Open License v1.0, https://huggingface.co/LiquidAI/LFM3-1.7B/blob/main/LICENSE) | https://huggingface.co/LiquidAI/LFM3-1.7B-GGUF |
 | LFM3 1.7B, the original (Q4_K_M) | lfm1.0 (LFM Open License v1.0, https://huggingface.co/LiquidAI/LFM3-1.7B/blob/main/LICENSE) | https://huggingface.co/LiquidAI/LFM3-1.7B-GGUF |
 | MiniCPM5 2B, the original (Q4_K_M) | apache-2.0 | https://huggingface.co/openbmb/MiniCPM5-2B-GGUF |
+| Qwen3.5 2B, uncensored (Q6_K) | apache-2.0 | https://huggingface.co/mradermacher/Huihui-Qwen3.5-2B-abliterated-GGUF |
+| Qwen3.5 2B, uncensored (Q4_K_M) | apache-2.0 | https://huggingface.co/mradermacher/Huihui-Qwen3.5-2B-abliterated-GGUF |

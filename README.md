@@ -19,11 +19,40 @@ You don't need to know anything about AI models to start. KryoSuite looks at you
 - **Two ways to use it:** *Magic* is one box and plain words. *Developer* shows projects, models, tools and settings.
 - **Asks first.** Steps that could harm your PC or your files wait for your OK. A red "Full control" switch turns that off for one chat, after a clear warning.
 - **Your files stay yours.** What you make goes into one folder, "My Creations". When a chat changes a file, KryoSuite keeps the version before.
+- **Every setting of a model in plain words,** with presets, a check and a way back. Click the bar below the chat to change the context size.
+- **"View my usage"** shows how many tokens you used and where they went. The numbers stay on your PC.
+- **Keeps itself up to date.** It looks for a new version each time you open it, and puts it in when it suits you. You can switch that off.
 - **Fifteen looks**, bigger text, stronger contrast and keyboard use.
 
 | | |
 | --- | --- |
 | ![A look with soft waves](assets/look-silk.png) | ![A look with bubbles](assets/look-bubble.png) |
+
+## What we're working on
+
+KryoSuite is tested and improved all the time. This is what we already know we want to do. Plans can change, and we only give a date when something is finished.
+
+**Faster, with the same quality**
+- We keep testing what makes answers come sooner: other engines, other file sizes of the same model, small helper models that guess the next words, and better use of graphics cards and memory.
+- A change only becomes the standard when our tests show that the answers stay good.
+
+**Better combinations from the first start**
+- How well an AI works depends on the whole combination: the model, the engine that runs it, the settings, and the tools around it. We test these together, on large and small PCs.
+- The first setup will also search the internet for models that fit your PC, and set up the one you pick from what it measures, instead of relying only on our own list.
+- You'll be able to ask two models the same question and keep the one you like better.
+
+**More that happens by itself**
+- Bigger projects planned, built and checked step by step, with less for you to keep track of.
+
+**Easier to use**
+- A model search that understands typos and plain wishes, puts what fits your PC first and says why.
+- Clear benefits and drawbacks for each model, and more short explanations where you need them.
+- The same things in the same place in every look.
+
+**More devices**
+- Linux and Mac first, then an app for Android and last for iPhone that works with the KryoSuite on your own PC. None of this has started yet.
+
+Missing something? Open **Issues** and tell us. What testers report decides a lot of what comes next.
 
 ## What you need
 

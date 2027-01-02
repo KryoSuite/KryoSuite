@@ -28,6 +28,10 @@ un une le la les de du des mon ma moi et ou avec image modèle fais crée dessin
 _WEAK = set("car toy animal thing object item hot wheels die cast diecast scale figure miniature black white red blue green yellow".split())
 _ASK = re.compile(r"(?i)\b(?:of|for|want|like|need|make(?: me)?|create|generate|build|draw|design|paint|render|show me|give me|whip up|about|von|vom|mach(?:e)?(?: mir)?|erstelle|zeichne|will|d'|de|une? (?:image|photo|vidéo) d[eu'])\s+")
 _END = re.compile(r"(?i)[,.;:!?()\[\]\"\n]|\s[-–—]\s|\s(?:with|that|which|who|in|on|at|for|from|and make|and then|so that|using|standing|sitting|wearing|while|holding|mit|auf|der|die|das|für|avec|qui|dans|sur|pour|con|que|para)\s")
+# the kind said first: "a small program: a to-do list", "an app that converts inches to cm". Then only what follows is the name
+_KIND = r"(?:programs?|apps?|applications?|tools?|software|pictures?|images?|photos?|songs?|tracks?|videos?|clips?|websites?|web ?pages?|games?|programm|werkzeug|bild|foto|lied|webseite|spiel|programme|outil|chanson|jeu|programa|aplicaci[oó]n|imagen|canci[oó]n|juego)"
+_SAID_KIND = re.compile(r"(?i)^(?:(?!\b(?:of|for|about|from|with|that|which)\b)[^:.,;!?\n]){0,60}?\b" + _KIND + r"\s*:\s+(?=\S)")
+_DOES = re.compile(r"(?i)^(?:(?!\b(?:of|for|about|from|with|that|which)\b)[^:.,;!?\n]){0,60}?\b(?:programs?|apps?|applications?|tools?|software)\s+(?:that|which)\s+(?:can\s+|will\s+|just\s+)?(?=\w)")
 _BAD = re.compile(r"(?i)^(?:con|prn|aux|nul|com\d|lpt\d)$")
 
 
@@ -46,10 +50,18 @@ def slug(text, most=MOST):
 
 def thing(words, other="untitled"):
     """The short name of what was asked for: "I want a red sports car with 5 spoke rims" -> red-sports-car"""
-    t = re.sub(r"https?://\S+", " ", unicodedata.normalize("NFKC", str(words or ""))[:3000]).strip()
+    t = re.sub(r"https?://\S+", " ", unicodedata.normalize("NFKC", str(words or ""))[:3000]).strip(); t = re.sub(r"(?i)\bto[- ]do(?=[- ]?lists?\b)", "todo", t)
     first = t.split("\n")[0]
     if first != t and thing(first, "") and len(first.split()) < 60:          # "a dragon", then "make it bigger": it is still the dragon
         return thing(first)
+    kind = _SAID_KIND.match(t)
+    if kind and re.search(r"\w", t[kind.end():]):
+        return thing(t[kind.end():], other)
+    does = _DOES.match(t)
+    if does:          # the first words say it: "converts inches to cm"
+        w = [x for x in re.findall(r"[^\W_]+", re.split(r"[,.;:!?()\n]|\s(?:and|so|when|while|with|for)\s", t[does.end():])[0]) if x.lower() not in _NOT][:4]
+        if len(w) > 1:
+            return slug(" ".join(w))
     best, top = "", 0
     starts = [0] + [m.end() for m in _ASK.finditer(t)]
     for n, a in enumerate(starts[:60]):

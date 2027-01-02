@@ -1,7 +1,7 @@
 # KryoSuite. Copyright (C) 2026-2027 KryoWare
 # SPDX-License-Identifier: GPL-3.0-or-later
 """about.py - which KryoSuite is this? The number and what's new, for Settings. On a PC with an installed KryoSuite the number is the one the setup wrote down; the first install has none and shows when its program was last changed."""
-import json, os, re, time
+import hashlib, json, os, re, time
 import places
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -25,6 +25,44 @@ def number():
     except OSError:
         return ""
 
+
+def _number(t):
+    m = re.match(r"\d+\.\d+\.\d+(?: trial \d+)?$", str(t or ""))
+    return m[0] if m else ""
+
+
+def went(number, files):
+    """After going back with "Versions": the setup's list says what is really here, the number and the checksums of the files that were put back.
+    Without it KryoSuite called itself the newer one, and a later update would not have kept these files. files = their places below home. True = done, or nothing to do."""
+    n = _number(number)
+    if places.mine or not n:
+        return places.mine
+    f = os.path.join(places.ROOT, "setup", "files.txt")
+    try:
+        with open(f, encoding="utf-8-sig", newline="") as h:
+            rows = h.read().split("\n")
+        if not rows[0].startswith("# version ") or len(rows) < 3:
+            return False
+        rows[0] = "# version " + n
+        if rows[2].startswith("# label "):
+            del rows[2]
+        new = {}
+        for x in files:
+            with open(os.path.join(HERE, x), "rb") as h:
+                b = h.read()
+            p = "app/home/" + x.replace("\\", "/"); new[p.lower()] = "%s %d %s" % (hashlib.sha256(b).hexdigest(), len(b), p)
+        for i, r in enumerate(rows):
+            p = r.split(" ", 2)
+            if len(p) == 3 and not r.startswith("#") and p[2].strip().lower() in new:
+                rows[i] = new.pop(p[2].strip().lower())
+        while rows and not rows[-1].strip():
+            rows.pop()
+        with open(f + ".new", "w", encoding="utf-8", newline="") as h:
+            h.write("\n".join(rows + list(new.values())) + "\n")
+        os.replace(f + ".new", f)
+        return True
+    except OSError:
+        return False
 
 
 def maker(what="name"):
@@ -62,4 +100,4 @@ def info():
             title, news = ("What's new in " + v["n"], [l for _, ls in v["parts"] for l in ls]) if v else (title, news)
         except (OSError, ValueError, KeyError, TypeError):
             pass
-    return {"name": "KryoSuite " + n if n else "KryoSuite, your own build of " + built(), "number": n, "version": n, "title": title, "news": news, "maker": maker(), "home": maker("home")}
+    return {"name": "KryoSuite " + n if n else "KryoSuite, your own build of " + built(), "number": n, "version": n, "title": title, "news": news, "maker": maker(), "home": maker("home"), "began": re.sub(r"[^0-9a-f]", "", os.environ.get("KRYO_STARTED_BY", ""))[:40]}

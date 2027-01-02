@@ -110,6 +110,9 @@ def _card_number(name):
     return max(c, key=lambda g: int(g["total"]) - int(g["used"]))["index"]
 
 
+COUNT = None
+
+
 class Dust:
     def __init__(self, card, log):
         with socket.socket() as s:
@@ -146,12 +149,15 @@ class Dust:
         print(t[-3000:], file=sys.stderr)
         return "OutOfMemory: " + what if memory else what
 
-    def ask(self, messages, temperature):
+    def ask(self, messages, temperature):          # COUNT: KryoSuite counts the tokens of its makers
         body = {"messages": messages, "max_tokens": ANSWER, "temperature": temperature, "seed": 1, "cache_prompt": True, "top_p": 0.95, "top_k": 20, "min_p": 0.0}
         q = urllib.request.Request(self._url("/v1/chat/completions"), data=json.dumps(body).encode(), headers={"Content-Type": "application/json"})
         try:
             with urllib.request.urlopen(q, timeout=1800) as r:
-                c = json.loads(r.read())["choices"][0]
+                got = json.loads(r.read())
+            if COUNT:
+                COUNT(got)
+            c = got["choices"][0]
         except urllib.error.HTTPError as e:
             t = e.read().decode("utf-8", "replace")
             if "exceed" in t and "context" in t:

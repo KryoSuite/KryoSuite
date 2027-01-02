@@ -23,10 +23,10 @@ def gb(b):
 
 
 def took(s):
-    if s < 90:
+    if s < 59.5:
         return "less than a second" if s < 1 else "1 second" if s < 1.5 else "%d seconds" % round(s)
     if s < 75 * 60:
-        return "%d minutes" % round(s / 60)
+        return "1 minute" if s < 90 else "%d minutes" % round(s / 60)
     h = round(s / 1800) / 2
     return "an hour and a half" if h == 1.5 else "%d hours" % h if h == int(h) else "%d and a half hours" % h
 

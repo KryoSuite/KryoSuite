@@ -48,7 +48,7 @@
     finally { clearInterval(watch); goB.disabled = false; stopB.classList.add('hidden'); if (run === me) run = null; }
   }
   async function ask(h, col, text, model, me, label) {
-    const info = col.querySelector('.dim'), t0 = Date.now(), secs = () => ((Date.now() - t0) / 1000).toFixed(1) + ' s'; let fail = '', words = 0;
+    const info = col.querySelector('.dim'), t0 = Date.now(), secs = () => KSTime.said((Date.now() - t0) / 1000); let fail = '', words = 0;
     const tick = setInterval(() => { info.textContent = (words ? 'writing ' : 'thinking ') + secs(); }, 500);
     let chat = null;
     try {

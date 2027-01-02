@@ -38,7 +38,7 @@
   function home(told, good) {
     const me = ++turn; call({ do: 'now' }).then(r => { const x = me === turn && box.isConnected && question(r.waits); if (x) box.append(x); }); const s = button('Save everything', () => saving(), true), b = button('Bring everything back', () => choosing(), true); s.id = 'mv-save'; b.id = 'mv-back';
     view(typeof told === 'string' && told ? note(told, 'bad') : null, good ? note(good, 'good') : null, mk('p', '', 'For a new PC, or to be on the safe side: everything you have in KryoSuite fits into one file.'), row(s, b),
-      note('The AI models aren\u2019t in the file, they are big. A new PC gets the ones that suit it. Passwords, keys and records of what ran never go in.', 'dim'));
+      note('The AI models aren\u2019t in the file, they are big. A new PC gets the ones that suit it. Passwords, keys and records of what ran never go in.', 'dim'), window.KSKeep ? KSKeep.section() : null);
   }
 
   // ---------- save ----------

@@ -82,7 +82,15 @@ def close_windows():
     return n[0]
 
 
+ONE = threading.Lock()
+
+
 def go(b):
+    with ONE:          # two clicks at the same moment close it once
+        return _go(b)
+
+
+def _go(b):
     """{"now": True} = also when something is running. text + chat = what stands in the message box: it waits there as a draft."""
     why = busy() or loading()
     if why and b.get("now") is not True:

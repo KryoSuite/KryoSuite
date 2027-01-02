@@ -433,6 +433,49 @@ def only_one(seconds=10):
         time.sleep(0.2)
 
 
+def _yes(text):
+    import ctypes
+    return ctypes.windll.user32.MessageBoxW(None, text, "KryoSuite", 0x04 | 0x30 | 0x10000) == 6
+
+
+def stuck(seconds=20):
+    """Another server has these chats. It answers, or it has only just begun: None. It hangs and a person is there: they are asked, and only with their Yes that one program is ended. -> True = it is gone and we hold the chats now, False = they said no."""
+    p = alive("app") if _box else None
+    if not p:
+        return None
+    import urllib.error, urllib.request
+    try:
+        with open(os.path.join(get("data"), "run", "app.json"), encoding="utf-8-sig") as f:
+            at = "http://127.0.0.1:%d/api/status" % int(json.load(f)["ports"]["app"])
+        end, op = time.time() + seconds, urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        while True:
+            try:
+                op.open(at, timeout=4).close()
+                return None
+            except urllib.error.HTTPError:       # it says something: it is alive
+                return None
+            except OSError:
+                if not p.is_running():
+                    return only_one() or None
+                if time.time() > end:
+                    break
+                time.sleep(0.5)
+        first = _speaker(FILE)                   # two clicks: one question
+        if not first:
+            return None
+        try:
+            if not _yes("KryoSuite is open, but it hasn't answered for a while.\n\nEnd it and open it again? Your saved chats stay. An answer that was just being written can be cut off."):
+                return False
+            if p.is_running() and recorded("app", p):        # the same program still, looked at again right before
+                p.kill()
+                p.wait(10)
+            return only_one() or None
+        finally:
+            first()
+    except Exception:        # not readable, not allowed: as before
+        return None
+
+
 def _cmd(p):
     try:
         return p.cmdline()

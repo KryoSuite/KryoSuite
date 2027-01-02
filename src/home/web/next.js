@@ -245,6 +245,7 @@
     document.addEventListener('keydown', e => {
       if (e.ctrlKey && e.shiftKey && (e.key === 'A' || e.key === 'a') && !isMagic()) { e.preventDefault(); qs('#view-pop').classList.contains('hidden') ? openView() : closeView(true); }
     });
+    if (typeof tabLeaves === 'function') { tabLeaves('#view-pop', '#adv-btn', () => closeView()); tabLeaves('#more-pop', '#more-btn', () => pop.classList.add('hidden')); }
     // per-chat views follow the open chat
     setInterval(() => { const id = (cur() || {}).id || null; if (id !== viewChat) { viewChat = id; if (V.perChat) applyView(); else drawView(); } }, 700);
   }

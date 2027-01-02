@@ -142,6 +142,7 @@ def _gauge(model):
         body = K.nano_body(dict(ask, chat_template_kwargs=K.thinking_for(model, "off"))); t = time.time()
         with urllib.request.urlopen(urllib.request.Request(base + "/v1/chat/completions", json.dumps(body).encode(), {"Content-Type": "application/json"}), timeout=60) as r:
             d = json.loads(r.read())
+        K.usage.answer(model, d)
         at.append((d.get("timings") or {}).get("predicted_per_second") or (d.get("usage") or {}).get("completion_tokens", 0) / max(time.time() - t, 0.01))
     try:
         end, quiet = time.time() + 1800, 0
@@ -421,8 +422,16 @@ def _ask(team, msgs, h, room):
 
 
 def _stream(team, msgs, h, room):
+    meter = K.usage.Meter(team["model"], team.get("chat"), own=True)
+    try:
+        return _stream_(team, msgs, h, room, meter)
+    finally:
+        meter.end()
+
+
+def _stream_(team, msgs, h, room, meter):
     """One streamed answer into h.text. -> done, cut (full), stop, pause, redirect, silent, circles, late, long (doesn't fit), lost, away or refused."""
-    body = K.nano_body({"model": team["model"], "messages": msgs, "stream": True, "max_tokens": room, "timings_per_token": False, "chat_template_kwargs": K.thinking_for(team["model"], "off")})
+    body = K.nano_body({"model": team["model"], "messages": msgs, "stream": True, "max_tokens": room, "timings_per_token": True, "chat_template_kwargs": K.thinking_for(team["model"], "off")})
     req = urllib.request.Request(team["base"] + "/v1/chat/completions", json.dumps(body).encode(), {"Content-Type": "application/json"})
     h.last, t0, n0, looked = time.time(), 0, 0, time.time()
     with _lines(req) as lines:
@@ -450,6 +459,7 @@ def _stream(team, msgs, h, room):
                 d = json.loads(line[5:])
             except ValueError:
                 return "lost"
+            meter.see(d)
             if d.get("error"):
                 why = json.dumps(d["error"])
                 return "long" if TOO_LONG.search(why) else "away" if gone((500, why)) else "lost"

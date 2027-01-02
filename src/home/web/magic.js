@@ -45,7 +45,7 @@
   const lockBtn = root.querySelector('.mg-lock');
   root.querySelector('.mg-clip').onclick = () => { const f = q('#file-input'); if (f) f.click(); };
   let dev = null, note = '', noteUntil = 0, lastText = '';
-  const say = (t, ms) => { note = t || ''; noteUntil = ms ? Date.now() + ms : 0; paint(); };
+  const say = (t, ms) => { note = window.ksPlain ? ksPlain(t || '') : t || ''; noteUntil = ms ? Date.now() + ms : 0; paint(); };
   const grow = () => { box.style.height = 'auto'; box.style.height = Math.min(window.innerHeight * 0.4, box.scrollHeight) + 'px'; };
 
   // ---------- ideas: one faint rotating line under the greeting (only when empty) ----------
@@ -652,6 +652,7 @@
   root.querySelector('.mg-gear').addEventListener('click', () => { leave.hidden = !leave.hidden; if (!leave.hidden) { const w = leave.querySelector('.mg-way'); if (leave.firstChild !== w) leave.prepend(w); leave.querySelector('.mg-stay').focus(); } });
   leave.querySelector('.mg-stay').addEventListener('click', () => { leave.hidden = true; box.focus(); });
   leave.querySelector('.mg-go').addEventListener('click', exit);
+  document.addEventListener('mousedown', e => { if (!leave.hidden && !leave.contains(e.target) && !e.target.closest('.mg-gear,.modal,dialog,.toast,#rp-box,#toast')) leave.hidden = true; }, true);          // Tab stays inside on purpose: it is a window, not a list
 
   // keys: in Magic only typing, editing keys and the two exit keys work; developer shortcuts are swallowed before app.js sees them
   window.addEventListener('keydown', e => {

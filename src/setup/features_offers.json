@@ -19439,6 +19439,46 @@
      "url": "https://huggingface.co/openbmb/MiniCPM5-2B-GGUF/resolve/8ad02b786ab81e33d465e1c80562640c55ab2877/MiniCPM5-2B-Q4_K_M.gguf"
     }
    ]
+  },
+  "huihui-qwen3.5-2b-abliterated.q6-k": {
+   "name": "Qwen3.5 2B, uncensored (Q6_K)",
+   "source": "https://huggingface.co/mradermacher/Huihui-Qwen3.5-2B-abliterated-GGUF",
+   "license": "apache-2.0",
+   "models": true,
+   "files": [
+    {
+     "file": "Huihui-Qwen3.5-2B-abliterated.Q6_K.gguf",
+     "bytes": 1556391360,
+     "sha256": "7774b240ec1e14990baa58ca844019778d130953b6db8c905b6b230961e3d96c",
+     "url": "https://huggingface.co/mradermacher/Huihui-Qwen3.5-2B-abliterated-GGUF/resolve/7f5aee7d2dc4df18bd67eab85ea81e0bc2e98a2c/Huihui-Qwen3.5-2B-abliterated.Q6_K.gguf"
+    },
+    {
+     "file": "Huihui-Qwen3.5-2B-abliterated.mmproj-Q8_0.gguf",
+     "bytes": 364664448,
+     "sha256": "d5ca558662f6eb46201c08c567ecac6c5b5628cacd6182413ed12342441bf7d6",
+     "url": "https://huggingface.co/mradermacher/Huihui-Qwen3.5-2B-abliterated-GGUF/resolve/7f5aee7d2dc4df18bd67eab85ea81e0bc2e98a2c/Huihui-Qwen3.5-2B-abliterated.mmproj-Q8_0.gguf"
+    }
+   ]
+  },
+  "huihui-qwen3.5-2b-abliterated.q4-k-m": {
+   "name": "Qwen3.5 2B, uncensored (Q4_K_M)",
+   "source": "https://huggingface.co/mradermacher/Huihui-Qwen3.5-2B-abliterated-GGUF",
+   "license": "apache-2.0",
+   "models": true,
+   "files": [
+    {
+     "file": "Huihui-Qwen3.5-2B-abliterated.Q4_K_M.gguf",
+     "bytes": 1270809024,
+     "sha256": "aa25eea787afe56a097268f7ed3460cb623e1901d2e89cd2b654cabb42f80636",
+     "url": "https://huggingface.co/mradermacher/Huihui-Qwen3.5-2B-abliterated-GGUF/resolve/7f5aee7d2dc4df18bd67eab85ea81e0bc2e98a2c/Huihui-Qwen3.5-2B-abliterated.Q4_K_M.gguf"
+    },
+    {
+     "file": "Huihui-Qwen3.5-2B-abliterated.mmproj-Q8_0.gguf",
+     "bytes": 364664448,
+     "sha256": "d5ca558662f6eb46201c08c567ecac6c5b5628cacd6182413ed12342441bf7d6",
+     "url": "https://huggingface.co/mradermacher/Huihui-Qwen3.5-2B-abliterated-GGUF/resolve/7f5aee7d2dc4df18bd67eab85ea81e0bc2e98a2c/Huihui-Qwen3.5-2B-abliterated.mmproj-Q8_0.gguf"
+    }
+   ]
   }
  },
  "features": [
@@ -20486,6 +20526,71 @@
     }
    ],
    "of": "Qwen3.5 4B"
+  },
+  {
+   "id": "chat-qwen3.5-2b",
+   "ready": true,
+   "group": "Chat and coding",
+   "name": "Qwen3.5 2B, uncensored",
+   "what": "Very small, and it reads pictures, too. In a science test by its maker (GPQA) the original solved about 52 of 100 questions; LFM3 1.7B solved about 63 in its maker's.",
+   "uncensored": true,
+   "ways": [
+    {
+     "tried": false,
+     "details": "Huihui-Qwen3.5-2B-abliterated.Q6_K",
+     "numbers": {
+      "bytes": 1556391360,
+      "per_token": 6528.0,
+      "windowed": 0.0,
+      "window": 0,
+      "train": 262144,
+      "layers": 24,
+      "width": 2048,
+      "expert_share": 0.0,
+      "expert_active": null,
+      "table": 0,
+      "words": 417177600,
+      "helper": 0,
+      "state": 20201472,
+      "tied": 1
+     },
+     "parts": [
+      "huihui-qwen3.5-2b-abliterated.q6-k"
+     ],
+     "test": {
+      "kind": "chat"
+     },
+     "score": 51.6
+    },
+    {
+     "tried": false,
+     "details": "Huihui-Qwen3.5-2B-abliterated.Q4_K_M",
+     "numbers": {
+      "bytes": 1270809024,
+      "per_token": 6528.0,
+      "windowed": 0.0,
+      "window": 0,
+      "train": 262144,
+      "layers": 24,
+      "width": 2048,
+      "expert_share": 0.0,
+      "expert_active": null,
+      "table": 0,
+      "words": 417177600,
+      "helper": 0,
+      "state": 20201472,
+      "tied": 1
+     },
+     "parts": [
+      "huihui-qwen3.5-2b-abliterated.q4-k-m"
+     ],
+     "test": {
+      "kind": "chat"
+     },
+     "score": 50.8
+    }
+   ],
+   "of": "Qwen3.5 2B"
   },
   {
    "id": "chat-lfm3-1.7b",

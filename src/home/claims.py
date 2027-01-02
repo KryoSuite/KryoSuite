@@ -5,7 +5,7 @@ A model said "I ran the test once and waited" and quoted a log 5.5 hours old; th
 whether its answer fits them (no word lists, so it holds in every language); if not, it gets the facts once and does the work or corrects itself. If it still doesn't fit, the person gets a plain note.
 The question is put behind the chat as the engine read it last: nothing is read again."""
 import json, os, re, time
-import norun, onepass
+import norun, onepass, spans
 
 K = None
 NOT_A_RUN = {"read_file", "list_dir", "search_files", "write_file", "edit_file", "view_image", "screenshot", "process", "wait", "filesystem", "recall_chats", "ai_status", "web_search", "read_page", "find_photos", "project_board",
@@ -26,7 +26,7 @@ SAY = "The user starts programs here, you don't. Answer again and say plainly wh
 
 def ago(s):
     m = max(0, int(s)) // 60
-    return "less than a minute" if m < 1 else "%d min" % m if m < 60 else "%d h %d min" % (m // 60, m % 60) if m < 2880 else "%d days" % (m // 1440)
+    return "less than a minute" if m < 1 else spans.said(s)
 
 
 def looks(cmd):

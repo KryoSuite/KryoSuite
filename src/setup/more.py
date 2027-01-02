@@ -277,12 +277,11 @@ def take_away(folder):
         s = os.stat(p)
         cached = os.path.basename(os.path.dirname(p)) == "__pycache__" and r.endswith(".pyc")        # Python makes these beside our own files
         if cached or k and s.st_size == k[0] and abs(s.st_mtime - k[1]) < 2.1:
-            os.chmod(p, 0o600)
-            os.remove(p)
+            conf.patient(lambda: (os.chmod(p, 0o600), os.remove(p)), p)          # a virus scanner or our own look at the list may have it open for a moment
         else:
             stay.append(r)
     if not stay:
-        os.remove(os.path.join(folder, NOTE))
+        conf.patient(lambda: os.remove(os.path.join(folder, NOTE)), os.path.join(folder, NOTE))
     get._empty(folder)
     return stay
 
@@ -2184,13 +2183,45 @@ class More:
         self.h.free()
         self.tell("Trying it once")
         os.makedirs(work, exist_ok=True)
+        for again in (0, 1):
+            bad = self.try_once(i, t, at, work, again)
+            if not bad:
+                return "Ready.", {}
+            if again or bad in ("memory", "full", "blocked"):
+                break
+            self.stop()
+            self.tell("The first try didn't work. Cleaning up and trying once more")
+            self.fresh(work)
+            time.sleep(2)
+        if bad == "file":                                # the next "Try again" fetches what was unpacked anew, and checks the rest
+            for p, q in at.items():
+                n = note(q)
+                if n and n.get("ready"):
+                    conf.write(os.path.join(q, NOTE), json.dumps({**n, "ready": False}, ensure_ascii=False))
+        raise get.Fail(trial.NOT[bad])
+
+    def fresh(self, work):
+        """Prepared program files of the try. They are made anew; what the person has in this folder is not touched."""
+        q = os.path.join(work, "py")
+        if os.path.isdir(q) and not get._link(q):
+            for d, _, fs in os.walk(q):
+                for f in fs:
+                    if f.endswith(".pyc"):
+                        try:
+                            os.remove(os.path.join(d, f))
+                        except OSError:
+                            pass
+
+    def try_once(self, i, t, at, work, again):
+        """-> "" when it works, else the kind of trouble, a word of trial.NOT"""
         with tempfile.TemporaryDirectory(prefix="kryosuite-", ignore_cleanup_errors=True) as out:
             put, _ = self.places(i, at, out)
             run = [put(x) for x in t["run"]]
             run[0] = os.path.normpath(run[0])
+            own = os.path.join(out, "tmp"); os.makedirs(own)          # its own place for passing files: a damaged or held one from an earlier run is not met again
             env = {k: v for k, v in os.environ.items() if not k.upper().startswith("PYTHON")}
             env.update({"PYTHONDONTWRITEBYTECODE": "1", "PYTHONUTF8": "1", "PYTHONNOUSERSITE": "1", "HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1", "HF_HUB_DISABLE_TELEMETRY": "1", "CUDA_DEVICE_ORDER": "PCI_BUS_ID",
-                        "HTTP_PROXY": "http://127.0.0.1:9", "HTTPS_PROXY": "http://127.0.0.1:9", "NO_PROXY": "127.0.0.1,localhost"}, **{k: put(v) for k, v in (t.get("env") or {}).items()})
+                        "HTTP_PROXY": "http://127.0.0.1:9", "HTTPS_PROXY": "http://127.0.0.1:9", "NO_PROXY": "127.0.0.1,localhost", "TEMP": own, "TMP": own}, **{k: put(v) for k, v in (t.get("env") or {}).items()})
             log = os.path.join(out, "kryosuite-test.log")
 
             def tail():
@@ -2203,19 +2234,25 @@ class More:
                         p = subprocess.Popen(run, cwd=os.path.normpath(put(t["cwd"])) if t.get("cwd") else out, stdout=o, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, env=env, creationflags=0x08000000)
                     except OSError as e:
                         self.log(i, "test: %s" % e)
-                        raise get.Fail("It is here, but Windows doesn't start it. A security setting of this PC may block it.") from e
+                        return "blocked" if getattr(e, "winerror", 0) in (5, 225, 1260, 4551) else "file" if getattr(e, "winerror", 0) in (2, 3, 193, 216) else "start"
                     trial.K.AssignProcessToJobObject(job, ctypes.c_void_p(int(p._handle)))
-                end = time.time() + t["seconds"]
+                t0, seen, late = time.time(), 0.0, False; end = t0 + t["seconds"] * (1 + again)
                 while p.poll() is None:
                     self.stop()
                     if time.time() > end:
+                        now = trial.worked(job)          # a slow PC is no failure: as long as it gets on, it gets more time
+                        if now - seen > 0.5 and time.time() - t0 < 20 * t["seconds"]:
+                            seen, end = now, time.time() + 60
+                            if not late:
+                                late = True; self.tell("Trying it once. This PC needs a little longer for it")
+                            continue
                         self.log(i, "test: too slow\n" + tail())
-                        raise get.Fail("It is here, but the first try took too long, so it stays off. Close big programs and try again.")
+                        return "slow"
                     time.sleep(0.1)
                 made = os.path.normpath(put(t["makes"])) if t.get("makes") else None
                 if p.returncode or made and (not os.path.isfile(made) or os.path.getsize(made) < t.get("makes_bytes", 1)):
                     self.log(i, "test: code %s\n%s" % (p.returncode, tail()))
-                    raise get.Fail("There wasn't enough free memory for the first try, so it stays off. Close big programs and try again." if trial.reason(tail())[0] == "memory" else "It is here, but the first try didn't work, so it stays off. Everything else works as before.")
+                    return trial.why_not(tail())
             finally:
                 trial.K.CloseHandle(job)                 # ends the test and everything it started
                 if p:
@@ -2223,7 +2260,7 @@ class More:
                         p.wait(10)
                     except subprocess.TimeoutExpired:
                         pass
-        return "Ready.", {}
+        return ""
 
     def wait_for_chat(self):
         """An answer that is being written is never cut off."""

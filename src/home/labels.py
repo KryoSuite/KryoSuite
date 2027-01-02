@@ -126,9 +126,10 @@ SHAPE = re.compile(r"(?i)\b(?:I?Q\d(?:_[A-Z0-9]+)*|i1|GGUF|GSQ|RCO|QAT|MoE|A\d+B
 
 def called(w):
     """The entry for a word people use instead of the name: "lookup table" -> ngram, PLE, Engram. Says both names once, so the next page or file with the other one is no riddle."""
-    w = re.sub(r"^(?:an?|the)\s+", "", w.strip().lower())
+    w = re.sub(r"^(?:an?|the)\s+|\s+(?:in|inside|of)\s+(?:an?|the|my|this)\s+(?:ai\s+)?model(?:\s+file)?$", "", w.strip().lower())
+    flat = lambda a: re.sub(r"[\s-]+", "", a.lower()).rstrip("s")          # "look up tables", "look-up table" and "lookup table" are one word
     return [{"piece": x["name"], "say": x["say"] if w in x["name"].lower() else "(what you call the %s) %s" % (w, x["say"]), "group": g["id"], "id": x["id"], "known": True} for g in load()["groups"] for x in g["items"]
-            if w.rstrip("s") in [a.strip().lower().rstrip("s") for a in x.get("also", "").split(",") if x.get("also") and a.strip()] + ([re.sub(r"\s*\(.*", "", x["name"]).lower().rstrip("s")] if x.get("also") else [])][:1]
+            if flat(w) in [flat(a) for a in x.get("also", "").split(",") if a.strip()] + ([flat(re.sub(r"\s*\(.*", "", x["name"]))] if x.get("also") else [])][:1]
 
 
 def asked(t):

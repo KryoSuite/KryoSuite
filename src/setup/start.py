@@ -23,6 +23,9 @@ def open_app(cfg):
     if not os.path.isfile(opener):
         return False
     env = {k: v for k, v in os.environ.items() if not k.startswith("PYTHON")}
+    if env.get("KRYO_NO_WINDOW"):       # an update while closing: the setup only wants to see that the new version runs
+        subprocess.Popen([sys.executable, "-I", opener, "--server"], creationflags=0x08000000, cwd=cfg["home"], env=env, stdin=subprocess.DEVNULL)
+        return True
     own = os.path.join(cfg["home"], "window", "KryoSuite.exe")      # there at once, and it starts the rest itself. It says itself when a part of Windows is missing
     if os.path.isfile(own):
         try:

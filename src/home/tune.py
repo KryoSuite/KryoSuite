@@ -10,13 +10,13 @@ Everything measured is kept in data\\tune.json. Measured again after another eng
 Another engine needs one entry in ENGINES: how it is started, and which settings can be tried. (llama.cpp takes none of these with a single question: that part is switched off in its source, so one setting per model is chosen, for the person's usual mix.)"""
 import ctypes, hashlib, json, os, random, re, statistics, subprocess, sys, tempfile, threading, time, urllib.request, uuid
 
-import plays
+import drafters, drafters_net, plays
 
 K = None
 REST, EVERY, ROUNDS = 900, 60, 3          # seconds since the last answer; seconds between two looks; runs of each setting
 GAIN, WORSE, DROP, FULL = 0.10, 0.10, 1.25, 250      # sooner by this much or no change; no kind of job later than this; a setting this much later in everything is left out after its first run; MB that must stay free
 KINDS = ("short", "code", "long")
-MAY = {"spec-type": r"none|draft-mtp|draft-dflash2|ngram-mod|draft-mtp,ngram-mod|draft-dflash2,ngram-mod", "spec-draft-n-max": r"[1-9]|1[0-6]", "spec-draft-sampling": r"greedy|probabilistic", "spec-ngram-mod-n-match": r"1[6-9]|2\d|3[0-2]", "spec-ngram-mod-n-min": r"\d{1,2}", "spec-ngram-mod-n-max": r"\d{1,2}",
+MAY = {"spec-type": r"none|ngram-mod|draft-(?:mtp|dflash2|dspark|dflash|eagle3)(?:,ngram-mod)?", "model-draft": r"[^;#\r\n\[\]]+\.gguf", "device-draft": r"[A-Za-z]+\d", "spec-draft-ngl": r"99", "spec-draft-n-ubatch": r"64|128|256", "spec-draft-type-k": r"q8_0", "spec-draft-type-v": r"q8_0", "spec-draft-n-max": r"[1-9]|1[0-6]", "spec-draft-sampling": r"greedy|probabilistic", "spec-ngram-mod-n-match": r"1[6-9]|2\d|3[0-2]", "spec-ngram-mod-n-min": r"\d{1,2}", "spec-ngram-mod-n-max": r"\d{1,2}",
        "ubatch-size": r"256|512|1024|2048|4096", "batch-size": r"2048|4096", "backend-sampling": r"true|false", "tensor-split": r"\d{1,2},\d{1,2}", "mmproj-device": r"[A-Za-z]+\d"}
 _mx, _halt, _go = threading.RLock(), threading.Event(), threading.Event()
 _run, _used, _proc, _driver = {}, {"t": 0.0}, {"p": None, "job": None}, {"t": 0.0, "v": None}
@@ -138,6 +138,10 @@ def _stamp(p):
         return ""
 
 
+def _drafters(x):
+    drafters.K = K; return drafters.here(x)
+
+
 def signature(text, mid):
     """What a result belongs to: engine, driver, cards, model file, and the model's settings without our own change."""
     base = K.modes.give_back(text, {mid: _of(mid)["undo"]})[0] if _of(mid).get("undo") else text
@@ -148,7 +152,7 @@ def signature(text, mid):
             _driver.update(t=now(), v=pc.look().get("driver"))
         except Exception:
             _driver.update(t=now(), v=None)
-    how = [_stamp(K.places.get("engine_exe")), _driver["v"], sorted("%s %s" % (g.get("name"), g.get("total")) for g in K.gpus()), _stamp(x.get("model")), sorted(x.items())]
+    how = [_stamp(K.places.get("engine_exe")), _driver["v"], sorted("%s %s" % (g.get("name"), g.get("total")) for g in K.gpus()), _stamp(x.get("model")), sorted(x.items()), *([[_stamp(r["path"]) for r in d]] if (d := _drafters(x)) else [])]          # a new drafter: measured again; without one, earlier results stay good
     return hashlib.sha256(json.dumps(how, sort_keys=True).encode("utf-8", "replace")).hexdigest()[:16]
 
 
@@ -158,7 +162,10 @@ def llama_stages(x, pc):
     has = pc["switches"].__contains__
 
     def guess(y):
-        t = y.get("spec-type", "none")
+        t = y.get("spec-type", "none"); own = pc.get("drafters") or []
+        if own and pc["cards"] and has("spec-draft-n-max"):          # every drafter on this PC that fits, and none at all; what the model can do by itself stays in the race
+            off = {"spec-type": "none", **{k: None for k in drafters.OFF if k in y}}
+            return [off, *({**{k: None for k in drafters.OFF if k in y}, **drafters.lines(r, pc["cards"][0]["device"], n)} for r in own for n in (4, 7)), *({**off, "spec-type": "draft-mtp", "spec-draft-n-max": str(n)} for n in ((2,) if pc["mtp"] else ()))]
         if "draft-dflash2" in t:
             return [{"spec-type": "none"}, *({"spec-draft-n-max": str(n)} for n in (2, 4, 6))]
         if not pc["mtp"] and "draft-mtp" not in t or not has("spec-draft-n-max"):
@@ -485,7 +492,10 @@ def _end():
 def _http(url, body=None, wait=5):
     r = urllib.request.Request(url, None if body is None else json.dumps(body).encode(), {"Content-Type": "application/json"})
     with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(r, timeout=wait) as x:
-        return json.loads(x.read() or b"{}")
+        got = json.loads(x.read() or b"{}")
+    if url.endswith("/v1/chat/completions") and K:          #
+        K.usage.answer(_run.get("model") if body.get("model") == "tune" and _run.get("model") else body.get("model"), got)
+    return got
 
 
 def _check():
@@ -638,7 +648,12 @@ def _compare(mid, engine, x, all_, key, size, share, tell):
     return best
 
 
-SAY = (("guessing", lambda a, b: ("guesses %s word part%s ahead" % (b["spec-draft-n-max"], "" if b["spec-draft-n-max"] == "1" else "s") if b.get("spec-type", "none") not in ("none", "ngram-mod") else "doesn't guess ahead any more") if (a.get("spec-type", "none").replace(",ngram-mod", "").replace("ngram-mod", "none"), a.get("spec-draft-n-max")) != (b.get("spec-type", "none").replace(",ngram-mod", "").replace("ngram-mod", "none"), b.get("spec-draft-n-max")) else ""),
+def _with(b):
+    """", with the drafter DSpark": only when it lies in a file of its own."""
+    return " with the drafter " + drafters.WORDS.get(b.get("spec-type", "").split(",")[0], "of its own") if b.get("model-draft") else ""
+
+
+SAY = (("guessing", lambda a, b: ("guesses %s word part%s ahead" % (b["spec-draft-n-max"], "" if b["spec-draft-n-max"] == "1" else "s") + _with(b) if b.get("spec-type", "none") not in ("none", "ngram-mod") else "doesn't guess ahead any more") if (a.get("spec-type", "none").replace(",ngram-mod", "").replace("ngram-mod", "none"), a.get("spec-draft-n-max")) != (b.get("spec-type", "none").replace(",ngram-mod", "").replace("ngram-mod", "none"), b.get("spec-draft-n-max")) else ""),
        ("copying", lambda a, b: "copies parts that are in the chat already" if "ngram" in b.get("spec-type", "") and "ngram" not in a.get("spec-type", "") else ""),
        ("choosing", lambda a, b: "picks its words on the graphics card" if a.get("backend-sampling") != b.get("backend-sampling") else ""),
        ("reading", lambda a, b: "reads in %s pieces" % ("bigger" if int(b.get("ubatch-size", 512)) > int(a.get("ubatch-size", 512)) else "smaller") if a.get("ubatch-size", "512") != b.get("ubatch-size", "512") else ""),
@@ -732,7 +747,7 @@ def _pc(text, mid, x):
     use_ = [c.strip() for c in x.get("device", "").split(",") if c.strip() in dev]
     s = rules.shape(gguf.read(x["model"])); size = sum(os.path.getsize(f) for f in gguf.read(x["model"])["files"]) / 2 ** 20
     eyes = os.path.getsize(x["mmproj"]) / 2 ** 20 if x.get("mmproj") and os.path.exists(x["mmproj"]) else 0
-    return {"cards": [{"device": c, "mb": dev[c]} for c in use_], "need": (size - s["table"] / 2 ** 20) * 1.05 + eyes + s["per_token"] * int(x.get("ctx-size") or 4096) / 2 ** 20 + 2000, "mtp": bool(s["helper"]), "switches": a["switches"]}
+    return {"cards": [{"device": c, "mb": dev[c]} for c in use_], "need": (size - s["table"] / 2 ** 20) * 1.05 + eyes + s["per_token"] * int(x.get("ctx-size") or 4096) / 2 ** 20 + 2000, "mtp": bool(s["helper"]), "switches": a["switches"], "drafters": _drafters(x)}
 
 
 def tune(mid, asked=False, engine="llama.cpp"):
@@ -778,8 +793,13 @@ def tune(mid, asked=False, engine="llama.cpp"):
     return _of(mid)["state"]
 
 
+def _can():
+    """Every model this can be done for, used or not."""
+    return [m["id"] for m in K.models() if not K.hardware.is_game(m) and not K.engines.owner_of(m["id"]) and (K.ini_sections().get(m["id"]) or {}).get("model") and m["status"] != "unknown"]
+
+
 def candidates():
-    """The models this can be done for, the most used one first."""
+    """The ones that are measured by themselves: the usual model and those that were used, the most used one first."""
     n = {}
     try:
         for m, *_ in K.speed_lines():
@@ -787,8 +807,7 @@ def candidates():
     except Exception:
         pass
     usual = K.settings()["default_model"]
-    rows = [m["id"] for m in K.models() if not K.hardware.is_game(m) and not K.engines.owner_of(m["id"]) and (K.ini_sections().get(m["id"]) or {}).get("model") and m["status"] != "unknown"]
-    return sorted((m for m in rows if m == usual or m in n), key=lambda m: (-n.get(m, 0), m != usual))
+    return sorted((m for m in _can() if m == usual or m in n), key=lambda m: (-n.get(m, 0), m != usual))
 
 
 def run(asked=None):
@@ -862,14 +881,32 @@ def _load_later(ids, why):
 
 
 # ---------------- for the page
-STATES = {"same": "Already as fast as it gets here.", "back": "It has its old settings again.", "failed": "The faster settings didn't work here, so it keeps its old ones.", "runs": "Not finished yet. It goes on by itself.", "ready": "Faster settings are found and come into use when the model is free.", "old": "Something about this PC is new. It will be measured again."}
+STATES = {"same": "No faster settings or drafter were found. The same model packed differently may still be faster: the page with its settings can look for that.", "back": "It has its old settings again.", "failed": "The faster settings didn't work here, so it keeps its old ones.", "runs": "Not finished yet. It goes on by itself.", "ready": "Faster settings are found and come into use when the model is free.", "old": "Something about this PC is new. It will be measured again."}
 
 
-def view():
-    d, rows = _load(), []
-    for m in candidates():
+_beside = {}
+
+
+def _drafts(mid):
+    """For the page: the drafters on this PC that fit this model. Looked up again after half a minute."""
+    if now() - (_beside.get(mid) or (0,))[0] > 30:
+        try:
+            _beside[mid] = (now(), [{k: r[k] for k in ("word", "mb", "sure", "why", "path")} | {"ours": drafters_net.ours(r["path"])} for r in _drafters(lines_of(K.modes._text(), mid))])
+        except Exception as e:
+            K.log("tune: drafters not looked up: " + type(e).__name__); _beside[mid] = (now(), [])
+    return _beside[mid][1]
+
+
+def view(focus=""):
+    """focus = the model whose "Make it faster" was pressed: it stands first, used or not."""
+    d, rows = _load(), []; l = candidates(); drafters_net.K = drafters.K = K
+    if focus and (drafters_net.JOB.get("state") == "done") and not drafters_net.JOB.get("told"):
+        drafters_net.JOB["told"] = True; _beside.clear()          # a new file has arrived: the list beside the model is read anew
+    if focus and focus in _can():
+        l = [focus, *[m for m in l if m != focus]]
+    for m in l:
         x = (d.get("models") or {}).get(m) or {}; st = x.get("state"); p = round(100 * (x.get("gain") or 0))
-        rows.append({"id": m, "mins": minutes(m) if tools() else 0, "label": K.names.label(m), "state": st or "new", "when": x.get("when"), "back": bool(x.get("undo")), "use": bool(x.get("change")) and not x.get("undo") and st in ("offer", "ready", "back"), "runs": _run.get("model") == m, "mix": x.get("mix"), "seen": x.get("seen"), "known": (x.get("seen") or 0) >= KNOWN,
+        rows.append({"id": m, "mins": minutes(m) if tools() else 0, "label": K.names.label(m), "state": st or "new", "when": x.get("when"), "back": bool(x.get("undo")), "use": bool(x.get("change")) and not x.get("undo") and st in ("offer", "ready", "back"), "runs": _run.get("model") == m, "drafts": _drafts(m), "net": drafters_net.view(m) if m == focus else None, "now": lines_of(K.modes._text(), m).get("model-draft", ""), "mix": x.get("mix"), "seen": x.get("seen"), "known": (x.get("seen") or 0) >= KNOWN,
                      "text": ("Finishes about %d%% sooner: it %s." % (p, x.get("say")) if st == "on" else "Could finish about %d%% sooner: it %s. These settings are your own, so you decide." % (p, x.get("say")) if st == "offer" else "It couldn't be measured: %s." % x.get("why", "") if st == "no" else STATES.get(st, "Not measured yet."))})
     s = K.settings(); ask = tools() and s.get("tune_asked") is not True; first = next(iter(rows), {}).get("id")
     return {"pc": "|".join("%s %s" % (g.get("name"), g.get("total")) for g in K.gpus() or []), "ask": ask, "asked_for": K.names.label(first) if first else "", "mins": minutes(first) if first and tools() else 0, "cards": bool(K.gpus()), "later": s.get("self_tune", True) is not False, "left": left(), "there": tools(), "on": on(), "running": {k: _run.get(k) for k in ("model", "n", "of", "what")} if _run.get("model") else None, "wait": "" if _run else _last["why"] or (needed() or "" if on() else ""), "models": rows}
@@ -879,7 +916,7 @@ def _runs(mid):
     """How many runs the whole calibration of a model has, as far as it can be told without starting an engine."""
     x = lines_of(K.modes._text(), mid); cards = [c for c in x.get("device", "").split(",") if c.strip()]; every = type("All", (), {"__contains__": lambda s, k: True})()
     n = 1 + 2 * ROUNDS
-    for what, f in llama_stages(x, {"cards": [{"device": c, "mb": 0} for c in cards], "need": 0, "mtp": "draft" in x.get("spec-type", "") or bool(_of(mid).get("mtp")), "switches": every}):
+    for what, f in llama_stages(x, {"cards": [{"device": c, "mb": 0} for c in cards], "need": 0, "mtp": "draft-mtp" in x.get("spec-type", "") or bool(_of(mid).get("mtp")), "switches": every, "drafters": _drafters(x)}):
         ways = [c for c in f(x) if right(c) and any(_is(k, x.get(k)) != _is(k, v) for k, v in c.items())]
         n += ROUNDS * (1 + len(ways)) if ways else 0
     return n + (2 * ROUNDS if len(cards) == 2 else 0)
@@ -937,13 +974,21 @@ def act(b):
     if not tools():
         return {"error": "This KryoSuite has no part for that."}
     if do == "now":
-        if m and m not in candidates():
+        if m and m not in _can():
             return {"error": "That model isn't in the list."}
         why = needed(True)
         if why:
             return {"error": why + "."}
         if not _run:
             _run_asked["m"] = m or (candidates() or [""])[0]; _go.set()
+    elif do in ("net_look", "net_get", "net_stop", "net_remove"):          # drafters online
+        drafters_net.K = K
+        if m not in _can():
+            return {"error": "That model isn't in the list."}
+        why = drafters_net.look(m, lines_of(K.modes._text(), m).get("model") or "") if do == "net_look" else drafters_net.fetch(m, str(b.get("id") or "")) if do == "net_get" else drafters_net.stop() if do == "net_stop" else drafters_net.remove(str(b.get("id") or ""))
+        _beside.pop(m, None)
+        if why:
+            return {"error": why}
     elif do == "shown":
         _shown.set()
     elif do == "not_now":
@@ -970,7 +1015,7 @@ def act(b):
             return {"error": "That isn't possible right now. Nothing was changed."}
     else:
         return {"error": "KryoSuite doesn't know this wish."}
-    return view()
+    return view(str(b.get("focus") or ""))
 
 
 _run_asked = {}

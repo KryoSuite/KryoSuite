@@ -30,6 +30,25 @@ def country():
         import ctypes; b = ctypes.create_unicode_buffer(4); return bool(ctypes.windll.kernel32.GetLocaleInfoEx(None, 0xD, b, 4)) and b.value == "1"
     except Exception: return False
 
+SHOWN = {"name": ("1 to 3 words",), "icon": ("one emoji",), "about": ("one or two sentences: what it does",)}          # what the guide shows as an example: a small model hands it back as if it were the answer
+
+
+def real(d, old):
+    """Nobody's program is called "1 to 3 words"."""
+    for k, v in SHOWN.items():
+        if str(d.get(k) or "").strip().lower() in v:
+            if old and old.get(k): d[k] = old[k]
+            else: d.pop(k)
+    return d
+
+
+def as_before(d, was, words=""):
+    """The same program, whatever its label says now, unless the label is what they want changed."""
+    if not was: return False
+    skip = () if re.search(r"(?i)\b(?:names?d?|call(?:ed)?|title|rename|icon|colou?rs?|nenn\w*|titel|farbe\w*|symbol)\b", words) else ("name", "about", "icon", "color")
+    return all(d.get(k) == was.get(k) for k in set(d) | set(was) if k not in skip)
+
+
 def ask(words, say, old, log, note="", faults=(), before=None, used=False):
     """-> a clean description, or None"""
     was = describe.check(old)[0] if old else None; head = guide() + "\n\n---\n"
@@ -44,6 +63,7 @@ def ask(words, say, old, log, note="", faults=(), before=None, used=False):
         if got is None: return None
         got = re.sub(r"(?s)<think>.*?</think>", "", got); d, bad = describe.read(got)
         if isinstance(d, dict) and "no" in d and "parts" not in d: log(event="core_no", why=str(d["no"])[:200]); return None
+        if isinstance(d, dict): d = real(d, old)
         odd, mine = wanted(d); own |= mine
         if odd: log(event="core_no", why="no part like " + ", ".join(odd)[:120]); return None          # it needs something the tested core hasn't got: never a make-believe out of boxes
         if d is not None:
@@ -53,7 +73,7 @@ def ask(words, say, old, log, note="", faults=(), before=None, used=False):
             if not bad: bad = describe.measures(d, words)
             if not bad: bad = ['"%s": in your first answer the program worked this out, now the person would have to type it in. Make it a worked value, a total (what is left of a limit: "from") or a result, or answer only {"no": "what is missing"}.' % x for x in boxes(d, own)]
         log(event="core_described", ok=not bad, round=n + 1, faults=bad[:6])
-        if not bad and old and d == was and not used and not told and not there(words, window.make(d)["xaml"], say, d):          # nothing is different, and it isn't there: said once
+        if not bad and old and as_before(d, was, words) and not used and not told and not there(words, window.make(d)["xaml"], say, d):          # nothing is different, and it isn't there: said once
             told = True; log(event="core_same"); text = head + "\n\nYour description is exactly the one from before, so nothing would change. When the wish is in it already, give it again. Otherwise put it in now. When nothing in the description can do it, answer only {\"no\": \"what is missing\"}."; continue
         if not bad: return d
         if bad == last: return None          # the same faults twice: it won't get there

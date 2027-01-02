@@ -58,13 +58,27 @@ def enough(words, triggers):
     return n if n >= min(2, len(a) or 9) else 0
 
 
+FIRST = "Answer the question itself in the first sentence, in two to four short sentences."
 HEAD = "[KryoSuite put this here for this message; the user didn't write it and doesn't see it. Use what fits, leave out the rest without a word.]\n"
 
 
-def beside(notes):
+BRIEF = re.compile(r"(?i)^\W*(?:what|which|who|whose|when|where|why|how|do|does|did|is|are|am|can|could|will|would|should|has|have|hi|hello|hey)\b|\?\s*$")
+WIDE = re.compile(r"(?i)\b(?:explain|describe|detail\w*|step by step|steps|write|story|stories|list|all|every|compare|plan|long|essay|make|create|build|draw|find out|look up|search)\b")
+
+
+def brief(said):
+    """A short question that wants a short answer. Not for anything that may be long or is a job: with the sentence about two to four sentences half of the long texts came out short."""
+    return isinstance(said, str) and 0 < len(said.split()) <= 16 and bool(BRIEF.search(said)) and not WIDE.search(said)
+
+
+def beside(notes, small=False):
+    """small = a small model and a brief question."""
     """Text that only belongs to the newest message stands behind it, never at the front of the chat: so the engine can keep everything before."""
     notes = [n for n in notes if n]
-    return HEAD + "\n\n".join(notes) if notes else ""
+    if not small and len(notes) == 1 and notes[0][:1] == "(" and notes[0][-1:] == ")":          # one short fact in brackets (names.told), a longer question: as it is
+        return notes[0]
+    # a small model took the heading for an order to look things up. Told to answer first, it doesn't (LFM3: tool instead of an answer 16 of 60 before, 0 of 60 with it; right answers 40 and 60; MiniCPM5 43 and 53; Ling 3.0 tiny 44 and 58)
+    return (HEAD[:-2] + " " + FIRST + "]\n" if small else HEAD) + "\n\n".join(notes) if notes else ""
 
 
 # ---------------------------------------------------------------- looking through earlier chats

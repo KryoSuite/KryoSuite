@@ -6,6 +6,7 @@
 #   How long is too long is learned on this PC, model by model: several times the longest pause that turned out fine. No model names, no list of engines.
 #   Three pieces that can be switched off one by one: HELP (cut a dead line and load the model again), SIZE (back to full size after a game). Without both it only watches and says what happens.
 import collections, json, os, threading, time, urllib.parse, urllib.request
+import spans
 
 K = None                                # home_server, set by start()
 HELP, SIZE = True, False                # SIZE:, off in 0.2.16; the person gets a note instead (smaller)
@@ -68,8 +69,7 @@ def load_limit(model):
 
 
 def ago(s):
-    s = int(s)
-    return "%d s" % s if s < 90 else "%d min" % round(s / 60)
+    return spans.said(s)
 
 
 # ---------------------------------------------------------------- what the engine says

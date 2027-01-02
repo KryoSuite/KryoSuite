@@ -1187,7 +1187,7 @@
     "Gallery tab",
     "hover a picture or video"
    ],
-   "purpose": "Pictures: Edit (change anything, face stays the same; Qwen Edit 2511), Upscale (SeedVR2), Sing (pick a song/voice clip; choose the WHOLE clip - full verses, slow - or a quick 3 s test; InfiniteTalk). Videos: 2x (NVIDIA RTX, quick), Best (SeedVR2, slow), Smooth (double frames). Point at a button to see how long it takes on this PC. Results land in the Gallery; progress in Jobs.",
+   "purpose": "Pictures: Edit (change anything, face stays the same; Qwen Edit 2511), Upscale (SeedVR2), Sing (pick a song/voice clip; choose the WHOLE clip - full verses, slow - or a quick 3-second test; InfiniteTalk). Videos: 2x (NVIDIA RTX, quick), Best (SeedVR2, slow), Smooth (double frames). Point at a button to see how long it takes on this PC. Results land in the Gallery; progress in Jobs.",
    "fixes": [
     {
      "problem": "Best upscale takes long",

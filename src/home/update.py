@@ -8,10 +8,13 @@ import hashlib, json, os, re, subprocess, threading, time, urllib.error, urllib.
 import about, places
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-LOCK, NOW = threading.RLock(), {"doing": "", "part": 0, "stop": False, "by_hand": False, "going": False}
+LOCK, NOW = threading.RLock(), {"doing": "", "part": 0, "stop": False, "by_hand": False, "going": False, "step": "", "check": 0, "fault": ""}
+PUT = threading.RLock()                # one update is put in at a time, however often somebody clicks
 MODES = ("auto", "tell", "off")
 WHYS = ("didn't answer", "answered as another version", "couldn't be put in", "a virus scanner stopped it", "an error", "by hand")      # Setup.cs says one of these
 DAY, HOUR, FIRST, BIGGEST = 86400, 3600, 60, 4 << 30
+EVERY, AGAIN = 4 * HOUR, 600          # while it is open; and the least time between two questions, however often it is opened (GitHub allows 60 an hour without a sign-in)
+OPENED = threading.Event()
 num = lambda v: tuple(int(x) for x in re.findall(r"\d+", str(v or ""))[:3])
 K = None
 
@@ -74,9 +77,12 @@ def folder():
     return os.path.join(places.get("data"), "update")
 
 
+DEFAULT = "auto"
+
+
 def mode():
     m = _load().get("mode")
-    return m if m in MODES else "auto"
+    return m if m in MODES else DEFAULT
 
 
 def by_itself():
@@ -155,19 +161,21 @@ def in_a_call():
 
 
 # ---------------------------------------------------------------- loading
-def _sum(p):
-    h = hashlib.sha256()
+def _sum(p, tell=None):
+    h, at, size = hashlib.sha256(), 0, max(1, os.path.getsize(p))
     with open(p, "rb") as f:
         for b in iter(lambda: f.read(1 << 20), b""):
-            h.update(b)
+            h.update(b); at += len(b)
+            if tell:
+                tell(at / size)
     return h.hexdigest()
 
 
-def whole(v):
+def whole(v, tell=None):
     """Is the file there, and is it exactly the right one? Looked at after loading and once more right before it starts."""
     p = os.path.join(folder(), v["file"])
     try:
-        return p if os.path.getsize(p) == v["bytes"] and _sum(p) == v["sha256"] else ""
+        return p if os.path.getsize(p) == v["bytes"] and _sum(p, tell) == v["sha256"] else ""
     except OSError:
         return ""
 
@@ -232,15 +240,15 @@ def look(by_hand=False):
         NOW.update(doing="asking", part=0, stop=False, hand=by_hand)
     try:
         try:
-            v = newest(); _keep(asked=round(time.time()), found=v, said="", again=0)
+            v = newest(); _keep(asked=round(time.time()), found=v, said="", again=0, missed=0)
             if v and by_itself() and v["n"] not in (_load().get("failed") or []) and (mode() == "auto" and v["n"] != _load().get("skip") or by_hand) and (not busy() or by_hand and only_call()):
                 NOW["doing"] = "loading"
                 if fetch(v):
                     _keep(ready=v["n"])
         except Not as e:
-            _keep(asked=round(time.time()), said=str(e), again=round(time.time()) + DAY)
+            _keep(asked=round(time.time()), said=str(e), again=round(time.time()) + DAY, missed=0)
         except OSError as e:
-            _keep(said="KryoSuite couldn't reach its page. It tries again by itself." if by_hand else "", again=round(time.time()) + HOUR)
+            _keep(said="KryoSuite couldn't reach its page. It tries again by itself." if by_hand else "", again=round(time.time()) + HOUR, missed=round(time.time()))
             K.log("update: not reached (%s)" % type(e).__name__)
     finally:
         NOW.update(doing="", part=0)
@@ -264,8 +272,8 @@ def show():
         v = None
     fell = v and v["n"] in (d.get("failed") or []); skip = v and v["n"] == d.get("skip")
     ready = bool(v and d.get("ready") == v["n"] and by_itself() and not fell and os.path.isfile(os.path.join(folder(), v["file"])))
-    return {"on": bool(page()), "here": here, "mode": mode(), "self": by_itself(), "new": v["n"] if v else "", "news": v["news"] if v else [], "ready": ready, "skip": bool(skip), "fell": bool(fell),
-            "closing": bool(ready and d.get("closing") == v["n"]), "doing": NOW["doing"], "part": round(NOW["part"], 2), "asked": time.strftime("%d %b, %H:%M", time.localtime(d["asked"])) if d.get("asked") else "", "said": d.get("said") or "",
+    return {"on": bool(page()), "here": here, "mode": mode(), "mode0": DEFAULT, "self": by_itself(), "new": v["n"] if v else "", "news": v["news"] if v else [], "ready": ready, "skip": bool(skip), "fell": bool(fell),
+            "closing": bool(ready and d.get("closing") == v["n"]), "doing": NOW["doing"], "part": round(NOW["part"], 2), "asked": time.strftime("%d %b, %H:%M", time.localtime(d["asked"])) if d.get("asked") else "", "said": d.get("said") or "", "step": NOW["step"], "check": round(NOW["check"], 2), "fault": NOW["fault"],
             "call": bool(v and not ready and not skip and not fell and not NOW["doing"] and by_itself() and mode() == "auto" and only_call()),
             "line": bool(v and not skip and not fell and mode() != "off" and (ready or not by_itself() or mode() == "tell"))}
 
@@ -273,7 +281,8 @@ def show():
 # ---------------------------------------------------------------- putting it in
 def _run(v, closed=False):
     """The new version's own setup does it, in a window of its own that says what goes on. It closes this KryoSuite first, so it must not belong to it."""
-    p = whole(v)
+    p = whole(v, lambda x: NOW.update(check=x))
+    NOW["step"] = NOW["step"] and "start"
     if not p:
         _keep(ready="", closing=""); _tidy()
         raise Not("The new version isn't as it was when it was loaded, so it wasn't used. KryoSuite loads it again.")
@@ -281,12 +290,12 @@ def _run(v, closed=False):
     if os.environ.get("KRYO_UPDATE_TEST"):
         with open(os.environ["KRYO_UPDATE_TEST_RUN"], "w", encoding="utf-8") as f:
             json.dump(cmd, f)
-        return
+        return None
     env = {k: x for k, x in os.environ.items() if not k.upper().startswith("KRYO")}
     try:
-        subprocess.Popen(cmd, cwd=os.path.dirname(places.ROOT), env=env, close_fds=True, creationflags=0x00000008 | 0x01000000)
+        return subprocess.Popen(cmd, cwd=os.path.dirname(places.ROOT), env=env, close_fds=True, creationflags=0x00000008 | 0x01000000)
     except OSError:                     # Windows doesn't let it leave the group: then inside of it
-        subprocess.Popen(cmd, cwd=os.path.dirname(places.ROOT), env=env, close_fds=True, creationflags=0x00000008)
+        return subprocess.Popen(cmd, cwd=os.path.dirname(places.ROOT), env=env, close_fds=True, creationflags=0x00000008)
 
 
 def press(b):
@@ -306,23 +315,43 @@ def press(b):
         return show()
     if do == "closing" and show()["ready"]:
         _keep(closing="" if d.get("closing") == v["n"] else v["n"]); return show()
+    if do == "now" and (NOW["step"] or NOW["going"]):          # clicked again: the first click is being done
+        return dict(show(), going=True)
     if do == "now" and show()["ready"]:
         why = busy()
         if why and b.get("now") is not True:
             return dict(show(), busy=why + ". Update anyway?")
-        try:
-            _begin(v)
-        except Not as e:
-            return dict(show(), said=str(e))
-        except OSError as e:
-            K.log("update: the setup didn't start (%s)" % type(e).__name__)
-            return dict(show(), said="The setup didn't start. Nothing was changed.")
-        return dict(show(), going=True)
+        with PUT:
+            if NOW["step"] or NOW["going"]:
+                return dict(show(), going=True)
+            NOW.update(step="check", check=0, fault="")
+        t = threading.Thread(target=_put, args=(v,), daemon=True); t.start(); t.join(.3)          # the file is read once more in full, on a slow drive that takes a while: the answer doesn't wait for it
+        return dict(show(), said=NOW["fault"]) if NOW["fault"] else dict(show(), going=True)
     return {"error": "not found"}
 
 
+def _put(v):
+    """The person clicked Update: check the file, start the setup, and say so when that fails."""
+    try:
+        p = _begin(v)
+    except Not as e:
+        NOW.update(step="", fault=str(e)); return
+    except Exception as e:
+        K.log("update: the setup didn't start (%s)" % type(e).__name__)
+        NOW.update(step="", fault="The setup didn't start. Nothing was changed."); return
+    NOW["step"] = ""
+    if p is not None:                   # it closes this KryoSuite. Still here when it has ended: then it changed nothing
+        p.wait(); K.log("update: the setup ended with %s and KryoSuite is still open" % p.returncode)
+        NOW.update(step="", going=False, fault="The setup ended before it was done. Nothing was changed. You can try again.")
+
+
 def _begin(v, closed=False):
-    _run(v, closed); NOW["going"] = True; _keep(closing="", tried=v["n"], since=about.number()); K.log("update: the setup of %s was started by the person" % v["n"])
+    with PUT:
+        if NOW["going"]:
+            return None
+        p = _run(v, closed); NOW["going"] = True
+    _keep(closing="", tried=v["n"], since=about.number()); K.log("update: the setup of %s was started by the person" % v["n"])
+    return p
 
 
 def at_exit():
@@ -357,18 +386,34 @@ def last():
     return "Update to %s went back: %s" % (n, d["why"] if d.get("why") in WHYS else "reason not known") if n else ""
 
 
+def opened():
+    """The person opened KryoSuite, also when it was still running behind the closed window: the loop asks now and not at its next turn."""
+    OPENED.set()
+
+
+def due(d, t, fresh):
+    """Is it time to ask? At every opening and every four hours while it is open. Without internet it waits an hour, but an opening tries at once. What wasn't right about a file on the page is left alone for a day."""
+    last, missed = d.get("asked") or 0, d.get("missed") or 0
+    if last > t or missed > t:          # the clock of the PC was set back
+        return True
+    if t < (d.get("again") or 0) and not (fresh and missed):
+        return False
+    return t - last > EVERY or fresh and t - max(last, missed) > AGAIN
+
+
 def loop():
-    """A minute after the start, then once a day. Nothing is asked while it is off or without a page."""
+    """A minute after the start, at every opening, then every four hours. Nothing is asked while it is off or without a page."""
     time.sleep(float(os.environ.get("KRYO_UPDATE_TEST_WAIT") or FIRST)) if os.environ.get("KRYO_UPDATE_TEST") else time.sleep(FIRST)
     back(); n = about.number(); d = _load()
     if d.get("ready") and num(d["ready"]) <= num(n):
         _tidy(); _keep(ready="", closing="", found=None)
+    OPENED.set()
     while not K.state.get("leaving"):
         try:
-            d, t = _load(), time.time(); v = d.get("found")
+            fresh = OPENED.is_set(); OPENED.clear(); d, t = _load(), time.time(); v = d.get("found")
             waits = v and by_itself() and mode() == "auto" and d.get("ready") != v["n"] and v["n"] not in (d.get("skip"), *(d.get("failed") or [])) and num(v["n"]) > num(about.number())
-            if page() and mode() != "off" and t >= (d.get("again") or 0) and (t - (d.get("asked") or 0) > DAY or t < (d.get("asked") or 0) or waits and not busy()):
+            if page() and mode() != "off" and (due(d, t, fresh) or t >= (d.get("again") or 0) and waits and not busy()):
                 look()
         except Exception as e:          # never a reason for anything else to stop
             K.log("update: " + type(e).__name__)
-        time.sleep(1 if os.environ.get("KRYO_UPDATE_TEST") else 60)
+        OPENED.wait(1 if os.environ.get("KRYO_UPDATE_TEST") else 60)          # counted in waking time; after sleep the clock above says at once what is due

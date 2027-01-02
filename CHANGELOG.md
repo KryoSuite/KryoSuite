@@ -2,6 +2,57 @@
 
 All releases of KryoSuite, newest first. The form follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions count up as in [Semantic Versioning](https://semver.org/) and start with 0 while KryoSuite is a beta.
 
+## [0.2.29] - 2027-01-02
+
+**Your settings, in your hands.** Every setting of a model in plain words, with presets, a check and a way back. And a page that shows where your tokens go.
+
+### Added
+
+- **A settings page for each model** ("Change presets…" in the model list): every setting of its AI engine in plain words with its technical name, what higher and lower do, its default and a way back. The most used are on top, the rest by topic, with a search. Memory and speed follow while you move a slider.
+- **Presets in the model list:** yours first, then KryoSuite's (Safe start, Long chats, Faster answers), each with what it costs and when to pick it. Save your settings under a name; ideas for the name fit what you changed.
+- "Check it now" loads a model with its settings, asks three test questions and measures the speed. Each preset says whether it was checked on this PC.
+- Click the context bar below the chat to change the context size, KV cache quality and temperature. Each size says whether it fits this PC.
+- If a model doesn't load with new settings, the ones from before come back by themselves.
+- "Make it faster" on a model's card looks for drafters that fit, on your PC and online, tries them, and keeps one only if answers finish sooner and stay just as right.
+- "Compare the two": you have the same model in two packings? Both get the same questions, and KryoSuite says which is the better choice on your PC.
+- A model's page finds the same model packed by others, judged for this PC.
+- A model with an engine of its own has a settings page and presets, too.
+- **"View my usage":** how many tokens this chat and all of KryoSuite have used, and where they went: reading, thinking, writing. One button in the context panel, also in Settings and by search. The numbers stay on this PC.
+- **Automatic backups** of chats, settings, your own rules, learned skills and the model list. Small and quiet, with a limit you can change, an off switch, and another drive if you like.
+- Dice, stopwatch, timer, notes, to-do and shopping lists start from finished, tested programs. The answer says so, and what the AI changed. "Write it from scratch" gives you one of its own.
+- Setup: when Microsoft's Visual C++ files are missing, a button opens Microsoft's own download page.
+- Qwen3.5 2B, uncensored, in the model list: for weak PCs, and it reads pictures.
+
+### Changed
+
+- **Add features fits on one screen.** Every box is closed at the start and says in one line what is in it. Searching opens what matches; a running or failed download stands at the top.
+- Every box, list and section in KryoSuite starts closed, each time you open its page. Menus close with their own button, a click beside them, Esc and Tab.
+- Times are written in everyday words: "8 minutes" instead of "463 s".
+- "Back to default" stands at every setting, also for theme, glow, startup movie, sounds, text size, Create's "More choices", automatic backups and storage. Settings says how many you changed and shows only those at a click.
+- Thinking levels: only those the model really has. A missing one is never replaced in silence.
+- A speed is called "measured" only for exactly the settings it was measured with.
+- Ask for a "look up table" or "ngram tables" in any spelling: the chat explains it and gives both names.
+- Small models answer short questions directly instead of opening a tool, and know their own drafter.
+- Small programs get the name of what they are, not "small program".
+
+### Fixed
+
+- **Update shows at once what it does,** also on a slow PC: "Checking the file (40%)". More clicks do nothing. Before, nothing seemed to happen, and a second click could take the update back: "The new version didn't start here". If you saw that with 0.2.28, it was most likely only the second click.
+- **Settings on a slow PC:** right after the start, a click on Settings could end with "Cannot read properties of null". Now KryoSuite says "Still starting", keeps your click and opens it as soon as it can. If its first answer fails, it asks again by itself.
+- **Exit** says "Closing" at the first click, also when KryoSuite is busy.
+- **"The first try didn't work" in Add features** (for example "Search the web"): KryoSuite cleans up and tries once more by itself, gives a slow PC more time, and says what was in the way. Damaged parts are fetched anew with "Try again".
+- The word "Harness" stood alone on a PC with only KryoSuite's own agent. Now the picker stays and names it.
+- "A download stopped" is only said when a download stopped. The download list has the "Report this" button, too.
+- Looking for a new version: at every opening and every four hours while KryoSuite is open. Before, it was once a day, so a repair could reach you a day late.
+- When KryoSuite hangs in the background, opening it again asks if it should be ended and opened anew. Before, it only said to try again in a moment.
+- "Try again" for a damaged feature waits when another program holds one of its files for a moment.
+- "Versions" in Settings: after going back, KryoSuite shows the right version number again and says plainly that it has to be closed and opened once. Two versions saved in the same second no longer overwrite each other.
+- Updates: when Windows doesn't say which programs are open, the setup still notices that the new version runs.
+- On a slow PC the model list is checked with more time. If it still couldn't be checked, you are asked before anything is saved, and the last working list comes back by itself if the engine doesn't start.
+- "When I close KryoSuite": the update no longer shows KryoSuite's window for a few seconds.
+- A big engine that is still loading is waited for, never started a second time.
+- Asking for "a timer for work" is no longer treated as a special order.
+
 ## [0.2.28] - 2027-01-02
 
 **Two repairs: the preview beside the chat goes where you put it, and searching for a model finds and shows it.** Everything else is 0.2.27.
@@ -59,10 +110,10 @@ All releases of KryoSuite, newest first. The form follows [Keep a Changelog](htt
 
 ### Fixed
 
+- A question in a small box keeps the keyboard until it is answered. Renaming something right after the start no longer lands in the chat.
 - KryoSuite opens when another program, or a second KryoSuite, already uses its connection (its port). It takes a free one by itself. Before, it said "KryoSuite didn't start".
 - A model that couldn't use tools on this PC is told so. It no longer offers files, settings or commands so easily.
 - The first page says how much of a model goes into normal memory, instead of "fits completely on your graphics cards" when a part of it doesn't.
-- A question in a small box keeps the keyboard until it is answered. Renaming something right after the start no longer lands in the chat.
 - With a drafter on, the mark `</think>` could stand at the start of an answer. It doesn't any more.
 - A graphics card with 2 to 4 GB and no screen on it was left out or used only in part. KryoSuite now uses nearly all of it, so small models write clearly faster there.
 - Ling 3.0 tiny was called too big for a PC with 8 GB. Its memory was counted more than ten times too large.

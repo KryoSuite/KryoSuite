@@ -133,6 +133,10 @@
       m.f.filter(x => !x.adv).forEach(x => f.appendChild(field(x)));
       const d = document.createElement('details'); d.className = 'kc-more'; d.innerHTML = '<summary title="Extra settings. The best quality is already chosen, so you can leave these alone.">More choices</summary><div class="kc-adv"></div>';
       m.f.filter(x => x.adv).forEach(x => d.lastChild.appendChild(field(x))); f.appendChild(d);
+      d.addEventListener('toggle', () => {      // each of these says its default and has a way back to it. Made at the first opening: backto.js comes later than this file
+        if (!d.open || d._backs || !window.KSBack) return; d._backs = true;
+        qa('.kc-f', d).forEach(w => { const x = w._f, e = q('input,select', w); w._back = x.type === 'many' ? KSBack.ticks(q('.kc-chips', w), w) : KSBack.on(e, x.type === 'check' ? false : x.d !== undefined ? x.d : x.type === 'pick' ? x.o[0][0] : '', { empty: x.ph, inside: w }); });
+      });
       f.insertAdjacentHTML('beforeend', `<div class="kc-note" role="alert"></div><div class="kc-go"><button type="submit" class="primary" title="Start making it. If something else is running, it waits its turn.">${esc(g.go)}</button><div class="kc-est" title="How long it usually takes on this PC, what it keeps busy and what waits meanwhile"></div></div>`);
       f.addEventListener('submit', e => { e.preventDefault(); start(); }); f.addEventListener('input', touched); s.appendChild(f);
     });
@@ -161,7 +165,7 @@
   let estT = 0, estN = 0;
   function touched() {
     const m = now(); if (!m) return; const v = values(m);
-    qa('.kc-f', m.el).forEach(w => { if (w._f.hide) w.hidden = !!w._f.hide(v); });
+    qa('.kc-f', m.el).forEach(w => { if (w._f.hide) w.hidden = !!w._f.hide(v); if (w._back) w._back(); });
     note(''); dress(); clearTimeout(estT);
     estT = setTimeout(async () => {
       const n = ++estN; if (why(m, v)) return;
@@ -240,7 +244,7 @@
     const c = document.createElement('article'); c.className = 'kc-card'; c.dataset.id = it.id; const names = Object.keys(it.files), pics = names.filter(n => kind(it.files[n]) === 'image');
     let show;
     if (kind(it.main) === 'glb') { show = st.viewer ? `<model-viewer camera-controls auto-rotate interaction-prompt="none" loading="lazy" shadow-intensity="1" src="${esc(url(it.id, 'main'))}" ${it.look ? `poster="${esc(url(it.id, 'look'))}"` : ''} alt="3D model" title="Drag to turn it, scroll to zoom"></model-viewer>` : it.look ? `<div class="kc-look"><img loading="lazy" src="${esc(url(it.id, 'look'))}" alt="The picture this 3D model was made from"><span>3D</span></div>` : '<div class="kc-look none">3D model</div>'; if (st.viewer) needViewer(); }
-    else if (it.pipe === 'split') show = `<details ${names.length < 4 ? 'open' : ''}><summary title="Show a player for each instrument">${names.length} instrument${names.length === 1 ? '' : 's'}</summary>${names.map(n => `<div class="kc-track"><span>${esc(n)}</span>${player(it, n, n)}</div>`).join('')}</details>`;
+    else if (it.pipe === 'split') show = `<details><summary title="Show a player for each instrument">${names.length} instrument${names.length === 1 ? '' : 's'}</summary>${names.map(n => `<div class="kc-track"><span>${esc(n)}</span>${player(it, n, n)}</div>`).join('')}</details>`;
     else if (pics.length > 1) show = `<div class="kc-maps">${pics.map(n => `<figure>${player(it, n, n)}<figcaption>${esc(n)}</figcaption></figure>`).join('')}</div>`;
     else show = player(it, 'main');
     const others = it.pipe === 'split' || pics.length > 1 ? [] : names.length > 1 ? names : [];
@@ -279,6 +283,7 @@
   const visible = () => root.isConnected && root.offsetParent !== null;
   function shut() { modal.classList.add('hidden'); const e = q('.kc-entry'); if (e) e.focus(); }
   function open(id, words) {
+    if (modal.classList.contains('hidden')) qa('details.kc-more[open]', modal).forEach(d => { d.open = false; });          // closed each time (rule 265)
     if (magic()) { q('.box', modal).appendChild(root); modal.classList.remove('hidden'); } else { tab.appendChild(root); openTab('create'); }
     if (id) pick(id); if (words) { const m = group().modes.findIndex(x => x.f.some(y => y.k === 'words')); pick(id, m); q('textarea', now().el).value = words; touched(); }
     if (fresh) fresh = null; poll(); news(); if (!q('.kc-form:not([hidden]) textarea:focus', root)) { const t = q('.kc-tile', root); if (magic() && t) t.focus(); }

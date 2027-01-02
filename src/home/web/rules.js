@@ -46,7 +46,7 @@
     const all = document.querySelector('#kr-all'), go = async b => { try { await save(b); await show(); } catch (e) { say(e.message); } };
     all.querySelectorAll('.kr-row').forEach(r => r.querySelectorAll('button').forEach(b => b.onclick = () => go({ do: b.dataset.a, id: r.dataset.id, text: r.querySelector('textarea').value })));
     all.querySelectorAll('.kr-kept').forEach(r => r.querySelectorAll('button').forEach(b => b.onclick = async () => { try { await api('/api/kept', { chat_id: S.chat.id, n: +r.dataset.n, text: b.dataset.k === 'change' ? r.querySelector('textarea').value : '' }); await show(); } catch (e) { say(e.message); } }));
-    document.querySelector('#kr-add').onclick = () => go({ do: 'add', text: document.querySelector('#kr-new').value }); document.querySelector('#kr-on').onchange = e => go({ do: 'on', on: e.target.checked });
+    document.querySelector('#kr-add').onclick = () => go({ do: 'add', text: document.querySelector('#kr-new').value }); document.querySelector('#kr-on').onchange = e => go({ do: 'on', on: e.target.checked }); if (window.KSBack) KSBack.on('#kr-on', true);
   }
   const older = window.KSRead && KSRead.wish;
   if (window.KSRead) KSRead.wish = async text => {

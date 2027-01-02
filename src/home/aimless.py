@@ -49,7 +49,7 @@ CHOICE = "Nothing new came of it. Go on looking anyway?"
 
 
 def long(secs):
-    return "%d seconds" % secs if secs < 90 else "%d minutes" % round(secs / 60)
+    return "%d seconds" % secs if secs < 60 else "1 minute" if secs < 90 else "%d minutes" % round(secs / 60)
 
 
 QUESTION = re.compile(r"(?i)\?|\blet me know\b|\btell me (?:which|what|if|whether|how)\b|\bwould you like\b|\bdo you want\b|\bplease (?:choose|tell|confirm|say|provide|specify)\b|\bsag (?:mir )?bescheid\b|\bsoll ich\b")

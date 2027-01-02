@@ -21,15 +21,23 @@
     setTimeout(() => { const g = document.querySelector('#ks-gone'); if (g) g.innerHTML = '<b>KryoSuite is closed.</b><span>You can close this page.</span>'; }, 6000);
   }
   let going = false;
+  // the click shows at once, whatever KryoSuite is busy with. Its own way to ask, not fetch: smooth.js would let that wait in silence
+  const face = t => document.querySelectorAll('.ks-exit,.mg-exit').forEach(b => { b.textContent = t || 'Exit'; b.style.opacity = t ? '.7' : ''; if (t) b.setAttribute('aria-busy', 'true'); else b.removeAttribute('aria-busy'); });
+  let bar = null; const tell = t => { if (!t) { if (bar) bar.remove(); bar = null; return; } if (!bar) { bar = document.createElement('div'); bar.id = 'ks-away'; bar.className = 'ks-closing'; bar.setAttribute('role', 'status'); document.body.append(bar); } bar.textContent = t; };
+  const ask = b => new Promise((ok, no) => { const x = new XMLHttpRequest(); x.open('POST', '/api/exit'); x.setRequestHeader('Content-Type', 'application/json'); x.onload = () => { let j = null; try { j = JSON.parse(x.responseText); } catch (e) { } if (j && x.status < 400) ok(j); else no(new Error(j && j.error || 'no clear answer')); }; x.onerror = () => no(null); x.send(JSON.stringify(b)); });
+  async function press(b) {
+    const t0 = Date.now(), slow = setInterval(() => { const s = (Date.now() - t0) / 1000; if (s > 3) tell(s < 30 ? 'Closing KryoSuite. It is still busy for a moment.' : 'Still closing. KryoSuite answers very slowly right now. It closes as soon as it can.'); }, 500);
+    try { for (let n = 1; ; n++) { try { return await ask(b); } catch (e) { if (e) throw e; if (n > 3) return { ok: true }; await new Promise(r => setTimeout(r, 700)); } } } finally { clearInterval(slow); tell(''); }          // nobody there any more: it is closed
+  }
   async function leave() {
-    if (going) return; going = true;
+    if (going) return; going = true; face('Closing\u2026');
     const box = document.querySelector(magic() ? '#magic .mg-input' : '#input'), b = { text: box ? box.value : '' };
     try { b.chat = S.chat ? S.chat.id : ''; } catch (e) { b.chat = ''; }
     try {
-      let r = await api('/api/exit', b);
-      if (r.busy) { if (!await askUser(r.busy, { yes: 'Exit', no: 'Stay', danger: true })) return; r = await api('/api/exit', Object.assign(b, { now: true })); }
+      let r = await press(b);
+      if (r.busy) { if (!await askUser(r.busy, { yes: 'Exit', no: 'Stay', danger: true })) return; r = await press(Object.assign(b, { now: true })); }
       if (r.ok) gone(); else toast(r.error || r.busy || 'KryoSuite could not be closed. Please try again.', 12000);
-    } catch (e) { toast('KryoSuite could not be closed: ' + e.message, 12000); } finally { going = false; }
+    } catch (e) { toast('KryoSuite could not be closed: ' + e.message, 12000); } finally { going = false; face(''); }
   }
   function put() {
     const mk = c => { const b = document.createElement('button'); b.type = 'button'; b.className = c; b.textContent = 'Exit'; b.title = TIP; b.onclick = leave; return b; };
@@ -44,7 +52,7 @@
   async function there() {
     if (document.querySelector('#ks-gone')) return;
     miss = await new Promise(ok => { const x = new XMLHttpRequest(); x.onload = () => ok(0); x.onerror = () => ok(miss + 1); x.open('GET', '/api/hello?n=' + '0'.repeat(32)); x.send(); });      // any answer counts, also a no; not fetch: smooth.js lets that wait in silence until KryoSuite is back
-    let a = document.querySelector('#ks-away');
+    let a = document.querySelector('#ks-away'); if (a && a.classList.contains('ks-closing')) return;
     if (miss < 3) { if (a) a.remove(); return; }
     if (a) return;
     a = document.createElement('div'); a.id = 'ks-away'; a.setAttribute('role', 'status');

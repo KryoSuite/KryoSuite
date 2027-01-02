@@ -183,5 +183,5 @@
     new MutationObserver(l => { for (const m of l) { if (m.type === 'attributes') { if (m.target.matches(CHOICE)) choice(m.target); else if (m.target.matches('#palette-list .item')) palette(); } else for (const n of m.addedNodes) if (n.nodeType === 1 && !n.closest('.flow .md, .ks-say')) todo.add(n); } if (todo.size && !due) due = setTimeout(run, 120); }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
     setInterval(listen, 400); if (st()) watch();
   });
-  window.KSRead = { get z() { return z; }, wish, meant, setSize, setStrong, speak, words, get size() { return size; }, get strong() { return isStrong(); }, get calm() { return calm.matches; } };
+  window.KSRead = { get z() { return z; }, wish, meant, setSize, setStrong, usual: { get size() { return byWindows(); }, get strong() { return more.matches; }, back(k) { const old = now(), v = { ...old }; delete v[k]; take(v); undo(k === 'size' ? sized() : clear(), old); return save(); } }, speak, words, get size() { return size; }, get strong() { return isStrong(); }, get calm() { return calm.matches; } };
 })();

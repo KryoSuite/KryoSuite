@@ -54,11 +54,12 @@ def ask(model, kwargs):
     """What goes into a question to this model beside its words. {} = it has settings of its own, or its maker says nothing we know."""
     try:
         sec = K.ini_sections().get(model)
-        if not sec or any(k in sec for k in OWN):
+        mine = K.modelpage.asks(model) if sec and hasattr(K, "modelpage") else set()          # set on the model's own page: that one counts, and the maker's other numbers stay
+        if not sec or any(k in sec and {"temp": "temperature"}.get(k, k.replace("-", "_")) not in mine for k in OWN):
             return {}
         p = K.model_profile(model) or {}
         thinks = (kwargs or {}).get("enable_thinking"); thinks = bool(thinks) if thinks is not None else p.get("style") not in (None, "none")
-        return of([os.path.basename(sec.get("model") or ""), p.get("name") or ""], thinks)
+        return {k: v for k, v in of([os.path.basename(sec.get("model") or ""), p.get("name") or ""], thinks).items() if k not in mine}
     except Exception as e:          # an answer with the engine's own settings is better than none
         K.log("maker's settings: %s" % type(e).__name__)
         return {}

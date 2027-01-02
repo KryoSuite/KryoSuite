@@ -61,3 +61,5 @@
 /* what came another way than through Create: under the cards, over the whole width */
 #gallery .kc-others{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}#gallery .kc-others h3{grid-column:1/-1;margin:8px 0 0;font-size:13px;font-weight:600;color:var(--dim)}#gallery .kc-others .gv{font-size:12px;cursor:pointer}
 #create-modal [data-p=comes]{margin-right:34px}  /* the close button stands beside it, not on its frame */
+.kc-adv .kc-f>.ks-dv{margin:0;color:var(--dim)}.kc-adv .ks-dv button{min-height:24px}.kc-adv .kc-check{flex-wrap:wrap}.kc-adv .kc-check>.ks-dv{flex-basis:100%;font-size:12.5px}
+.kc-adv .kc-check>span:not(.ks-dv){flex:1 1 0;min-width:0}

@@ -134,11 +134,43 @@ REASONS = ((r"unknown model architecture|unknown architecture|unsupported (model
            (r"no usable GPU|no CUDA|CUDA driver version is insufficient", "card", "The engine can't use the graphics card. Update the card's driver from nvidia.com, or choose an engine made for this card."))
 
 
+# the first try of a feature: what was in the way -> what the person reads. The exact words stay in logs\\features.txt
+NOT = {"memory": "There wasn't enough free memory for the first try, so it stays off. Close big programs and try again.",
+       "slow": "It is here, but it stopped moving during the first try, so it stays off. Restart this PC and try again.",
+       "blocked": "It is here, but Windows didn't let a part of it start, so it stays off. A security setting of this PC may be the reason. Look in Windows Security, under Protection history.",
+       "held": "It is here, but another program held one of its files the whole time, so it stays off. Restart this PC and try again.",
+       "full": "The drive is full, so the first try couldn't finish and it stays off. Make some room and try again.",
+       "file": "It is here, but one of its files is missing or damaged, so it stays off. Press Try again: it is fetched anew then.",
+       "start": "It is here, but Windows doesn't start it, so it stays off. Restart this PC and try again.",
+       "other": "It is here, but the first try ended with a fault of its own, twice, so it stays off. Everything else works as before."}
+WHY = ((r"No space left|WinError 112\b|disk is full|not enough space", "full"), (r"WinError (?:4551|1260|225)\b|Application Control|blocked this file|policy has blocked|virus or potentially", "blocked"),
+       (r"database is locked|WinError (?:32|33)\b|being used by another process", "held"),
+       (r"No module named|cannot import name|bad marshal|null bytes|file is not a database|malformed|BadZipFile|WinError (?:126|127|193)\b|DLL load failed|No such file|EOFError|Bad magic|invalid load key", "file"))
+
+
+def why_not(log):
+    if reason(log)[0] == "memory":
+        return "memory"
+    return next((k for pat, k in WHY if re.search(pat, log, re.I)), "other")
+
+
+def worked(job):
+    """Seconds of processor the try and its helpers have used so far."""
+    import ctypes
+    class T(ctypes.Structure):
+        _fields_ = [("user", ctypes.c_int64), ("kernel", ctypes.c_int64), ("rest", ctypes.c_int64 * 2), ("n", ctypes.c_uint32 * 4)]
+    x = T()
+    return (x.user + x.kernel) / 1e7 if K.QueryInformationJobObject(ctypes.c_void_p(job), 1, ctypes.byref(x), ctypes.sizeof(x), None) else 0.0
+
+
 def reason(log):
     for pat, kind, say in REASONS:
         if re.search(pat, log, re.I):
             return kind, say
     return "other", "The engine stopped without a reason we can put into plain words. The report has its last lines."
+
+
+COUNT = None          # KryoSuite puts its counter here
 
 
 def _http(url, body=None, wait=5):
@@ -234,6 +266,8 @@ def _once(exe, lines, still, tell, stop, first_port, folder):
             return fail(*((None, None) if e.code == 500 else ("answer", "The model loaded, but it couldn't answer. Choose another one.")))
         except (OSError, ValueError):
             return fail("slow", "The model loaded, but no answer came within two minutes. It's too slow on this PC. Choose a smaller one.") if time.time() - t > ANSWER - 5 else fail()
+        if COUNT:
+            COUNT(a)
         m = ((a.get("choices") or [{}])[0].get("message") or {})
         said = str(m.get("content") or m.get("reasoning_content") or "").strip()
         if not said:

@@ -14,12 +14,12 @@
   const begun = () => !!S.chat && (!!(S.chat.messages || []).length || S.busy || !!q('#messages .msg')), own = () => ((S.chat || {}).harness || 'direct') === 'direct';
   // when it counts: after = 'step' (before the next step), 'msg' (with the next message)
   const when = after => !S.busy ? '' : after === 'step' ? ' It counts from the next step on.' : ' The answer that is being written goes on as before; it counts from your next message.';
-  let open = false; const top = () => { const m = q('#messages'); if (m && !begun()) { m.scrollTop = 0; requestAnimationFrame(() => { if (!begun()) m.scrollTop = 0; }); } };      // an empty chat is read from its beginning
+  let open = ''; const top = () => { const m = q('#messages'); if (m && !begun()) { m.scrollTop = 0; requestAnimationFrame(() => { if (!begun()) m.scrollTop = 0; }); } };      // an empty chat is read from its beginning
   function put() {
     const e = q('#messages .empty'); let c = q('#ks-intro'); if (!e || !S.chat || document.body.classList.contains('magic')) return c && c.remove();
     const k = CARD[S.chat.kind] ? S.chat.kind : 'chat', x = CARD[k]; if (c && c.dataset.k === k && e.contains(c)) return; if (c) c.remove();
-    c = document.createElement('div'); c.id = 'ks-intro'; c.dataset.k = k; c.setAttribute('role', 'status'); c.innerHTML = `<b>${esc(x[0])}</b><p>${esc(x[1])}</p><p class="best">${esc(x[2])}</p><details${open ? ' open' : ''}><summary>How it works</summary><ul>${x[3].map(t => `<li>${esc(t)}</li>`).join('')}</ul></details>`;
-    c.querySelector('details').ontoggle = ev => { open = ev.target.open; top(); }; e.prepend(c); top();
+    c = document.createElement('div'); c.id = 'ks-intro'; c.dataset.k = k; c.setAttribute('role', 'status'); c.innerHTML = `<b>${esc(x[0])}</b><p>${esc(x[1])}</p><p class="best">${esc(x[2])}</p><details${open === S.chat.id + k ? ' open' : ''}><summary>How it works</summary><ul>${x[3].map(t => `<li>${esc(t)}</li>`).join('')}</ul></details>`;
+    c.querySelector('details').ontoggle = ev => { open = ev.target.open ? S.chat.id + k : ''; top(); }; e.prepend(c); top();
   }
   let of = null;
   const box = () => { let b = q('#ks-says'); if (!b) { b = document.createElement('div'); b.id = 'ks-says'; b.setAttribute('role', 'status'); const c = q('#composer'); if (!c) return null; c.before(b); } return b; };
@@ -42,7 +42,7 @@
     if (!begun()) return;
     if (e.id === 'model') say('model', 'Model: ' + name(e) + ' answers in this chat now.' + (S.busy ? when('msg') : ' It is loaded when you send, so the first answer can take longer.'));
     else if (e.id === 'harness') say('harness', 'Harness: ' + name(e) + ' does the work in this chat now. It decides how the AI uses its tools.' + when('msg'));
-    else if (e.id === 'thinking') say('thinking', (/off|none/i.test(e.value) ? 'Thinking is off: quicker answers, more mistakes on hard questions.' : 'Thinking: ' + e.value + '. More thinking takes longer and helps with hard questions.') + when(own() ? 'step' : 'msg'));
+    else if (e.id === 'thinking') say('thinking', (/off|none/i.test(e.value) ? 'Thinking is off: quicker answers, more mistakes on hard questions.' : 'Thinking: ' + name(e).replace(/^Think: /, '') + '. More thinking takes longer and helps with hard questions.') + when(own() ? 'step' : 'msg'));
     else if (e.id === 'private') say('private', e.checked ? 'Private is on: this chat is saved only on this PC, and the AI looks nothing up online. A command you allow could still go online.' + when('step') : 'Private is off: web search is possible in this chat again.' + when('msg'));
     else if (e.dataset.group && TOOL[e.dataset.group]) { const t = TOOL[e.dataset.group]; say('g-' + e.dataset.group, t[0] + (e.checked ? ' is on. ' + t[1] : ' is off. ' + t[2]) + when(e.checked ? 'msg' : 'step')); }
   }

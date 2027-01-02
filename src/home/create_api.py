@@ -14,6 +14,7 @@ _here = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, _here)      # the child process runs without this folder on its path
 import filing, hardware, job_times, places
 import safe_json
+import spans
 import nogo
 sys.path.remove(_here)
 
@@ -335,6 +336,7 @@ def run_part(s, say):
     """Exact parts: Dust writes a small CAD program, which runs locked in on the processor (stack\\part3d)."""
     sys.path.append(_here)   # for gpu_info
     m, p = _load(os.path.join(os.path.dirname(s["root"]), "part3d"), "part3d"), s["params"]
+    m.COUNT = lambda d: K.usage.answer("3D part maker", d)          #
     r = m.make(p["words"], p["pictures"], s["out"], s.get("card"), p.get("size_mm"), say)
     files = {"3D model (GLB)": r["glb"]}
     if r["stl"]:
@@ -892,11 +894,9 @@ def tidy(now):
 
 
 def human(s):
-    if s < 90:
+    if s < 55:
         return "about %d seconds" % max(5, int(math.ceil(s / 5.0) * 5))
-    if s < 5400:
-        return "about %d minutes" % math.ceil(s / 60.0)
-    return "about %.1f hours" % (s / 3600.0)
+    return spans.about(math.ceil(s / 60.0) * 60 if s < 3600 else s)
 
 
 def estimate(kind, settings=None, need_mb=8000, only=None):
@@ -1221,7 +1221,7 @@ def _line(j):
 
 def _tail(j):
     gone, left = time.time() - j["began"], _left(j)
-    return human(left) + " left" if left else "taking a bit longer than usual" if j.get("usual") else "%d min so far" % (gone // 60) if gone >= 60 else "just started"
+    return human(left) + " left" if left else "taking a bit longer than usual" if j.get("usual") else "%s so far" % spans.said(gone) if gone >= 60 else "just started"
 
 
 def _show(j):

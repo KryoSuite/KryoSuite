@@ -612,19 +612,23 @@ def empty(pid):
         p = dict(PLAN); PLAN.clear(); root = p["root"]
         if _root(p["which"]) != root:
             return {"ok": False, "error": "That folder has moved. Nothing was deleted."}
-        gone = size = kept = 0; used, looked = None, 0
+        gone = size = kept = 0; used, looked = None, 0; chats = set()
         for f in p["files"]:
             if time.time() - looked > 2:      # a chat may have started meanwhile
                 used, looked = _in_use(p["which"], root), time.time()
             try:
                 if not used(f[0]) and _remove(root, f):
-                    gone += 1; size += f[1]
+                    gone += 1; size += f[1]; c = re.match(r"([A-Za-z0-9_]{1,40}?)(?:-\d+)?\.json$", os.path.basename(f[0])) if p["which"] == "trash" else None
+                    if c: chats.add(c.group(1))
                 else:
                     kept += 1
             except FileNotFoundError:
                 pass
             except OSError:
                 kept += 1                      # open in another program
+        if chats and hasattr(K, "keepsafe"):          # deleted for good also means out of the automatic backups; a chat that is here again stays in them
+            try: K.keepsafe.forget({c for c in chats if not os.path.exists(os.path.join(K.CHATS, c + ".json"))})
+            except OSError as e: K.log("automatic backup, forgetting: " + type(e).__name__)
         today = datetime.date.today().isoformat()
         for d in reversed(p["dirs"]):
             try:

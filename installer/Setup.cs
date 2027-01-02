@@ -320,14 +320,26 @@ static class Work {
     foreach (var p in Prefs) { var f = Path.Combine(dir, p); if (!File.Exists(f)) continue; var t = Path.Combine(b, p); Directory.CreateDirectory(Path.GetDirectoryName(t)); File.Copy(f, t, true); }
     File.WriteAllText(Path.Combine(b, Whole), Has(dir)); }
   /// KryoSuite calls it "number"; the setups of 0.2.24 and 0.2.25 asked for "version" and so took back every update.
+  static string Word = "";      // a random word given to every start; the KryoSuite that says it back is the one we started, also when Windows doesn't tell whose port it is
+  /// What the setup waits for and how Windows answered: data\update\setup-log.txt. Steps, numbers and seconds only.
+  static void Log(string dir, string say) { try { Directory.CreateDirectory(Path.Combine(dir, @"data\update")); var f = Upd(dir, "setup-log.txt"); if (File.Exists(f) && new FileInfo(f).Length > 200000) File.Delete(f); File.AppendAllText(f, DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss ", System.Globalization.CultureInfo.InvariantCulture) + say + "\r\n", new UTF8Encoding(false)); } catch (Exception) { } }
   static bool Other;      // it answered, but not as this version
   static bool IsNumber(Dictionary<string, object> j, string number) { foreach (var n in new[] { "number", "version" }) { object v; if (j != null && j.TryGetValue(n, out v) && (v as string ?? "").Split(' ')[0] == number.Split(' ')[0]) return true; } return false; }
   /// Does the KryoSuite in this folder answer at its own port, and with the right number? Only its own process counts, never another program there.
   static bool Answers(string dir, string number, int patience) {
     int port = 8200; try { var m = System.Text.RegularExpressions.Regex.Match(Read(Path.Combine(dir, "kryosuite.json")), "\"app\"\\s*:\\s*(\\d{2,5})\\b"); if (m.Success) port = int.Parse(m.Groups[1].Value); } catch (Exception) { }
-    var end = DateTime.UtcNow.AddSeconds(patience); while (DateTime.UtcNow < end) { Thread.Sleep(1500); try {
-      int id = Listener(port); if (id <= 0 || !Running(dir).Any(p => p.Id == id)) continue; var r = (HttpWebRequest)WebRequest.Create("http://127.0.0.1:" + port + "/api/about"); r.Proxy = null; r.Timeout = 5000;
-      using (var a = r.GetResponse()) using (var t = new StreamReader(a.GetResponseStream(), Encoding.UTF8)) { var j = new System.Web.Script.Serialization.JavaScriptSerializer().Deserialize<Dictionary<string, object>>(t.ReadToEnd()); if (IsNumber(j, number)) return true; Other = true; } } catch (Plain) { } catch (Exception) { } }
+    var t0 = DateTime.UtcNow; var end = t0.AddSeconds(patience); string last = ""; Action<string> note = w => { if (w != last) Log(dir, "after " + (int)(DateTime.UtcNow - t0).TotalSeconds + " s: " + w); last = w; };
+    note("waiting for " + number + " at port " + port);
+    while (DateTime.UtcNow < end) { Thread.Sleep(1500); string got = null; try {
+      var r = (HttpWebRequest)WebRequest.Create("http://127.0.0.1:" + port + "/api/about"); r.Proxy = null; r.Timeout = 5000;
+      using (var a = r.GetResponse()) using (var t = new StreamReader(a.GetResponseStream(), Encoding.UTF8)) got = t.ReadToEnd(); } catch (Exception) { note("nothing answers at the port yet"); continue; }
+      try { var j = new System.Web.Script.Serialization.JavaScriptSerializer().Deserialize<Dictionary<string, object>>(got); object v; bool right = IsNumber(j, number), word = Word != "" && j != null && j.TryGetValue("began", out v) && v as string == Word;
+        if (right && word) { note("it answers with the right number and with our own word"); return true; }
+        // without the word (an older KryoSuite, or another program there) Windows has to say whose port it is
+        var w0 = DateTime.UtcNow; bool ours = false; string how; try { int id = Listener(port); ours = id > 0 && Running(dir).Any(p => p.Id == id); how = id <= 0 ? "Windows names no program for the port" : ours ? "Windows says it is ours" : "Windows says it is another program"; } catch (Plain) { how = "Windows didn't say which programs are open"; }
+        int took = (int)(DateTime.UtcNow - w0).TotalSeconds; note((right ? "the right number answers" : "something else answers") + ", without our word; " + how + (took > 2 ? " (it took " + took + " s)" : ""));
+        if (word || ours) { if (right) return true; Other = true; } } catch (Exception) { note("the answer couldn't be read"); } }
+    note("waited " + patience + " s, given up");
     return false; }
   /// Everything as it was before the update: the kept files, the list, the settings. Chats and creations stay as they are now.
   static void Back_(string dir) {
@@ -341,7 +353,14 @@ static class Work {
   static void Note_(string dir, string why) { try { Directory.CreateDirectory(Path.Combine(dir, @"data\update")); File.WriteAllText(Upd(dir, "went-back.json"), "{\"version\": \"" + Built.Version + "\", \"why\": \"" + why + "\"}"); } catch (Exception) { } }
   /// null = the new version runs. A sentence = the one before is back.
   public static bool Stay = false;      // the person closed KryoSuite and the update came along: it is tried without a window, and afterwards it is closed again
+  /// Every click on the button of 0.2.27 and 0.2.28 starts a setup of its own. They closed each other's KryoSuite, and the update was taken back. So: one for each folder, from the first look to the last; who comes meanwhile ends without a word.
+  public static bool Only(string dir, Action work) {
+    string n; using (var h = SHA256.Create()) n = BitConverter.ToString(h.ComputeHash(Encoding.UTF8.GetBytes(dir.TrimEnd('\\').ToLowerInvariant()))).Replace("-", "").Substring(0, 16);
+    using (var m = new Mutex(false, @"Local\KryoSuite-Update-" + n)) { bool mine; try { mine = m.WaitOne(0); } catch (AbandonedMutexException) { mine = true; } if (!mine) return false; try { work(); } finally { m.ReleaseMutex(); } return true; } }
+  /// This very version is there already: an earlier click has put it in. It is not closed again, only opened when it isn't.
+  static bool Already(string dir) { if (Than(dir) != 0 || Directory.Exists(Path.Combine(dir, New))) return false; if (!Stay && Running(dir).Count == 0) Start(dir); return true; }
   public static string Update(string dir) {
+    if (Installed(dir) != null && Already(dir)) return null;
     var old = Installed(dir); if (old == null) throw new Plain(5, "KryoSuite isn't in that folder."); if (Than(dir) > 0) throw new Plain(6, "The KryoSuite in that folder is newer (" + Has(dir) + ") than this setup file (" + Version + "). Nothing was changed.");
     bool begun = false; string why = null; Close(dir);
     try { Alone(() => { KeepOld(dir, old, Coming()); return null; }); begun = true; Install(dir); Tell(Stay ? "Trying the new version" : "Opening KryoSuite", 0.98); Start(dir); if (!Answers(dir, Built.Version, Wait)) why = Other ? "answered as another version" : "didn't answer"; }
@@ -546,7 +565,7 @@ static class Work {
       return "It takes " + Gb(takes) + ". Drive " + root.TrimEnd('\\') + " has " + Gb((long)free) + " free" + (free < (ulong)(takes + (300L << 20)) ? ": that isn't enough. Please choose another drive." : ".") + " Models need more room later; you choose them yourself."; }
     catch (Exception) { return ""; } }
   public static string Gb(long b) { return b >= 1000L << 20 ? (b / 1073741824.0).ToString("0.0") + " GB" : ((b + (1 << 20) - 1) >> 20) + " MB"; }
-  public static void Start(string dir, string more = "") { var i = new ProcessStartInfo(Path.Combine(dir, @"runtime\python\pythonw.exe"), "\"" + Path.Combine(dir, @"setup\start.py") + "\"" + more) { WorkingDirectory = dir, UseShellExecute = false }; if (Stay) i.EnvironmentVariables["KRYO_NO_WINDOW"] = "1"; Process.Start(i); }
+  public static void Start(string dir, string more = "") { Word = Guid.NewGuid().ToString("N"); var i = new ProcessStartInfo(Path.Combine(dir, @"runtime\python\pythonw.exe"), "\"" + Path.Combine(dir, @"setup\start.py") + "\"" + more) { WorkingDirectory = dir, UseShellExecute = false }; i.EnvironmentVariables["KRYO_STARTED_BY"] = Word; if (Stay) i.EnvironmentVariables["KRYO_NO_WINDOW"] = "1"; Process.Start(i); }
 }
 
 class Page : Form {
@@ -627,8 +646,8 @@ static class Program {
       dir = Work.Place(dir); bool have = Work.Installed(dir) != null;
       Work.Inside = inside && string.Equals(own, dir, StringComparison.OrdinalIgnoreCase); Work.Args = string.Join(" ", a.Where(x => !x.StartsWith("/dir", StringComparison.OrdinalIgnoreCase) && !string.Equals(x, "/uninstall", StringComparison.OrdinalIgnoreCase)).Select(x => "\"" + x + "\"")) + " /uninstall \"/dir=" + dir + "\"";
       if (Work.Inside && has("/uninstall")) { Helper.Start(Work.Args); return 0; }
-      if (have && !quiet && (has("/update") || has("/back"))) using (var g = new Going(dir, has("/back"))) { Application.Run(g); return g.Code; }
-      if (have && quiet && (has("/update") || has("/back"))) { var w = has("/back") ? Work.Back(dir) : Work.Update(dir); if (w != null) Console.WriteLine(w); return 0; }
+      if (have && !quiet && (has("/update") || has("/back"))) { int code = 0; Work.Only(dir, () => { using (var g = new Going(dir, has("/back"))) { Application.Run(g); code = g.Code; } }); return code; }
+      if (have && quiet && (has("/update") || has("/back"))) { string w = null; Work.Only(dir, () => { w = has("/back") ? Work.Back(dir) : Work.Update(dir); }); if (w != null) Console.WriteLine(w); return 0; }
       if (quiet) { if (has("/close") && Directory.Exists(dir)) Work.Close(dir); string say = has("/uninstall") ? Work.Remove(dir, has("/removechats"), has("/removeoutput"), has("/removemodels")) : Work.Install(dir); if (say != null) Console.WriteLine(say); return 0; }
 #if HOOKS
       if (val("/shots") != null) { foreach (var m in new[] { "new", "have", "remove", "done", "gone" }) using (var p = new Page(dir, m)) p.Shot(Path.Combine(val("/shots"), "setup-" + m + ".png")); return 0; }

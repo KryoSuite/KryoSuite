@@ -63,6 +63,6 @@
   window.ksLoading = st => {
     const l = ((st || {}).loading || [])[0]; if (!l) return '';
     const gone = l.elapsed + (Date.now() - (st._at || Date.now())) / 1000, left = l.eta ? Math.round(l.eta - gone) : null;
-    return (l.again ? 'Getting ' + l.label + ' ready again' : 'Switching to ' + l.label) + (left === null ? '\u2026 first time, so I don\u2019t know yet how long it takes' : left > 4 ? '\u2026 about ' + (left >= 90 ? Math.round(left / 60) + ' min' : left + ' s') + ' left' : gone > l.eta + 20 ? '\u2026 taking a bit longer than usual' : '\u2026 almost there');
+    return (l.again ? 'Getting ' + l.label + ' ready again' : 'Switching to ' + l.label) + (left === null ? '\u2026 first time, so I don\u2019t know yet how long it takes' : left > 4 ? '\u2026 about ' + KSTime.said(left) + ' left' : gone > l.eta + 20 ? '\u2026 taking a bit longer than usual' : '\u2026 almost there');
   };
 })();

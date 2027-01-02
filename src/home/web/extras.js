@@ -9,7 +9,7 @@
   const get = async p => (await fetch(p, { cache: 'no-store' })).json();
   const post = async (p, b) => { const r = await fetch(p, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b || {}) }); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || ('error ' + r.status)); return j; };
   const magic = () => document.body.classList.contains('magic');
-  const ago = t => { if (!t) return ''; const m = Math.round((Date.now() / 1000 - t) / 60); return m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' d ago'; };
+  const ago = t => { return t ? KSTime.ago(Date.now() / 1000 - t) : ''; };
 
   /* 1 ---------- starters on an empty chat ---------- */
   const STARTERS = [
@@ -42,7 +42,7 @@
     dialog('<h3>Versions</h3><div class="dim" style="margin-bottom:8px">KryoSuite saves a copy of its own code (not your chats, pictures or models) every time it changes. If something stopped working after an update, go back to a version from before. Going back can itself be undone.</div><div id="ver-list">Looking\u2026</div><div style="margin-top:10px"><button id="ver-save" title="Save the app as it is right now">Save this version now</button> <button onclick="closeModals()">Close</button></div>');
     const draw = async () => {
       const v = await get('/api/versions');
-      qs('#ver-list').innerHTML = v.length ? v.slice(0, 15).map(x => `<div class="ver-row"><span><b>${esc(x.id.replace(/(\d{4})(\d{2})(\d{2})-(\d{2})(\d{2}).*/, '$3/$2 $4:$5'))}</b> \u00B7 ${esc(ago(x.time))} \u00B7 <span class="dim">${esc(x.note)}</span></span>${x.current ? '<span class="dim">this is what you have now</span>' : `<button class="tiny" data-ver="${esc(x.id)}" title="Put KryoSuite back the way it was then. It reloads by itself when it is ready.">Go back to this</button>`}</div>`).join('') : '<div class="dim">No saved versions yet. One is saved automatically when KryoSuite starts.</div>';
+      qs('#ver-list').innerHTML = v.length ? v.slice(0, 15).map(x => `<div class="ver-row"><span><b>${esc(x.id.replace(/(\d{4})(\d{2})(\d{2})-(\d{2})(\d{2}).*/, '$3/$2 $4:$5'))}</b> \u00B7 ${esc(ago(x.time))} \u00B7 <span class="dim">${esc(x.note)}</span></span>${x.current ? '<span class="dim">this is what you have now</span>' : `<button class="tiny" data-ver="${esc(x.id)}" title="Put KryoSuite back the way it was then. Your chats and files are not touched.">Go back to this</button>`}</div>`).join('') : '<div class="dim">No saved versions yet. One is saved automatically when KryoSuite starts.</div>';
     };
     await draw();
     qs('#ver-save').onclick = async () => { await post('/api/versions', { note: 'saved by you' }); draw(); if (typeof toast === 'function') toast('Saved. You can always come back to this version.', 3000); };
@@ -50,8 +50,9 @@
       const b = e.target.closest('[data-ver]'); if (!b) return;
       if (!await askUser('Go back to the version from ' + b.closest('.ver-row').querySelector('b').textContent + '? Your chats and files are not touched. You can undo this from here too.', { yes: 'Go back' })) return;
       const r = await post('/api/versions', { restore: b.dataset.ver });
-      if (typeof toast === 'function') toast(r.ok ? 'Done. KryoSuite reloads by itself when it is ready.' : (r.error || 'Could not do that.'), 6000);
-      draw();
+      if (typeof toast === 'function') toast(!r.ok ? (r.error || 'Could not do that.') : r.reloads ? 'Done. KryoSuite reloads by itself when it is ready.' : 'Done. Now press Exit and open KryoSuite again.', 6000);
+      await draw();
+      if (r.ok && !r.reloads) qs('#ver-list').insertAdjacentHTML('afterbegin', '<div id="ver-done" style="margin-bottom:8px"><b>The files from before are back.</b> They run after the next start: press Exit, then open KryoSuite again.</div>');
     };
   }
   window.KSVersions = versionsDialog;
@@ -85,7 +86,7 @@
     c.title = 'Counted only on this PC from your own use (no words, just numbers). Helps Self-improve spot what to fix.';
     c.innerHTML = '<h4>How it\'s going <span class="dim" style="font-weight:400">(last 7 days)</span></h4>' + (h.n ? `<div class="chips">
       <span class="chip" title="Answers that finished without an error or you pressing Stop">\u2714 ${h.ok_pct}% finished fine (${h.n})</span>
-      ${h.first_med != null ? `<span class="chip" title="Typical wait before the first words appear">\u23F1 ${h.first_med}s to first words</span>` : ''}
+      ${h.first_med != null ? `<span class="chip" title="Typical wait before the first words appear">\u23F1 ${KSTime.said(h.first_med)} to first words</span>` : ''}
       ${h.tool_ok_pct != null ? `<span class="chip" title="Tool steps (pictures, files, screen) that worked">\uD83D\uDEE0 ${h.tool_ok_pct}% of ${h.tools} tool steps worked</span>` : ''}
       <span class="chip" title="Times you pressed Stop">\u23F9 stopped ${h.stopped}\u00D7</span></div>` : '<div class="dim">Numbers appear after a few answers.</div>');
     return c;

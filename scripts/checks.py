@@ -14,16 +14,16 @@ def notes(root, version, checksum, name):
     """The text of a release on GitHub, always in the same form."""
     t = open(os.path.join(root, "CHANGELOG.md"), encoding="utf-8").read(); s = section(t, version) or section(t, "Unreleased") or ""
     part = {k: [l for l in b.split("\n") if l.startswith("- ")] for k, b in re.findall(r"^### ([^\n]+)\n(.*?)(?=^### |\Z)", s + "\n", re.S | re.M)}
-    intro = s.split("### ")[0].strip(); out = []; since = ""
-    if intro:        # a version with a few words of its own is one for newcomers: what KryoSuite is comes first, the long lists are folded
+    intro = s.split("### ")[0].strip(); out, about = [], []; since = ""
+    if intro:        # a version with a few words of its own is one for newcomers: what KryoSuite is stands there, too, and the long lists are folded. The news come first: the small update window takes its words from the top
         front = open(os.path.join(root, "README.md"), encoding="utf-8").read(); what = re.search(r"^## What it does\n(.*?)(?=^## |\Z)", front, re.S | re.M)
-        out = [intro, "", "## What KryoSuite is", "", "An AI that runs on your own Windows PC, without an account.", ""] + [l for l in (what[1] if what else "").split("\n") if l.startswith("- ")][:6] + ["", "What it needs and what isn't finished: [the front page](../../blob/v%s/README.md)." % version, ""]
+        out = [intro, ""]; about = ["## What KryoSuite is", "", "An AI that runs on your own Windows PC, without an account.", ""] + [l for l in (what[1] if what else "").split("\n") if l.startswith("- ")][:6] + ["", "What it needs and what isn't finished: [the front page](../../blob/v%s/README.md)." % version, ""]
         older = re.findall(r"^## \[(\d+\.\d+\.\d+)\]", t.split("## [%s]" % version, 1)[-1], re.M); since = " since " + older[0] if older else ""
     for title, keys in (("Security", ("Security",)), ("New" + since if since else "Highlights", ("Added", "Changed")), ("Fixed" + since, ("Fixed",)), ("Removed" + since, ("Removed",))):
         got = [l for k in keys for l in part.get(k, [])]
         if got and (since or len(got) > 12) and title != "Security": out += ["<details><summary>%s (%d)</summary>" % (title, len(got)), ""] + got + ["", "</details>", ""]
         elif got: out += ["## " + title, ""] + got + [""]
-    out += ["## Known issues", ""] + part.get("Known issues", []) + ["- This release is not signed. Windows can warn, and a virus scanner can report the window program. What to do: [docs/install.md](../../blob/v%s/docs/install.md)." % version, "- More: [docs/troubleshooting.md](../../blob/v%s/docs/troubleshooting.md)." % version, "",
+    out += about + ["## Known issues", ""] + part.get("Known issues", []) + ["- This release is not signed. Windows can warn, and a virus scanner can report the window program. What to do: [docs/install.md](../../blob/v%s/docs/install.md)." % version, "- More: [docs/troubleshooting.md](../../blob/v%s/docs/troubleshooting.md)." % version, "",
             "## Install", "", "1. Download `%s` below." % name, "2. Double-click it, choose a folder, click **Install**. For an update choose the same folder as before; chats and models stay.", "", "[Code signing policy](../../blob/v%s/docs/code-signing-policy.md)" % version, "", "## License and source code", "", "KryoSuite is free software: GPL-3.0-or-later, with an additional permission for a few Microsoft files, see [LICENSE-NOTICE.md](../../blob/v%s/LICENSE-NOTICE.md). The source code of exactly this version is below, under \"Source code (zip)\"." % version, "", "## Checksums", "", "```", "%s  %s" % (checksum, name), "```", ""]
     return "\n".join(out)
 

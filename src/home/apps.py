@@ -6,10 +6,12 @@ Built with the C# compiler that is part of every Windows, tried out where nobody
 import filing, base64, filecmp, hashlib, html, html.parser, json, os, re, shutil, subprocess, tempfile, threading, time, uuid, winreg
 import xml.etree.ElementTree as ET
 import aim
+import spans
 import board
 import csharp
 import sys, types
 sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "appcore"))
+import starters          # finished, tested programs to begin with
 import core_trip, core_way as way          # programs that are described instead of written, on a tested core
 import trip
 import nogo
@@ -895,11 +897,12 @@ def long(secs):
     return "%d seconds" % max(1, secs) if secs < 60 else "1 minute" if secs < 120 else "%d minutes" % (secs // 60)
 
 
-def make(words, model, stop=lambda: False, tell=lambda s: None, old=None, log=lambda **k: None, work=None, start=None, save=lambda p, faults: None, order="", points="", check=None):
+def make(words, model, stop=lambda: False, tell=lambda s: None, old=None, log=lambda **k: None, work=None, start=None, save=lambda p, faults: None, order="", points="", check=None, from_ready=False):
     """The whole way. -> {"ok", "p", "exe", "result", "folder" (temporary, the caller clears it), "why"}. old = the program that gets changed, start = {"p", "faults"}: an unfinished one to go on with.
     When it gets no further it stops: "why" = same (the same fault again and again), time, lost (no answer from the model); "p" and "faults" are the best it had. save() gets the best version after each round, so nothing is lost when it is cut off.
     words = what the person said, order = how the chat put it: only a note for the first writing, never what the result is measured by."""
-    pace, bad, why, few = Pace(), [], "", None          # few = the one with the fewest mistakes, as long as none could be built
+    pace, bad, why, few = Pace(), [], "", None; pace.SAME = 2 if small_model(model) else Pace.SAME          # a small model that brings the same fault back once brings it back every time: the best there is goes out sooner
+    # few = the one with the fewest mistakes, as long as none could be built
 
     def say(*a):          # -> the answer, or None when the model is gone but there is something worth keeping
         t, got = time.time(), ""
@@ -922,6 +925,17 @@ def make(words, model, stop=lambda: False, tell=lambda s: None, old=None, log=la
         prompt = guide() + "\n\n---\nThis program is finished and works:\n%s\n\nThe person now wants this changed, in their own words:\n%s\n\nChange exactly that and keep everything else. The try-out from before runs again by itself, so write no CHECK. Keep the x:Names. A new field also has to be fillable for the entries that are already there: through the button Change (put one in when there is none, as in the example). What was saved with the version before must go on working: keep the Store keys and the names and types of the properties, and right after loading give every new property a value that makes sense for the entries saved before (there it is 0, null or an empty date; for example if (p.Days <= 0) p.Days = 7;).%s\n%s" % (shown(old), words, note, PIECES)
     else:
         prompt = guide() + "\n\n---\nThe person's request, in their own words. Everything they ask for counts, point by point:\n" + words + note + ("\n\nWhat belongs to it (a list made from their words; where it says something else, their words count):\n" + points if points else "")
+    if not old and not start:          # is it one of the finished ones?
+        try:
+            ready = starters.make(sys.modules[__name__], way, words, model, stop, tell, log, work, save, check)
+        except K.StoppedByUser:
+            raise
+        except Exception as e:
+            if stop():
+                raise K.StoppedByUser()
+            log(event="starter_failed", why="%s: %s" % (type(e).__name__, str(e)[:160])); ready = None
+        if ready:
+            return ready
     if not start:          # first the described way; None = it doesn't fit or didn't get right, then the program is written as before
         try:
             made = way.make(types.SimpleNamespace(**{**globals(), "StoppedByUser": K.StoppedByUser, "new_id": lambda n: "%s %s" % (n, uuid.uuid4().hex[:4])}), words, lambda t: ask(model, t), stop, tell, old, log, work, save, note + ("\n\nWhat belongs to it (a list made from their words; where it says something else, their words count):\n" + points if points else ""), check)
@@ -1604,6 +1618,10 @@ def hand_over(got, root, home=None):
     return exe
 
 
+def new_id(name):
+    return "%s %s" % (name, uuid.uuid4().hex[:4])
+
+
 def same(p, old):
     """Nothing but spaces and lines are different: it is still the same program."""
     even = lambda t: re.sub(r"\s+", "", t or ""); return all(even(p.get(k)) == even(old.get(k)) for k in ("xaml", "code"))
@@ -2264,6 +2282,8 @@ def instead(chat, name, said, args=None):
     """A program is certainly wanted and this very step begins a page or a hand-written program instead: it is sent to the maker, once a message. Then the model does what it has decided. -> the words for it, or nothing
     What the step does comes first: any other step goes through, whatever the message says."""
     t = since(chat)
+    if re.search(r"(?:^|__)make_(?!app$)\w+$", name or "") and starters.find(said) and not starters.find(said)[1] and any(str(m.get("name", "")).endswith("make_app") and re.match(r"Ready: ", str(m.get("content"))) for m in t if m.get("role") == "tool"):          # "a timer with a sound at the end": the finished one has it all, and a small model ordered the sound a second time
+        return "Not needed: the program is finished and everything they asked for is in it. Make nothing else. Answer them now."
     if name.endswith("project_board"):          # what stands there from other chats is another job
         a = args or {}
         if any(str(m.get("name", "")).endswith("make_app") for m in t if m.get("role") == "tool") and a.get("action") == "update" and board.foreign(chat, a.get("id") or board.slug(a.get("title") or "")) and not re.search(r"(?i)\b(?:board|status)\b", said or "") and not any(str(m.get("content")).startswith("Not done: this entry belongs") for m in t):
@@ -2334,8 +2354,8 @@ def is_question(m):
 
 def after(chat, emit, said):
     """The model says it is finished. It was asked for a program and has not even called the maker: it is told once. Then its answer is shown; if that sounds like "it is ready", a sentence below says that no program was made. -> True = carry on, False = ended here, None = not my business"""
-    t = since(chat); gone = chat.pop("_app_miss", None) or []; unseen = chat.pop("_app_untried", None) or []
-    if (gone or unseen or chat.get("_app_no_copy") or chat.get("_app_dropped")) and t and t[-1].get("role") == "assistant" and isinstance(t[-1].get("content"), str):          # what is not in it is named, whatever the model says about it
+    t = since(chat); gone = chat.pop("_app_miss", None) or []; unseen = chat.pop("_app_untried", None) or []; start_ = chat.pop("_app_from", None)
+    if (start_ or gone or unseen or chat.get("_app_no_copy") or chat.get("_app_dropped")) and t and t[-1].get("role") == "assistant" and isinstance(t[-1].get("content"), str):          # what is not in it is named, whatever the model says about it
         a = t[-1]["content"]; low = a.casefold(); add = ""
         gone = [g for g in gone if not (g.casefold() in low and re.search(r"(?i)\b(?:not|missing|without|yet|fehlt|kein\w*|nicht|falta|manque|pas)\b|n['\u2019]t\b", a))]
         if gone:
@@ -2348,6 +2368,8 @@ def after(chat, emit, said):
             add += "\n\nYour entries had %s, and the new version has no place for that. The version before is kept with everything in it: say \u201cgo back to the version before\u201d if you want it back." % ", ".join("\u201c%s\u201d" % re.sub(r"(?<=[a-z])(?=[A-Z])", " ", g) for g in less)
         if chat.pop("_app_no_copy", None):
             add += "\n\nI couldn\u2019t make a safety copy of what you had entered before. Your entries themselves are still where they were."
+        if start_:          # where it comes from and what was changed, from the program itself
+            add += "\n\n" + start_
         if add:
             t[-1]["content"] = a.rstrip() + add
             if getattr(emit, "wait", False):
@@ -2417,6 +2439,38 @@ def how_long(mid):
     return "I can't say yet how long it takes on this PC: this is the first one."
 
 
+def small_model(mid):
+    """A model so small that a program written from nothing mostly fails (measured LFM3 1.7B, six tries, none worked)."""
+    try:
+        import plainq
+        return 0 < plainq._bytes(mid) < plainq.SMALL_BYTES
+    except Exception:          # not known is no reason to warn
+        return False
+
+
+def stronger(mid):
+    """A bigger model this PC already has and writes with at a bearable speed, the best first: its name, or ""."""
+    try:
+        import plainq
+        l = [(K.normal_speed(m["id"]) or 0, plainq._bytes(m["id"]), m.get("label") or m.get("name") or m["id"]) for m in K.models() if m["id"] != mid]
+        l = [x for x in l if x[1] >= plainq.SMALL_BYTES and x[0] >= 8]
+        return max(l, key=lambda x: (min(x[0], 40), x[1]))[2] if l else ""
+    except Exception as e:
+        K.log("no stronger model looked up: %s" % type(e).__name__); return ""
+
+
+def beforehand(words, mid):
+    """What is said before a new program is made: a finished one is there, or how long it takes, and plainly when the model is likely too small for it. It starts all the same."""
+    got = starters.find(words)
+    if got and not got[1]:
+        return "I have a finished, tested one for that, so it\u2019s ready in about a minute. Then tell me what should be different."
+    how = "I start from a finished, tested one and change what you asked for." if got else "First I write it, then I try it out myself and put right what doesn\u2019t work yet."
+    if not small_model(mid):
+        return how + " " + how_long(mid)
+    other = stronger(mid)
+    return how + (" If a change doesn\u2019t work out, you get the finished one and I say what\u2019s missing." if got else " The model in use is very small, and programs written by such a model often don\u2019t work. " + ("\u201c%s\u201d is on this PC and better at it: press Stop, choose it at the top and ask again. Or just let me try." % other if other else "A bigger one does it better: Add features shows which fit this PC. I try it all the same.")) + " " + how_long(mid)
+
+
 def run(chat, args, emit, stop, row, said):
     """The tool make_app. -> (text for the model, [], files)"""
     NOW.stop = stop
@@ -2426,7 +2480,7 @@ def run(chat, args, emit, stop, row, said):
         if done:
             chat["_app"] = way[0]; chat.pop("_app_left", None)
         return ("Changed: %s\n%s" % (way[0], say_) if done else "Not done: " + say_), [], [way[0]] if done else []
-    said = (said or str(args.get("words") or "")).strip(); chat.pop("_end", None); chat.pop("_app_back", None); chat.pop("_app_back_ask", None); chat.pop("_app_dropped", None); chat.pop("_app_miss", None); chat.pop("_app_untried", None); real, order = said, str(args.get("words") or "").strip()[:6000]
+    said = (said or str(args.get("words") or "")).strip(); chat.pop("_end", None); chat.pop("_app_back", None); chat.pop("_app_back_ask", None); chat.pop("_app_dropped", None); chat.pop("_app_miss", None); chat.pop("_app_untried", None); chat.pop("_app_from", None); real, order = said, str(args.get("words") or "").strip()[:6000]
     unfinished = left(chat, said); mine, at = (unfinished or {}).get("mine") or said, _at(chat); said = unfinished["said"] if unfinished else said
     waiting = chat.get("_app_ask"); picked = asked_one(chat, said) if waiting else None; chat.pop("_app_ask", None); chat.pop("_app_names", None)          # it was asked which one: this may be the answer, the wish came before
     if unfinished:          # the same program as before, nothing to find out
@@ -2475,14 +2529,14 @@ def run(chat, args, emit, stop, row, said):
     kept = (chat.get("_app_wish") or {}).get((old or {}).get("id")) or {}; first_wish = kept.get("wish") or ""; n = max(1000, many - len(words))
     if len(first_wish) > n:          # its beginning and what came last
         first_wish = first_wish[:n // 2] + "\n...\n" + first_wish[-(n // 2):]
-    emit("notice", "I'm changing your program now." if old else "I'm making your program now. First I write it, then I try it out myself and put right what doesn\u2019t work yet. " + how_long(K.answer_model(chat)) + " The Jobs tab shows what I\u2019m doing. If I get stuck, I stop by myself and tell you how far I got.")
+    emit("notice", "I'm changing your program now." if old else "I'm making your program now. " + beforehand(words, K.answer_model(chat)) + " The Jobs tab shows what I\u2019m doing. If I get stuck, I stop by myself and tell you how far I got.")
     work, t0 = tempfile.mkdtemp(prefix="kryo-app-"), time.time()
 
     doing, over = ["starting"], threading.Event()
 
     def show():          # "building it - 4 min so far": both looks show a line that ends like this
         if row is not None and not over.is_set():
-            n = int(time.time() - t0); row.update(stage="%s - %s so far" % (doing[0], "%d s" % n if n < 60 else "%d min" % (n // 60)), eta_s=None)
+            n = int(time.time() - t0); row.update(stage="%s - %s so far" % (doing[0], spans.said(n)), eta_s=None)
 
     def tell(s):
         if stop():
@@ -2581,7 +2635,8 @@ def run(chat, args, emit, stop, row, said):
     if not part:
         chat.pop("_app_left", None)
     chat["_app"] = exe; _made["key"] = None; p = got["p"]
-    if not old and not part:
+    if got.get("from_start"): chat["_app_from"] = got["from_start"]
+    if not old and not part and not got.get("ready_made"):          # a finished one says nothing about how long this model needs
         try:
             import create_api
             create_api.note_time("program", _time_key(K.answer_model(chat)), time.time() - t0)
