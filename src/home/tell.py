@@ -4,7 +4,7 @@
 This is the only place where KryoSuite sends something to its makers. It happens after a click on Send and never by itself, and what goes out is exactly the text that was
 shown before. No chat, prompt, file, key or error text gets in: only what the person typed and what report.py lets through. Names of the Windows user and the PC are blanked."""
 import base64, binascii, datetime, html, json, os, re, secrets, threading, urllib.error, urllib.request
-import about, places, report
+import about, places, problems, report
 # PyNaCl (libsodium) locks a report. Without it nothing is sent, only saved.
 
 HERE, LOCK, SHOWN = os.path.dirname(os.path.abspath(__file__)), threading.Lock(), {}
@@ -83,28 +83,6 @@ def _blank(t):
     return t
 
 
-# the yellow button beside a problem. What KryoSuite said stands in the box, already without names and folders; the person sees it and can change it before Send.
-PLACES = {"chat": "an answer in a chat", "add": "Add features", "update": "an update of KryoSuite", "setup": "the first setup"}
-OWN = re.compile(r"(?:The AI stumbled over this one|There isn't enough room for a copy of KryoSuite's own files|The copy of KryoSuite's own files|KryoSuite couldn't copy its own files|There was not enough memory for this answer|Windows did not let KryoSuite write that file|KryoSuite is not answering right now|The answer ended before it was finished|No answer came back|(?:OpenCode|Claude Code) (?:didn't start|stopped))", re.I)
-
-
-def bare(said, where):
-    """KryoSuite's own sentence without anything that could be a name, a folder, an address or somebody's words."""
-    t = " ".join(_clean(said, 2000).replace("\u2019", "'").split())
-    if where == "chat":                 # an error in a chat can hold anything: only our own sentences go on
-        m = OWN.match(t); t = (m[0] if re.match("(?:Open|Claude )Code", m[0], re.I) else t) if m else "An error without words of KryoSuite's own."
-    for a, b in ((r"\"[^\"]*\"|\u201c[^\u201d]*\u201d", "(name)"), (r"\bhttps?://\S+|\bwww\.\S+", "(address)"), (r"\S+@\S+", "(address)"), (r"\\\\[^\s\\/]+(?:[\\/][^\\/:*?<>|\s,;]+)*", "(folder)"), (r"(?:\b[A-Za-z]:)[\\/](?:[^\\/:*?<>|\r\n]+[\\/])*[^\s\\/:*?<>|,;]*", "(folder)"),
-                 (r"\b[\w()+-][\w .()+-]{0,80}?\.(?:gguf|safetensors|bin|zip|exe|json|py|png|jpe?g|webp|mp4|wav|mp3|txt|pdf|docx?|xlsx?)\b", "(file)"), (r"\b[\w-]{32,}\b", "(number)")):
-        t = re.sub(a, b, t)
-    return _blank(t)[:400]
-
-
-def problem(b):
-    """The words that stand in the box after a click on "Report this"."""
-    where = b.get("where") if b.get("where") in PLACES else "chat"; said = bare(b.get("said"), where)
-    return {"text": "KryoSuite said: %s\nWhere: %s\n\nWhat I did just before: " % (said, PLACES[where])}
-
-
 def _clean(t, most):
     t = "".join(c for c in str(t or "").replace("\r\n", "\n") if c in "\n\t" or c.isprintable())
     return t.strip()[:most]
@@ -115,16 +93,17 @@ def show(b):
     kind, said = b.get("kind"), _clean(b.get("text"), MOST + 1)
     if kind not in KINDS:
         return {"error": "Please choose one of the three buttons."}
-    if not said:
+    i = str(b.get("problem") or ""); facts_ = problems.text(i) if i else ""      # only values from fixed lists, never a text of the program
+    if not said and not facts_:
         return {"error": "Please write a few words first."}
     if len(said) > MOST:
         return {"error": "That is too long. Please keep it under %d letters." % MOST}
     who = _clean(b.get("contact"), CONTACT).replace("\n", " ")
     facts = report.text().replace("\r\n", "\n").split("\n", 2)[2].strip()
-    text = "%s, KryoSuite %s\n\n%s\n\nContact: %s\n\nAbout this PC\n%s\n" % (KINDS[kind], about.number() or "own build", _blank(said), who or "none, so nobody can answer", facts)
+    text = "%s, KryoSuite %s\n\n%s\n\nContact: %s\n\nAbout this PC\n%s\n" % (KINDS[kind], about.number() or "own build", "\n\n".join(x for x in (_blank(said), facts_) if x), who or "none, so nobody can answer", facts)
     i = secrets.token_hex(16)
     with LOCK:
-        SHOWN[i] = {"id": i, "kind": kind, "version": about.number() or "own", "text": text, "made": datetime.datetime.now().strftime("%Y-%m-%d %H:%M")}
+        SHOWN[i] = {"id": i, **({"problem": str(b["problem"])} if facts_ else {}), "kind": kind, "version": about.number() or "own", "text": text, "made": datetime.datetime.now().strftime("%Y-%m-%d %H:%M")}
         while len(SHOWN) > 20:
             SHOWN.pop(next(iter(SHOWN)))
     return {"id": i, "text": text, "can": bool(address()), "who": readers()}
@@ -197,6 +176,8 @@ def send(i):
     except (OSError, ValueError, AttributeError):
         ok, say = False, NOT_SENT
     if ok:
+        if r.get("problem"):
+            problems.told(r["problem"])
         drop(i)
         return {"sent": True, "say": "Sent. Thank you!"}
     return {"sent": False, "say": say}

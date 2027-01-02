@@ -42,8 +42,31 @@
       return (t.trim() === mine || t.trim().startsWith(mine + '\n\n[Attached file ')) && !((b.chat || {}).messages || []).some(x => x.role === 'user' && x.id && x.id === u.id) && m.length > ((b.chat || {}).messages || []).length;
     } catch (_) { return false; }
   }
+  // A pressed button shows at once that its click arrived, and as long as KryoSuite works on it. Buttons that say so in words themselves (KSPress) are left alone.
+  const quiet = /^\/api\/(send|status|hello|events|page-kept|problems|later|build|ctx|radar)$/, css = document.createElement('style');
+  css.textContent = ':where(button,summary,[role=button]):active:where(:not(:disabled,[aria-disabled=true])){opacity:.6}.ks-waits{opacity:.6!important;cursor:progress!important;outline:2px dashed currentColor!important;outline-offset:-3px!important}'; document.head.append(css);
+  let hit = null;
+  addEventListener('click', e => { const b = e.target.closest && e.target.closest('button,summary,[role=button]'); hit = b ? { b, open: 0, until: performance.now() + 60 } : null; }, true);
+  function waits(path) {
+    const h = hit; if (!h || performance.now() > h.until && !h.open || quiet.test(path)) return () => { };
+    h.open++; setTimeout(() => { if (h.open && h.b.isConnected && !h.b.disabled && !h.b.dataset.busy && !h.b.hasAttribute('aria-busy')) { h.b.classList.add('ks-waits'); h.b.setAttribute('aria-busy', 'true'); } }, 120);
+    const t0 = Date.now(), part = { '/api/update': 'update', '/api/settings': 'settings', '/api/chats': 'chat', '/api/state': 'page' }[path];      // these answer at once on any PC: ten seconds are a problem, also when it works in the end
+    let told = false; const late = end => { if (!part || told || Date.now() - t0 < 10000 || !window.KSProblems) return; told = true; KSProblems.note('A click on "' + String(h.b.innerText || h.b.title || '').trim().slice(0, 60) + '" ' + (end ? 'was answered after ' : 'has had no answer for ') + Math.round((Date.now() - t0) / 1000) + ' seconds.', { code: 'waited too long', part, step: 'run', solved: !!end, at: [] }); }, long = setTimeout(late, 45000);
+    return () => { clearTimeout(long); late(true); h.open--; h.until = performance.now() + 40; setTimeout(() => { if (!h.open && h.b.classList.contains('ks-waits')) { h.b.classList.remove('ks-waits'); h.b.removeAttribute('aria-busy'); } }, 50); };
+  }
+  // The same question asked twice while the first one is still on its way: one answer for both. Not once something was changed or reported in between (ksTurn).
+  const asking = new Map(); let turn = 0; window.ksTurn = () => { turn++; };
+  const plain = (u, o) => typeof u === 'string' && (!o || Object.keys(o).every(k => o[k] === undefined || k === 'cache' || k === 'method' && o[k] === 'GET'));
   window.fetch = async (u, o) => {
     if (!ours(u)) return raw(u, o);
+    const at = new URL(typeof u === 'string' ? u : u.url, location.href), done = waits(at.pathname);
+    try {
+      if (!plain(u, o)) { const ask = o && o.method && o.method !== 'GET'; if (ask) turn++; try { return await send(u, o); } finally { if (ask) turn++; } }
+      const k = at.pathname + at.search, was = asking.get(k); if (was && was.turn === turn) return (await was.p).clone();
+      const me = { turn, p: send(u, o) }; asking.set(k, me); try { return (await me.p).clone(); } finally { if (asking.get(k) === me) asking.delete(k); }
+    } finally { done(); }
+  };
+  const send = async (u, o) => {
     for (let i = 0; ; i++) {
       try { return await raw(u, o); }
       catch (e) {

@@ -76,7 +76,7 @@ def free_port(first, tries=50):
 
 def fresh():
     data = os.path.join(ROOT, "data")
-    return {"version": 1, "home": os.path.join(ROOT, "app", "home"), "data": data, "logs": os.path.join(data, "logs"), "output": os.path.join(data, "output"), "engine_exe": None, "model_dirs": [], "models_ini": os.path.join(data, "models.ini"),
+    return {"version": 1, "home": os.path.join(ROOT, "app", "home"), "data": data, "logs": os.path.join(data, "logs"), "output": os.path.join(data, "output"), "creations": None, "engine_exe": None, "model_dirs": [], "models_ini": os.path.join(data, "models.ini"),
             "tools": {t: None for t in TOOLS}, "ports": {"app": 8200, "engine": 8080, "local": 3200}, "setup": {"done": False, "steps": []}}
 
 
@@ -129,7 +129,7 @@ def save(d):
     try:        # KryoSuite may have moved its ports while this page was open: after the first setup, those in the file count
         now = json.loads(read(path()))
         if now["setup"]["done"] and isinstance(now["ports"], dict):
-            d["ports"] = {**d["ports"], **now["ports"]}
+            d["ports"] = {**d["ports"], **now["ports"]}; d.update({k: now[k] for k in ("creations", "creations_from", "creations_asked", "creations_paused") if now.get(k) is not None})
     except (FileNotFoundError, ValueError, KeyError, TypeError):
         pass
     write(path(), json.dumps(d, indent=1, ensure_ascii=False))

@@ -11,7 +11,7 @@
 <li>Type what you want into the box, in plain words. For example: "Make me a shopping list page" or "Explain this letter".</li>
 <li><b>Magic</b> is one box and nothing else. <b>Developer</b> shows models, projects, tools and settings. You can switch at any time.</li>
 <li>Pictures, songs, voices, videos and 3D models are add-ons under <b>Add features</b>, and so are the microphone, web search and browser control.</li>
-<li>What you make goes into the folder <b>My Creations</b>.</li>
+<li>What you make goes into the folder <b>KryoSuite</b> in your own user folder, next to Documents. The first setup shows it, and "Creations folder" in Settings opens or changes it. Did you start with 0.2.29 or older? Then it stays in "My Creations" until you say you want to move it.</li>
 <li><b>Exit</b> closes all of KryoSuite and frees the graphics card. The X only closes the window.</li>
 <li>Press F1 for Help.</li>
 </ul>
@@ -36,11 +36,33 @@
 <h2>Undo and uninstall</h2>
 <ul>
 <li>When a chat changed a file, KryoSuite keeps the version before. Say "go back" in the same chat.</li>
-<li>KryoSuite needs Windows 10 or 11 and 1 GB for the program. Program, models, chats and settings go into the folder you chose; only the Start menu entry and small notes of Windows stay on drive C:.</li>
+<li>KryoSuite needs Windows 10 or 11 and 1 GB for the program. Program, models, chats and settings go into the folder you chose; only the Start menu entry and small notes of Windows stay on drive C:. What you make goes into your user folder, unless you choose another place.</li>
 <li>To update, let KryoSuite finish what it is doing, press <b>Exit</b>, start the new setup and choose the same folder. Chats, settings and models stay.</li>
-<li>To remove KryoSuite: Windows Settings, Apps, Installed apps, KryoSuite, Uninstall. It asks whether chats, creations and models go, too.</li>
+<li>To remove KryoSuite: Windows Settings, Apps, Installed apps, KryoSuite, Uninstall. It asks whether chats and models go, too. Your creations folder stays, and it tells you where it is. Only creations still inside KryoSuite's own folder can be deleted, and only when you tick that.</li>
 </ul>
 <h2 id="news">What's new, version by version</h2>
+<details><summary>0.2.30 (2027-01-02)</summary>
+<h3>Added</h3>
+<ul>
+<li><b>Creations folder:</b> what you make goes into "KryoSuite" in your user folder, next to Documents, not into a hidden folder of Windows. The first setup shows it and lets you change it. If you have KryoSuite already, it asks once; nothing moves without your yes. Pictures in old chats still open after the move. Later: Settings, "Creations folder".</li>
+<li><b>Problems on this PC</b> in Settings: every problem is written down by itself, also when its message is gone, when KryoSuite was cut off, or when something took far too long. You can report one or all of them, or delete them. The list stays on your PC.</li>
+<li>A message about a failure stays until you close it, and has "Report this" when it isn't something you can put right yourself.</li>
+<li>Words you typed but didn't send come back after closing KryoSuite, a crash or a power cut. Private chats are left out.</li>
+</ul>
+<h3>Changed</h3>
+<ul>
+<li><b>Reports hold no error text any more,</b> because a file name or a word of yours could stand in it. Only fixed words, numbers and what you write yourself. Before, a report from the setup window could hold error text and the last lines of its notes, and a report could name a model file of your own. Both only went out after you pressed Send.</li>
+<li><b>A pressed button shows at once that KryoSuite works on it,</b> also on a slow PC.</li>
+<li>Without a model, the model field says "No model yet" and leads to Add features.</li>
+<li>Gray buttons on a model's page say why they can't be pressed.</li>
+<li>Opening KryoSuite asks fewer things twice.</li>
+</ul>
+<h3>Fixed</h3>
+<ul>
+<li><b>Removing KryoSuite</b> says "gone" only for what it checked, and lists what is still there with its place. Before, a few small files could stay although it said everything was gone.</li>
+<li>Removing KryoSuite never deletes a creations folder outside its own program folder.</li>
+</ul>
+</details>
 <details><summary>0.2.29 (2027-01-02)</summary>
 <h3>Added</h3>
 <ul>
@@ -765,7 +787,9 @@
 <ul>
 <li>The one card before a download was tested up to the card, and with a made-up download. A real download after a real click is not tested yet.</li>
 <li>Putting older creations in order was tested with made-up folders, not with a really full drive.</li>
-<li>If your working folder and "My Creations" are on two different drives, a finished creation can fail to move there. The usual folders are on one drive, where this doesn't happen.</li>
+<li>Files the AI works on in chats and projects are still in KryoSuite's own folder ("data", then "workspace"). Settings shows the place.</li>
+<li>Your creations folder can't be on another PC or a network drive.</li>
+<li>If your user folder is kept in OneDrive, Microsoft gets copies of what you make. The setup says so, and you can choose another folder.</li>
 <li>The NVIDIA setting was tested with a pretend driver only.</li>
 <li>If KryoSuite restarts in the middle of an answer, the answer goes on, but the page can show a network error for a moment.</li>
 <li>Not tested: dragging from Windows into the window with a real mouse, and dropped files over 700 MB.</li>
@@ -818,7 +842,7 @@
 <details id=stays><summary>What an update leaves alone</summary>
 <ul>
 <li>Your chats, projects, settings and looks stay as they are.</li>
-<li>What you made stays in "My Creations".</li>
+<li>What you made stays where it is. If it is still in "My Creations" inside KryoSuite's own folder, KryoSuite asks once whether you want it in a folder you can find more easily.</li>
 <li>Models and add-ons you downloaded stay. Nothing is downloaded a second time.</li>
 <li>The update only exchanges KryoSuite's own program files, in the folder you chose.</li>
 <li>An older version stays in its folder when you choose another one for the update.</li>
@@ -847,7 +871,7 @@
 <li>Ask for a 3D model of something real that you know well: your car, a game console, a guitar. Is it really that one? Then write what is wrong with it.</li>
 <li>Ask the AI to look something up. Did a window open, or did it ask anything? It shouldn't.</li>
 <li>Ask it to find and download something small. Was one card enough, and did it say everything you wanted to know?</li>
-<li>Look into "My Creations". Do you find what you made without the Gallery?</li>
+<li>Look into your creations folder ("Creations folder" in Settings opens it). Do you find what you made without the Gallery?</li>
 <li>Gallery: press "Put them in order" and look at the plan. Would you find your things again?</li>
 <li>Close KryoSuite with the small icon next to the clock and open it again. Does everything come back?</li>
 <li>Try three looks. Is anything missing in one of them that the others have?</li>
@@ -856,6 +880,13 @@
 </details>
 <details id=choices><summary>My choices</summary>
 <p>Things that could have been decided another way. Tell us when you'd like one of them different.</p>
+<h3>New in 0.2.30</h3>
+<ul>
+<li>What you make is kept in a folder you can find: "KryoSuite", next to Documents. Whoever has KryoSuite already is asked once. Nothing moves without a yes.</li>
+<li>Removing KryoSuite never deletes a creations folder outside its own program folder.</li>
+<li>Problems are written down on your PC by themselves, so you can look them up later. A report never holds the text of an error, only fixed words, numbers and what you write yourself.</li>
+<li>Words you typed but didn't send are kept on this PC, except in a private chat.</li>
+</ul>
 <h3>New in 0.2.29</h3>
 <ul>
 <li>The numbers under "View my usage" are kept on this PC only, and only as sums: today, this month, and since the counting began. You can switch the counting off or set it back to zero.</li>
@@ -914,7 +945,7 @@
 <li>Wheel rims on 3D cars are bright metal unless you name another color. On a black car you couldn't see the spokes otherwise.</li>
 <li>If the first 3D model is wrong, KryoSuite tries once more by itself. You see the better one; the other one stays in the Gallery.</li>
 <li>Looking things up asks nothing. Downloading, installing and changing files outside the chat's folder still ask, unless Full control is on.</li>
-<li>"My Creations" sorts by kind, name and day. A second one on the same day gets -2.</li>
+<li>The creations folder sorts by kind, name and day. A second one on the same day gets -2.</li>
 <li>Your older creations stay where they are until you press the button.</li>
 <li>Programs are renamed by telling the chat, not in the file menu, because their data belongs to the name.</li>
 <li>Only the very first installation still starts a few scripts for the parts that were made as scripts. They are readable and lie in KryoSuite's folder.</li>
@@ -942,7 +973,8 @@
 <li>Pictures, music and the other makers: they are only there when you add them.</li>
 </ul>
 <h3>What stays on your PC</h3>
-<p>Chats, projects, settings, what you make, and the reports about errors. A report under "Tell us" stays on your PC until you press Send, and is never sent by itself. "Copy problem report" only copies.</p>
+<p>Chats, projects, settings, what you make, and the list "Problems on this PC" in Settings with the full text of each error. A report under "Tell us" stays on your PC until you press Send, and is never sent by itself. "Copy problem report" only copies.</p>
+<p>A report never holds the text of an error, because a file name or a word of yours could stand in it. It holds fixed words from a list (what kind of problem, in which part), numbers, the KryoSuite version, a few facts about your PC, and what you write yourself. You see all of it before you send it.</p>
 </details>
 <details id=license><summary>License and thanks</summary>
 <ul>
@@ -967,8 +999,9 @@
 <li>Under "More" you can save it as a file instead, also with a picture.</li>
 <li>If it can't be sent, it stays saved on your PC. Nothing is ever sent by itself.</li>
 <li>If KryoSuite doesn't start: open the folder "data" in the KryoSuite folder and send "first-run-report.txt" to the person who gave you KryoSuite. It describes your PC and what went wrong, but no chats, names or folders. Look through it before you send it.</li>
+<li>Something went wrong earlier? Settings, "Problems on this PC" lists it, with "Report this" beside each one and "Report all" below.</li>
 <li>For helpers: "Copy problem report" in Settings gives you the numbers alone.</li>
 </ul>
 </details>
-<p class="dim">KryoSuite 0.2.29, made by KryoWare. This page lies on your PC and needs no internet.</p>
+<p class="dim">KryoSuite 0.2.30, made by KryoWare. This page lies on your PC and needs no internet.</p>
 </body></html>

@@ -1919,8 +1919,9 @@ class More:
                 why = "KryoSuite's other window is adding something right now. Try again when it is done."
             except get.Fail as e:
                 why = str(e)
-                self.log(i, why)
+                self.log(i, why); self.problem("download stopped", "download", e, why)
             except Exception as e:
+                self.problem("feature stays off", "install", e)
                 why = "The drive is full. Make some room and try again: it goes on where it stopped." if full(e) else str(e) if isinstance(e, conf.Busy) else "Something went wrong with this feature. Everything else works as before."
                 self.log(i, "%s: %s" % (type(e).__name__, e))
             if why:
@@ -1936,6 +1937,12 @@ class More:
                 except OSError:
                     pass
         awake(0x80000000)
+
+    def problem(self, code, step, e, said=""):
+        """Into the one list of problems (home\\problems.py). In the first setup that list isn't there yet: its own window has the Report button."""
+        p = sys.modules.get("problems")
+        if p:
+            p.note(code, "add", step, exc=e, said=said)
 
     def log(self, i, text):
         """For helpers: stays on this PC."""
@@ -2184,9 +2191,13 @@ class More:
         self.tell("Trying it once")
         os.makedirs(work, exist_ok=True)
         for again in (0, 1):
-            bad = self.try_once(i, t, at, work, again)
+            bad = self.try_once(i, t, at, work, again); p = sys.modules.get("problems")
             if not bad:
+                if p and again:
+                    p.solved("first try failed", "web search" if i == "web-search" else "add")
                 return "Ready.", {}
+            if p:
+                p.note("first try failed", "web search" if i == "web-search" else "add", "try", said="%s: %s" % (i, bad))
             if again or bad in ("memory", "full", "blocked"):
                 break
             self.stop()

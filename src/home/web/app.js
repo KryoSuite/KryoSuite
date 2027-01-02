@@ -12,11 +12,11 @@ const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '
 // a fault of the program in its own language says nothing to a person: a plain sentence instead, the exact words stay in the log
 const ksPlain = t => { const s = String(t ?? ''); if (!/Cannot (read|set|access) |is not (a function|a constructor|defined|iterable)|(undefined|null) \(|Unexpected (token|end)|\b(Type|Reference|Syntax|Range)Error\b/.test(s)) return s; console.error(s); return 'That didn\u2019t work. Please try it once more.'; };
 window.ksPlain = ksPlain;
-const toast = (t, ms = 2500) => { const e = $('#toast'); e.textContent = t = ksPlain(t); e.classList.add('on'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('on'), ms); };
+const toast = (t, ms = 2500) => { const e = $('#toast'); t = ksPlain(t); if (window.KSProblems && KSProblems.toast(t)) return; e.textContent = t; e.classList.add('on'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('on'), ms); };
 window.ksToast = toast;
 const fileUrl = p => '/api/file?path=' + encodeURIComponent(p);
 
-addEventListener('unhandledrejection', e => { const m = String((e.reason && e.reason.message) || e.reason || ''); if (m && typeof toast === 'function' && $('#toast')) toast('That did not work: ' + m, 6000); });
+addEventListener('unhandledrejection', e => { const m = String((e.reason && e.reason.message) || e.reason || ''); if (m && !window.KSProblems && typeof toast === 'function' && $('#toast')) toast('That did not work: ' + m, 6000); });
 let S = { state: null, chat: null, chats: [], attachments: [], busy: false, level: 'normal', gal: 'images', ctx: 0 };
 
 // ---------- markdown (small, safe) ----------
@@ -71,6 +71,7 @@ LATE.first = async () => { for (let n = 1; ; n++) { try { const s = await api('/
 LATE.begin = async () => {
   const t0 = Date.now(), tell = setInterval(() => { if (!S.state && Date.now() - t0 > 1500 && !LATE.last) LATE.show('Still starting. You don\u2019t need to do anything.'); if (!S.state && Date.now() - t0 > 60000) LATE.show('Still starting. This takes longer than it should. KryoSuite keeps trying by itself.'); }, 500);
   for (let n = 1; ; n++) { try { await boot(); break; } catch (e) { console.error('start of the page: ' + e.message); S.state = null; await new Promise(r => setTimeout(r, Math.min(5000, 500 * n))); } }
+  if (Date.now() - t0 > 10000 && window.KSProblems) KSProblems.note('The page was ready after ' + Math.round((Date.now() - t0) / 1000) + ' seconds.' + (LATE.last ? ' Something was clicked before that.' : ''), { code: 'waited too long', part: 'page', step: 'start', solved: true, at: [] });
   clearInterval(tell); LATE.show(''); document.removeEventListener('click', LATE.hold, true); document.removeEventListener('keydown', LATE.hold, true);
   const l = LATE.last; LATE.last = null; if (l && l[0].isConnected) { if (l[1] === 'click') l[0].click(); else l[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', keyCode: 13, bubbles: true, cancelable: true })); }
 };
@@ -106,6 +107,7 @@ function fillModels() {
   const fam = m => (m.family || {}).title || 'Other models', groups = [...new Set(S.state.models.map(fam))].sort((a, b) => (a === 'Other models') - (b === 'Other models'));          // by family, as in the open list
   sel.innerHTML = groups.map(g => `<optgroup label="${esc(g)}">` + S.state.models.filter(m => fam(m) === g).map(m =>
     `<option value="${esc(m.id)}" title="${esc((m.about || '') + (m.speed ? (m.speed_setup ? ' | Speed ' + m.speed + ' tok/s: measured by the setup on this PC.' : m.speed_measured ? ' | Speed ' + m.speed + ' tok/s: measured from your real answers on this PC (the slower quarter, so it usually beats this).' : ' | Speed ' + m.speed + ' tok/s: estimate until you have used it a few times.') : ''))}">${esc((m.label || m.id) + (m.preset ? ' \u00b7 ' + m.preset : ''))}</option>`).join('') + '</optgroup>').join('');
+  if (!S.state.models.length) sel.innerHTML = '<option value="">No model yet</option>';      // an empty field explains nothing
   const has = id => id && S.state.models.some(m => m.id === id), first = (S.state.models[0] || {}).id;
   sel.value = [cur, S.chat && S.chat.model, S.state.settings.default_model].find(has) || first || ''; setThink();
 }
@@ -197,7 +199,7 @@ function renderJobs(jobs) {
 // ---------- live bus: tasks, background approvals, "open this" requests ----------
 // fix: ONE shared live connection per page. Browsers allow only 6 connections to a server; every extra
 // always-open stream starved normal requests (gallery, status, graphics-card list looked broken or empty).
-function ksEvents() { if (!window.__ksES || window.__ksES.readyState === 2) window.__ksES = new EventSource('/api/events'); return window.__ksES; }
+function ksEvents() { if (!window.__ksES || window.__ksES.readyState === 2) { const es = window.__ksES = new EventSource('/api/events'), add = es.addEventListener.bind(es); es.addEventListener = (t, f, o) => add(t, e => { if (window.ksTurn) ksTurn(); return f(e); }, o); } return window.__ksES; }
 function liveEvents() {
   const es = ksEvents();
   const on = (t, f) => es.addEventListener(t, e => { try { f(JSON.parse(e.data)); } catch { } });
@@ -1039,7 +1041,7 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-file
 document.addEventListener('contextmenu', e => {
   const h = e.target.closest('[data-path],[data-pv]'), p = h && (h.dataset.path || h.dataset.pv); if (!p || !/^[a-z]:\\/i.test(p)) return; e.preventDefault();
   const old = q1('#file-menu'); if (old) old.remove(); const m = document.createElement('div'); m.id = 'file-menu'; m.dataset.path = p;
-  m.innerHTML = '<button data-file="open">Open</button><button data-file="folder">Show in folder</button><button data-file="copy">Save a copy</button>' + (/\\My Creations\\/i.test(p) && !/\\Programs\\/i.test(p) ? '<button data-file="name">Rename</button>' : ''); document.body.appendChild(m); m.appendChild(backBtn(p));
+  m.innerHTML = '<button data-file="open">Open</button><button data-file="folder">Show in folder</button><button data-file="copy">Save a copy</button>' + ((/\\My Creations\\/i.test(p) || S.state && S.state.creations && p.toLowerCase().startsWith(S.state.creations.toLowerCase() + '\\')) && !/\\Programs\\/i.test(p) ? '<button data-file="name">Rename</button>' : ''); document.body.appendChild(m); m.appendChild(backBtn(p));
   m.style.left = Math.min(e.clientX, innerWidth - m.offsetWidth - 8) + 'px'; m.style.top = Math.min(e.clientY, innerHeight - m.offsetHeight - 8) + 'px';
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { const m = q1('#file-menu'); if (m) { m.remove(); e.stopImmediatePropagation(); } } });
@@ -1597,7 +1599,7 @@ async function loadMash() {
   mashPoll();
 }
 async function mashPoll() {
-  const s = await api('/api/music/mashup-status', {});
+  let s; try { s = await api('/api/music/mashup-status', {}); } catch (er) { const o = $('#mx-out'); if (o) o.textContent = er.message; return; }          // no song reader here: that is said in its own place
   if (s.running) { $('#mx-out').innerHTML = `<i class="spin"></i> Making ${esc(s.running)}${s.stage ? ' (' + esc(s.stage) + ')' : ''}...`; setTimeout(mashPoll, 5000); return; }
   if (s.stopped) $('#mx-out').textContent = 'Stopped.';
   else if (s.error) $('#mx-out').textContent = 'Mashup failed: ' + s.error;

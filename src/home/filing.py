@@ -13,6 +13,7 @@ sys.path.pop(0)
 NAME, PROJECTS = "My Creations", "Projects"
 KINDS = ("3D models", "Pictures", "Videos", "Music", "Voice", "Sounds", "Documents", "Programs", "Web pages")
 ROOT = places.at(NAME)
+OLD = ROOT          # where they were before, while the last ones still move (creations.py)
 MADE = places.at("KryoSuite", "data", "made")
 CARDS, MOVED = os.path.join(MADE, "cards"), os.path.join(MADE, "moved.json")
 MOST = 60
@@ -373,6 +374,17 @@ def move(a, b):
             d = _read(MOVED, {}); d.pop(_k(a), None); _write(MOVED, d)
         raise
     return b
+
+
+def step_over(a, b):
+    """creations.py: one file of the whole folder that moves. The folder itself is noted as moved already, so only the note for "Again" comes along here."""
+    note = _read(_card(a), None); os.makedirs(os.path.dirname(b), exist_ok=True)
+    if note is not None: _write(_card(b), note)
+    if os.path.splitdrive(os.path.abspath(a))[0].lower() == os.path.splitdrive(os.path.abspath(b))[0].lower():
+        try: return os.replace(a, b)
+        except OSError as e:
+            if getattr(e, "winerror", None) != 17: raise
+    _across(a, b)
 
 
 def into_project(p, project, name=None):

@@ -16,7 +16,7 @@
   const magic = () => document.body.classList.contains('magic');
   function gone() {      // the page stands still: it asks nobody any more
     for (let i = setTimeout(() => { }); i > 0; i--) { clearTimeout(i); clearInterval(i); }
-    document.title = 'Closed'; document.querySelectorAll('audio,video').forEach(a => a.pause());
+    window.ksGone = true; document.title = 'Closed'; document.querySelectorAll('audio,video').forEach(a => a.pause());
     document.body.className = ''; document.body.innerHTML = '<div id="ks-gone" role="status"><b>Closing KryoSuite\u2026</b></div>';      // its own window goes away in a moment; only a page that is still here then is a tab
     setTimeout(() => { const g = document.querySelector('#ks-gone'); if (g) g.innerHTML = '<b>KryoSuite is closed.</b><span>You can close this page.</span>'; }, 6000);
   }
@@ -26,7 +26,7 @@
   let bar = null; const tell = t => { if (!t) { if (bar) bar.remove(); bar = null; return; } if (!bar) { bar = document.createElement('div'); bar.id = 'ks-away'; bar.className = 'ks-closing'; bar.setAttribute('role', 'status'); document.body.append(bar); } bar.textContent = t; };
   const ask = b => new Promise((ok, no) => { const x = new XMLHttpRequest(); x.open('POST', '/api/exit'); x.setRequestHeader('Content-Type', 'application/json'); x.onload = () => { let j = null; try { j = JSON.parse(x.responseText); } catch (e) { } if (j && x.status < 400) ok(j); else no(new Error(j && j.error || 'no clear answer')); }; x.onerror = () => no(null); x.send(JSON.stringify(b)); });
   async function press(b) {
-    const t0 = Date.now(), slow = setInterval(() => { const s = (Date.now() - t0) / 1000; if (s > 3) tell(s < 30 ? 'Closing KryoSuite. It is still busy for a moment.' : 'Still closing. KryoSuite answers very slowly right now. It closes as soon as it can.'); }, 500);
+    let told = false; const t0 = Date.now(), slow = setInterval(() => { const s = (Date.now() - t0) / 1000; if (s > 30 && !told) { told = true; if (window.KSProblems) KSProblems.note('Exit took longer than 30 seconds.', { code: 'exit hangs', part: 'exit' }); } if (s > 3) tell(s < 30 ? 'Closing KryoSuite. It is still busy for a moment.' : 'Still closing. KryoSuite answers very slowly right now. It closes as soon as it can.'); }, 500);
     try { for (let n = 1; ; n++) { try { return await ask(b); } catch (e) { if (e) throw e; if (n > 3) return { ok: true }; await new Promise(r => setTimeout(r, 700)); } } } finally { clearInterval(slow); tell(''); }          // nobody there any more: it is closed
   }
   async function leave() {

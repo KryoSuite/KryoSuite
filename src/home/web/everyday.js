@@ -48,7 +48,7 @@
     box._say((one ? t : 'Which one do you mean?') + c.rows.map((r, i) => table([['What', r.name], ['When', r.say], ['New', r.new], ['Next time', r.next]]) + (one ? '' : button(yes, 'do', 0, ` data-i="${i}"`))).join(''),
       (one ? button(yes, 'do', 1, ' data-i="0"') + ' ' + (c.do === 'drop' ? button('Only pause it', 'pause', 0, ' data-i="0"') + ' ' : '') : '') + button('No, send it as a message', 'no'));
   }
-  const alert = (box, t) => { let n = q('[role=alert]', box); if (!n) { n = document.createElement('p'); n.className = 'kf-n bad'; n.setAttribute('role', 'alert'); box.append(n); } n.textContent = t; };
+  const alert = (box, t) => { let n = q('[role=alert]', box); if (!n) { n = document.createElement('p'); n.className = 'kf-n bad'; n.setAttribute('role', 'alert'); box.append(n); } n.textContent = t; if (t && window.KSReadme) KSReadme.problem(n, t, 'chat'); };
   const SILENT = { ok: false, error: 'KryoSuite doesn\u2019t answer right now. Try again in a moment.' }, SAID = { drop: 'Stopped. Its chat stays.', pause: 'Paused. It waits until you say so.', on: 'It goes on.', move: 'Changed.' };
 
   function watch() {

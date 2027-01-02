@@ -4,7 +4,7 @@
 #magic[hidden] { display: none !important; }
 
 /* ---- hide every piece of developer chrome (incl. anything added later at the top level) ---- */
-body.magic > *:not(.th-top):not(#magic):not(#dl-btn):not(#dl-box):not(#dl-note):not(#main):not(#mg-things):not(#file-menu):not(.modal):not(#toast):not(#ks-away):not(#window-note):not(#tu-soon):not(#up-line):not(#up-bad):not(script) { display: none !important; }
+body.magic > *:not(.th-top):not(#magic):not(#dl-btn):not(#dl-box):not(#dl-note):not(#main):not(#mg-things):not(#file-menu):not(.modal):not(#toast):not(#ks-prob):not(#ks-away):not(#window-note):not(#tu-soon):not(#up-line):not(#up-bad):not(script) { display: none !important; }
 body.magic #main > *:not(#center) { display: none !important; }
 body.magic #center > *:not(#messages):not(#jump-wrap) { display: none !important; }
 body.magic #messages .who, body.magic #messages .acts, body.magic.ks-msgs #messages details.think, body.magic #messages .made-here, body.magic.ks-msgs #messages details.tool,

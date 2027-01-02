@@ -6,7 +6,7 @@ flowchart LR
   W -->|127.0.0.1 only| S[Server: src/home/home_server.py]
   S --> E[Chat engine: llama.cpp]
   S --> M[Makers: pictures, music, video, 3D]
-  S --> F[Your files: My Creations]
+  S --> F[Your files: the KryoSuite folder]
 ```
 
 | Folder | What is in it |

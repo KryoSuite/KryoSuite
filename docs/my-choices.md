@@ -2,6 +2,13 @@
 
 Things that could have been decided another way. Tell us when you'd like one of them different.
 
+## New in 0.2.30
+
+- What you make is kept in a folder you can find: "KryoSuite", next to Documents. Whoever has KryoSuite already is asked once. Nothing moves without a yes.
+- Removing KryoSuite never deletes a creations folder outside its own program folder.
+- Problems are written down on your PC by themselves, so you can look them up later. A report never holds the text of an error, only fixed words, numbers and what you write yourself.
+- Words you typed but didn't send are kept on this PC, except in a private chat.
+
 ## New in 0.2.29
 
 - The numbers under "View my usage" are kept on this PC only, and only as sums: today, this month, and since the counting began. You can switch the counting off or set it back to zero.
@@ -60,7 +67,7 @@ Things that could have been decided another way. Tell us when you'd like one of 
 - Wheel rims on 3D cars are bright metal unless you name another color. On a black car you couldn't see the spokes otherwise.
 - If the first 3D model is wrong, KryoSuite tries once more by itself. You see the better one; the other one stays in the Gallery.
 - Looking things up asks nothing. Downloading, installing and changing files outside the chat's folder still ask, unless Full control is on.
-- "My Creations" sorts by kind, name and day. A second one on the same day gets -2.
+- The creations folder sorts by kind, name and day. A second one on the same day gets -2.
 - Your older creations stay where they are until you press the button.
 - Programs are renamed by telling the chat, not in the file menu, because their data belongs to the name.
 - Only the very first installation still starts a few scripts for the parts that were made as scripts. They are readable and lie in KryoSuite's folder.

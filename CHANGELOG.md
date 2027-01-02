@@ -2,6 +2,30 @@
 
 All releases of KryoSuite, newest first. The form follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions count up as in [Semantic Versioning](https://semver.org/) and start with 0 while KryoSuite is a beta.
 
+## [0.2.30] - 2027-01-02
+
+**Your creations in a folder you can find, and problems that no longer get lost.** Reports are more private, too.
+
+### Added
+
+- **Creations folder:** what you make goes into "KryoSuite" in your user folder, next to Documents, not into a hidden folder of Windows. The first setup shows it and lets you change it. If you have KryoSuite already, it asks once; nothing moves without your yes. Pictures in old chats still open after the move. Later: Settings, "Creations folder".
+- **Problems on this PC** in Settings: every problem is written down by itself, also when its message is gone, when KryoSuite was cut off, or when something took far too long. You can report one or all of them, or delete them. The list stays on your PC.
+- A message about a failure stays until you close it, and has "Report this" when it isn't something you can put right yourself.
+- Words you typed but didn't send come back after closing KryoSuite, a crash or a power cut. Private chats are left out.
+
+### Changed
+
+- **Reports hold no error text any more,** because a file name or a word of yours could stand in it. Only fixed words, numbers and what you write yourself. Before, a report from the setup window could hold error text and the last lines of its notes, and a report could name a model file of your own. Both only went out after you pressed Send.
+- **A pressed button shows at once that KryoSuite works on it,** also on a slow PC.
+- Without a model, the model field says "No model yet" and leads to Add features.
+- Gray buttons on a model's page say why they can't be pressed.
+- Opening KryoSuite asks fewer things twice.
+
+### Fixed
+
+- **Removing KryoSuite** says "gone" only for what it checked, and lists what is still there with its place. Before, a few small files could stay although it said everything was gone.
+- Removing KryoSuite never deletes a creations folder outside its own program folder.
+
 ## [0.2.29] - 2027-01-02
 
 **Your settings, in your hands.** Every setting of a model in plain words, with presets, a check and a way back. And a page that shows where your tokens go.

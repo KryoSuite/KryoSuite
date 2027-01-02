@@ -7,7 +7,7 @@
   const css = document.createElement('style'); css.textContent = `#up-line,#up-bad{position:fixed;right:14px;top:58px;z-index:60;max-width:min(430px,calc(100vw - 28px));padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel,var(--bg));color:var(--fg);box-shadow:0 6px 24px rgba(0,0,0,.3);font-size:14px;line-height:1.45;overflow-wrap:anywhere}#up-line p,#up-bad p{margin:0 0 8px}.up-b{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.up-b button{min-height:32px}#up-line .up-x{background:none;border:0;color:inherit;text-decoration:underline;cursor:pointer;padding:4px}.up-set{margin:12px 0}.up-set p{margin:6px 0}body.magic #up-bad{top:64px;max-width:min(360px,calc(100vw - 28px))}body.magic #up-line{top:auto;bottom:14px;max-width:min(330px,calc(100vw - 28px))}@media (max-width:640px){#up-line,body.magic #up-line,#up-bad,body.magic #up-bad{left:8px;right:8px;top:auto;bottom:8px;max-width:none;padding:9px 11px;font-size:13px}}`;
   document.head.append(css);
   const button = (t, f, main) => { const b = el('button', main ? 'primary' : '', t); b.type = 'button'; b.onclick = f; return b; };
-  let st = null, later = '', timer = 0;
+  let st = null, later = '', timer = 0, began = false;
   const post = b => api('/api/update', b).catch(e => ({ ...st, said: e && e.message && e.message.length < 200 ? e.message : 'That didn\u2019t work. Please try again.' }));
   const first = () => (st.news[0] || '').replace(/[.\s]+$/, '');
   // one click is enough: what goes on is shown before KryoSuite has answered, in every place with the button, and more clicks do nothing
@@ -69,12 +69,12 @@
     const mk = () => { const w = el('div', 'up-set'); return w; }; let is = false;
     const h = q('#s-health'); if (h && !q('.up-set', q('#dialog'))) { h.parentElement.after(mk()); is = true; }
     const m = q('#magic .th-set'); if (m && !q('.up-set', m)) { m.append(mk()); is = true; }
-    if (is) { fill(); look(); }
+    if (is) { fill(); if (began) look(); }
   };
   function begin() {
     const d = q('#dialog'); if (d) new MutationObserver(() => { put(); if (st) line(); }).observe(d, { childList: true, subtree: true, attributes: true });
     document.addEventListener('click', e => { if (e.target.closest && e.target.closest('.mg-gear')) { put(); setTimeout(() => { put(); if (st) line(); }, 50); } }, true);
-    put(); look(true); setInterval(() => document.hidden || look(), 300000); setTimeout(look, 90000);
+    put(); began = true; look(true); setInterval(() => document.hidden || look(), 300000); setTimeout(look, 90000);
   }
   window.KSUpdate = { look, state: () => st };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', begin); else begin();

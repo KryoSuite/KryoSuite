@@ -376,6 +376,7 @@ def back():
     except (OSError, ValueError, AttributeError):
         return ""
     d = _load(); _keep(failed=sorted(set((d.get("failed") or []) + [n])), ready="", closing="", fell=n, why=why if why in WHYS else "not known"); _tidy()
+    import problems; problems.note("update failed", "update", "install", said="%s was taken out again: %s" % (".".join(map(str, num(n))), why if why in WHYS else "not known"))
     if K: K.log("UPDATE went back: %s was taken out again, the reason: %s. This is %s." % (".".join(map(str, num(n))), why if why in WHYS else "not known", about.number() or "an own build"))
     return n
 

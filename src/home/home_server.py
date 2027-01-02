@@ -71,7 +71,7 @@ import showme  # "show me" = real photos, "paint" = painted
 import answers, carryon, everyday  # facts about KryoSuite and this PC, and what gets looked up
 import ahead  # the model is on the card before the chat starts
 import magic_api  # makers, looking at the result and the plain-words plan for chats
-import filing, tidy  # 0.2.21: My Creations
+import creations, filing, tidy  # 0.2.21: My Creations
 import create_api  # songs, 3D, sounds, materials, song splitting
 import this_pc  # PCs where scripts are forbidden, that fall asleep, or that several people use
 import anycard  # cards of other makers than NVIDIA
@@ -90,6 +90,7 @@ import firstly, switches, wishes  # what a wish needs, "again" is a new one, no 
 import shown  # files made by a command or a script stand in the chat, too
 import modes  # Work and Desk for any PC (not used on the first install)
 import room  # is there still room on the card? asked before each load
+import problems as problems_; problems_.catch()
 import desk_tools  # Desktop tool group mirroring the Claude app's computer-use toolset
 
 if __name__ == "__main__" and not places.only_one():
@@ -178,6 +179,9 @@ _WHO = re.compile(r"(?i)([a-z]:(?:\\+|/+)users(?:\\+|/+))(?!public\b|default\b|a
 
 
 def log(m):
+    e = sys.exc_info()[1]
+    if e is not None and (" ERR" in str(m)[:80] or "Traceback (most" in str(m)) and not isinstance(e, (ConnectionError, problems_.Gone)):      # every caught error of the server goes through here: one place, nothing to remember elsewhere
+        problems_.note("server fault", "server", exc=e, quiet="Traceback" not in str(m))
     try:
         with open(LOG, "a", encoding="utf-8") as f:
             f.write("%s %s\n" % (datetime.datetime.now().isoformat(timespec="seconds"), _WHO.sub(r"\1(name)", str(m))))
@@ -1547,7 +1551,7 @@ VERSIONS = places.at("backups", "app-versions")
 APP_DIR = os.path.dirname(os.path.abspath(__file__))  # the app's own code (AI\\stack\\home)
 VERSION_FILES = ["home_server.py", "spans.py", "onesum.py", "stays.py", "switched.py", "planlock.py", "claims.py", "reviewer.py", "unchecked.py", "proof.py", "kept.py", "jobrecord.py", "led.py", "ocwatch.py", "onepass.py", "anyharness.py", "wayjob.py", "workrules.py", "whole.py", "plays.py", "happened.py", "loops.py", "older.py", "talk.py", "model_notes.json", "outside.py", "ourtab.py", "ownnames.py", "measured.py", "results.json", "quiet.py", "filing.py", "tidy.py", "opener.py", "engine_start.py", "realthing.py", "added.py", "before.py", "results.py", "everyfile.py", "dropin.py", "filetext.py", "safe_json.py", "shorten.py", "engines.py", "improve.py", "model_profiles.py", "desk_tools.py", "local_api.py", "board.py", "radar.py", "music.py", "create_api.py", "features.py", "features_guide.py", "help.json", "gpu_info.py", "anycard.py", "hardware.py", "features_curated.json", "mcp_client.py", "small_api.py", "job_times.py", "installs.py", "piles.py", "places.py", "quietlog.py", "lostcard.py", "goon.py", "showme.py", "onward.py", "caller.py", "nolimits.py", "reads.py", "moveit.py", "aside.py", "keepsafe.py", "lockbox.py",
     # everything else that belongs together, so going back never leaves a mix. A new file in this folder comes in here (a test looks after it)
-    "KRYOSUITE-GUIDE.md", "WORKFLOW-RULES.md", "about.py", "maker.json", "readme.py", "readme.json", "whats-new.txt", "release.txt", "tell.py", "tell.json", "update.py", "update.json", "ahead.py", "aim.py", "answers.py", "apps.py", "asks.py", "basic_check.py", "blender_tools.py", "cards.py", "carryon.py",
+    "KRYOSUITE-GUIDE.md", "WORKFLOW-RULES.md", "about.py", "maker.json", "readme.py", "readme.json", "whats-new.txt", "release.txt", "tell.py", "problems.py", "creations.py", "tell.json", "update.py", "update.json", "ahead.py", "aim.py", "answers.py", "apps.py", "asks.py", "basic_check.py", "blender_tools.py", "cards.py", "carryon.py",
     "usage.py", "claude_home.py", "presets.py", "modelpage.py", "allsettings.py", "ownengine.py", "packings.py", "drafters_net.py", "drafters.py", "starters.py", "starters/dice.txt", "starters/lists.json", "starters/stopwatch.txt", "csharp.py", "shown.py", "switches.py", "firstly.py", "watched.py", "finished.py", "manage.py", "lend.py", "storage.py", "selfback.py", "selfproof.py", "keepon.py", "pc_look.py", "swapped.py", "makers.py", "unseen.py", "sizes.py", "families.py", "labels.py", "labels.json", "plainq.py", "whatfor.py", "aimless.py", "inicheck.py", "inuse.py", "oncard.py", "pace.py", "ramneeds.py", "slow.py", "nohelper.py", "tune.py", "norun.py", "rest.py", "inside/sitecustomize.py", "wishes.py", "everyday.py", "exact.py", "exact_manual.txt", "knowhow.py", "knowhow/big-build.md", "knowhow/film-3d.md", "plans.py", "shot.py", "plans/game-engine-plan/01-Architecture.md", "plans/game-engine-plan/02-RepoAndBuild.md", "plans/game-engine-plan/03-CoreSystems.md", "plans/game-engine-plan/04-AssetSystem.md", "plans/game-engine-plan/05-ECS-Scene.md", "plans/game-engine-plan/06-Renderer.md", "plans/game-engine-plan/07-Physics.md", "plans/game-engine-plan/08-Audio.md", "plans/game-engine-plan/09-Scripting.md", "plans/game-engine-plan/10-Editor.md", "plans/game-engine-plan/11-AgentControl.md", "plans/game-engine-plan/12-Export.md", "plans/game-engine-plan/13-Testing.md", "plans/game-engine-plan/14-CodeStyle.md", "plans/game-engine-plan/15-AgentsAndSkills.md", "plans/game-engine-plan/16-ImplementationPlan.md", "plans/game-engine-plan/17-OpenQuestions.md", "plans/game-engine-plan/18-Glossary.md", "plans/game-engine-plan/19-DecisionsAndRationale.md", "plans/game-engine-plan/20-EditorUX.md", "plans/game-engine-plan/AGENTS.md", "plans/game-engine-plan/Acceptance/MarbleMaze/README.md", "plans/game-engine-plan/Acceptance/MarbleMaze/Transcript.md", "plans/game-engine-plan/Acceptance/MarbleMaze/play-first-level.png", "plans/game-engine-plan/Acceptance/MarbleMaze/play.png", "plans/game-engine-plan/Acceptance/MarbleMaze/tests.txt", "plans/game-engine-plan/Acceptance/Tetris/README.md", "plans/game-engine-plan/Acceptance/Tetris/Transcript.md", "plans/game-engine-plan/Acceptance/Tetris/first-piece.png", "plans/game-engine-plan/Acceptance/Tetris/play.png", "plans/game-engine-plan/Acceptance/Tetris/tests.txt", "plans/game-engine-plan/AgentGuide.md", "plans/game-engine-plan/DESIGN.md", "plans/game-engine-plan/LICENSE", "plans/game-engine-plan/README.md", "plans/game-engine-plan/ThirdParty.md", "plans/game-engine-plan/skills/.gitkeep", "plans/game-engine-plan/skills/add-component/SKILL.md", "plans/game-engine-plan/skills/add-rpc-command/SKILL.md", "plans/game-engine-plan/skills/add-script-api/SKILL.md", "plans/game-engine-plan/skills/build/SKILL.md", "plans/game-engine-plan/skills/code-review/SKILL.md", "plans/game-engine-plan/skills/debug-gpu/SKILL.md", "plans/game-engine-plan/skills/drive-editor/SKILL.md", "plans/game-engine-plan/skills/export-game/SKILL.md", "plans/game-engine-plan/skills/make-game/SKILL.md", "plans/game-engine-plan/skills/renderer-change/SKILL.md", "plans/game-engine-plan/skills/run-tests/SKILL.md", "knowhow/multiplayer.md", "exact_recipes.py", "features_ship.json", "fit.py", "gamemode.py", "leave.py", "nv_ai_switch.py", "nv_sysmem.py", "grain.py", "helpers.py", "kryo_tools.py",
     "listen_reader.py", "lookup.py", "magic_api.py", "modes.py", "names.py", "nogo.py", "nogo_hook.py", "nolimits_window.py", "oc_home.py", "pc_rules.py", "pc_run.py", "readable.py",
     "report.py", "room.py", "runner.py", "seams.py", "search_run.py", "shelf.py", "show.py", "steps.py", "stuck.py", "swarm.py", "this_pc.py", "when.py",
@@ -5551,7 +5555,7 @@ def quit_server():
             engine_end()      # another PC: the engine goes with KryoSuite
         except Exception:
             log("engine end ERR " + traceback.format_exc())
-        os._exit(0)
+        problems_.end(); os._exit(0)
 
     def bye():
         time.sleep(0.6)
@@ -5705,7 +5709,7 @@ def find_files(text, most=12):
     ws = str(text).lower().split()
     if len("".join(ws)) < 2:
         return []
-    tops, hits, seen, end = [filing.ROOT, create_api.OUT] + list(OUT_DIRS.values()) + [places.at("music"), settings()["workspace"]], [], set(), time.time() + 2
+    tops, hits, seen, end = [filing.ROOT, filing.OLD, create_api.OUT] + list(OUT_DIRS.values()) + [places.at("music"), settings()["workspace"]], [], set(), time.time() + 2
     for top in tops:
         if not top or not os.path.isdir(top):
             continue
@@ -5794,7 +5798,7 @@ def put_away(chat):
 
 def allowed_file(p):
     p = os.path.abspath(p)
-    roots = [filing.ROOT, create_api.OUT] + list(OUT_DIRS.values()) + [settings()["workspace"], os.path.join(HOME), places.at("music")] + [v.get("folder") for v in projects().values() if v.get("folder")]
+    roots = [filing.ROOT, filing.OLD, create_api.OUT] + list(OUT_DIRS.values()) + [settings()["workspace"], os.path.join(HOME), places.at("music")] + [v.get("folder") for v in projects().values() if v.get("folder")]
     if nogo.far(p, roots) or nogo.hit(p, settings()["blocked_paths"]):       # the text first: a page can ask for any name
         return False
     if p.lower() == places.at("HOW-TO-CHANGE-ANYTHING.html").lower():
@@ -6016,7 +6020,7 @@ class H(BaseHTTPRequestHandler):
             if u.path == "/make-voice" or u.path.startswith("/make-voice/"):      # the voice maker's own page
                 return small_api.voice_page(self, self.path)
             if u.path == "/api/state":
-                return self.send(200, {"models": models(), "archived": shelf.view(), "held": shelf.held(), "hardware": hardware.info(), "settings": settings(), "projects": projects(), "mcp": registry.status(), "off": ui_off(),
+                return self.send(200, {"models": models(), "archived": shelf.view(), "held": shelf.held(), "hardware": hardware.info(), "settings": settings(), "creations": filing.ROOT, "projects": projects(), "mcp": registry.status(), "off": ui_off(),
                                        "skills": sorted(os.path.splitext(os.path.basename(f))[0] for f in glob.glob(os.path.join(HOME, "skills", "*.md"))),
                                        "modes": [m for m, p in MODE_SCRIPTS.items() if os.path.exists(p) and m != "start"],
                                        "toolcheck": jload(places.at("stack", "bench", "toolcalls-latest.json"), {})})
@@ -6341,6 +6345,12 @@ class H(BaseHTTPRequestHandler):
                 return self.send(200, readme.seen())
             if u.path == "/api/update":      # P40: only the person's own click gets here (nolimits.refuse)
                 return self.send(200, update.press(b))
+            if u.path == "/api/problems":    # the list stays on this PC (problems.py); what may leave it goes through /api/tell only
+                do = b.get("do"); i = str(b.get("id") or "")
+                if do == "page": return self.send(200, {"id": problems_.page(b)})
+                if do == "text": return self.send(200, {"text": problems_.text(i)})
+                if do in ("drop", "drop all"): problems_.drop(i if do == "drop" else None)
+                return self.send(200, {"rows": problems_.rows(), **({"cut": problems_.was_cut()} if do == "start" else {})})
             if u.path == "/api/tell":        # only the person's own click gets here (nolimits.refuse), and only Send leaves this PC
                 import report
                 report.start(sys.modules[__name__])
@@ -6350,7 +6360,7 @@ class H(BaseHTTPRequestHandler):
                     if r.get("file") and not os.environ.get("KRYO_NO_NOTE"):
                         subprocess.Popen(["explorer.exe", "/select,", os.path.normpath(r["file"])])
                     return self.send(200, r)
-                return self.send(200, tell.show(b) if do == "show" else tell.problem(b) if do == "problem" else tell.send(i) if do == "send" else tell.drop(i) if do == "drop" else {"error": "not found"})
+                return self.send(200, tell.show(b) if do == "show" else tell.send(i) if do == "send" else tell.drop(i) if do == "drop" else {"error": "not found"})
             if u.path == "/api/send":
                 if gamemode.on():      # a message brings the AI back
                     gamemode.switch_off()
@@ -7195,6 +7205,9 @@ class H(BaseHTTPRequestHandler):
                 return self.send(200, storage.handle(b))        # who may clean up: nolimits.refuse
             if u.path == "/api/made-sort":        # "Put older files in order": plan, start, stop, undo
                 return self.send(200, tidy.handle(b))
+            if u.path == "/api/creations":   # where creations are kept, and the move there (creations.py)
+                why = caller.refuse(self) if b.get("do") else ""      # only the person moves it or looks through folders, never a program the AI started
+                return self.send(403, {"error": why}) if why else self.send(200, creations.handle(b))
             if u.path == "/api/rename-made":      # a thing in My Creations gets another name: its folder and files, links keep working
                 p = filing.now(str(b.get("path") or ""))
                 if not allowed_file(p):
@@ -9595,6 +9608,7 @@ if __name__ == "__main__":
         if places.mine or any(places.our_app(p) for p in places.listeners(PORT)):
             sys.exit(0)  # already running
         places.port_taken(PORT); sys.exit(75)        # said in plain words: 75 = the window says nothing more
+    threading.Thread(target=problems_.begin, daemon=True).start(); threading.Thread(target=creations.start, args=(sys.modules[__name__],), daemon=True).start()
     log("KryoSuite listening on %s:%d" % (HOST, PORT)); log("version: %s" % (update.about.number() or "own build"))      #
     places.record("app", ports={"app": PORT, "engine": places.port("engine"), "local": places.port("local")}, key=HELLO)
     threading.Thread(target=status_ticker, daemon=True).start()

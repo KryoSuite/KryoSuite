@@ -80,7 +80,7 @@
     for (const k of ['chat', 'done']) ksEvents().addEventListener(k, () => setTimeout(here, 300));
   }
   if (q('#messages')) new MutationObserver(() => { if ((S.chat && S.chat.id) !== of) here(); else put(); }).observe(q('#messages'), { childList: true });
-  window.ksLaterHere = here; setInterval(() => { if (!document.hidden) here(); }, 10000); setTimeout(here, 800);
+  window.ksLaterHere = here; setInterval(() => { if (!document.hidden) here(); }, 10000); setTimeout(() => { if (!used) here(); }, 800);
   if (q('script[src*="next.js"]')) return;      // the new look has its own button and command
   const bar = q('#full-btn'); if (!bar) return;
   b = document.createElement('button'); b.id = 'later-btn'; b.type = 'button'; b.className = 'pill hidden';

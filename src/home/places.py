@@ -192,7 +192,7 @@ def get(name, default=None):
     if name == "model_dirs" and not v:      # [] = no folder picked yet
         v = None
     if v is not None:
-        return _path(v) if name in ("home", "data", "logs", "output", "engine_exe", "models_ini") else [_path(x) for x in v] if name == "model_dirs" else v
+        return _path(v) if name in ("home", "data", "logs", "output", "creations", "creations_from", "engine_exe", "models_ini") else [_path(x) for x in v] if name == "model_dirs" else v
     if mine:
         own = {"home": HERE, "data": ("KryoSuite",), "logs": ("logs",), "output": (), "engine_exe": ("llama.cpp", "llama-server.exe"), "models_ini": ("stack", "models.ini")}.get(name)
         if name == "model_dirs":
@@ -252,7 +252,7 @@ def at(*parts):
     if low[0] in ("images", "videos", "voices", "creations", "music"):
         return rest(0, get("output"))
     if low[0] == "my creations":
-        return rest(0, get("output"))
+        return rest(1, get("creations")) if get("creations") else rest(0, get("output"))      # a folder people can find (creations.py); without one as before
     if low[0] == "models":
         return rest(1, get("model_dirs")[0])
     if low[:2] == ["archive", "models"]:

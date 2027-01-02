@@ -18,7 +18,7 @@ You don't need to know anything about AI models to start. KryoSuite looks at you
 - **You choose the model,** uncensored ones included. You are responsible for what you make with it.
 - **Two ways to use it:** *Magic* is one box and plain words. *Developer* shows projects, models, tools and settings.
 - **Asks first.** Steps that could harm your PC or your files wait for your OK. A red "Full control" switch turns that off for one chat, after a clear warning.
-- **Your files stay yours.** What you make goes into one folder, "My Creations". When a chat changes a file, KryoSuite keeps the version before.
+- **Your files stay yours.** What you make goes into one folder you can find: "KryoSuite", next to Documents. When a chat changes a file, KryoSuite keeps the version before.
 - **Every setting of a model in plain words,** with presets, a check and a way back. Click the bar below the chat to change the context size.
 - **"View my usage"** shows how many tokens you used and where they went. The numbers stay on your PC.
 - **Keeps itself up to date.** It looks for a new version each time you open it, and puts it in when it suits you. You can switch that off.

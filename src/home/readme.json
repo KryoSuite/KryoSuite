@@ -1,6 +1,6 @@
 {
  "about": "Made by make_inside.py from docs/first-steps.md and CHANGELOG.md. Don't change it here.",
- "version": "0.2.29",
+ "version": "0.2.30",
  "maker": "KryoWare",
  "home": "https://github.com/KryoSuite/KryoSuite",
  "welcome": [
@@ -38,7 +38,7 @@
   ],
   [
    "li",
-   "What you make goes into the folder **My Creations**."
+   "What you make goes into the folder **KryoSuite** in your own user folder, next to Documents. The first setup shows it, and \"Creations folder\" in Settings opens or changes it. Did you start with 0.2.29 or older? Then it stays in \"My Creations\" until you say you want to move it."
   ],
   [
    "li",
@@ -106,7 +106,7 @@
   ],
   [
    "li",
-   "KryoSuite needs Windows 10 or 11 and 1 GB for the program. Program, models, chats and settings go into the folder you chose; only the Start menu entry and small notes of Windows stay on drive C:."
+   "KryoSuite needs Windows 10 or 11 and 1 GB for the program. Program, models, chats and settings go into the folder you chose; only the Start menu entry and small notes of Windows stay on drive C:. What you make goes into your user folder, unless you choose another place."
   ],
   [
    "li",
@@ -114,7 +114,7 @@
   ],
   [
    "li",
-   "To remove KryoSuite: Windows Settings, Apps, Installed apps, KryoSuite, Uninstall. It asks whether chats, creations and models go, too."
+   "To remove KryoSuite: Windows Settings, Apps, Installed apps, KryoSuite, Uninstall. It asks whether chats and models go, too. Your creations folder stays, and it tells you where it is. Only creations still inside KryoSuite's own folder can be deleted, and only when you tick that."
   ]
  ],
  "sections": [
@@ -556,7 +556,15 @@
     ],
     [
      "li",
-     "If your working folder and \"My Creations\" are on two different drives, a finished creation can fail to move there. The usual folders are on one drive, where this doesn't happen."
+     "Files the AI works on in chats and projects are still in KryoSuite's own folder (\"data\", then \"workspace\"). Settings shows the place."
+    ],
+    [
+     "li",
+     "Your creations folder can't be on another PC or a network drive."
+    ],
+    [
+     "li",
+     "If your user folder is kept in OneDrive, Microsoft gets copies of what you make. The setup says so, and you can choose another folder."
     ],
     [
      "li",
@@ -772,7 +780,7 @@
     ],
     [
      "li",
-     "What you make goes into the folder **My Creations**."
+     "What you make goes into the folder **KryoSuite** in your own user folder, next to Documents. The first setup shows it, and \"Creations folder\" in Settings opens or changes it. Did you start with 0.2.29 or older? Then it stays in \"My Creations\" until you say you want to move it."
     ],
     [
      "li",
@@ -840,7 +848,7 @@
     ],
     [
      "li",
-     "KryoSuite needs Windows 10 or 11 and 1 GB for the program. Program, models, chats and settings go into the folder you chose; only the Start menu entry and small notes of Windows stay on drive C:."
+     "KryoSuite needs Windows 10 or 11 and 1 GB for the program. Program, models, chats and settings go into the folder you chose; only the Start menu entry and small notes of Windows stay on drive C:. What you make goes into your user folder, unless you choose another place."
     ],
     [
      "li",
@@ -848,7 +856,7 @@
     ],
     [
      "li",
-     "To remove KryoSuite: Windows Settings, Apps, Installed apps, KryoSuite, Uninstall. It asks whether chats, creations and models go, too."
+     "To remove KryoSuite: Windows Settings, Apps, Installed apps, KryoSuite, Uninstall. It asks whether chats and models go, too. Your creations folder stays, and it tells you where it is. Only creations still inside KryoSuite's own folder can be deleted, and only when you tick that."
     ]
    ]
   },
@@ -862,7 +870,7 @@
     ],
     [
      "li",
-     "What you made stays in \"My Creations\"."
+     "What you made stays where it is. If it is still in \"My Creations\" inside KryoSuite's own folder, KryoSuite asks once whether you want it in a folder you can find more easily."
     ],
     [
      "li",
@@ -968,7 +976,7 @@
     ],
     [
      "li",
-     "Look into \"My Creations\". Do you find what you made without the Gallery?"
+     "Look into your creations folder (\"Creations folder\" in Settings opens it). Do you find what you made without the Gallery?"
     ],
     [
      "li",
@@ -995,6 +1003,26 @@
     [
      "p",
      "Things that could have been decided another way. Tell us when you'd like one of them different."
+    ],
+    [
+     "h2",
+     "New in 0.2.30"
+    ],
+    [
+     "li",
+     "What you make is kept in a folder you can find: \"KryoSuite\", next to Documents. Whoever has KryoSuite already is asked once. Nothing moves without a yes."
+    ],
+    [
+     "li",
+     "Removing KryoSuite never deletes a creations folder outside its own program folder."
+    ],
+    [
+     "li",
+     "Problems are written down on your PC by themselves, so you can look them up later. A report never holds the text of an error, only fixed words, numbers and what you write yourself."
+    ],
+    [
+     "li",
+     "Words you typed but didn't send are kept on this PC, except in a private chat."
     ],
     [
      "h2",
@@ -1162,7 +1190,7 @@
     ],
     [
      "li",
-     "\"My Creations\" sorts by kind, name and day. A second one on the same day gets -2."
+     "The creations folder sorts by kind, name and day. A second one on the same day gets -2."
     ],
     [
      "li",
@@ -1252,7 +1280,11 @@
     ],
     [
      "p",
-     "Chats, projects, settings, what you make, and the reports about errors. A report under \"Tell us\" stays on your PC until you press Send, and is never sent by itself. \"Copy problem report\" only copies."
+     "Chats, projects, settings, what you make, and the list \"Problems on this PC\" in Settings with the full text of each error. A report under \"Tell us\" stays on your PC until you press Send, and is never sent by itself. \"Copy problem report\" only copies."
+    ],
+    [
+     "p",
+     "A report never holds the text of an error, because a file name or a word of yours could stand in it. It holds fixed words from a list (what kind of problem, in which part), numbers, the KryoSuite version, a few facts about your PC, and what you write yourself. You see all of it before you send it."
     ]
    ]
   },
@@ -1336,12 +1368,48 @@
     ],
     [
      "li",
+     "Something went wrong earlier? Settings, \"Problems on this PC\" lists it, with \"Report this\" beside each one and \"Report all\" below."
+    ],
+    [
+     "li",
      "For helpers: \"Copy problem report\" in Settings gives you the numbers alone."
     ]
    ]
   }
  ],
  "versions": [
+  {
+   "n": "0.2.30",
+   "date": "2027-01-02",
+   "parts": [
+    [
+     "Added",
+     [
+      "**Creations folder:** what you make goes into \"KryoSuite\" in your user folder, next to Documents, not into a hidden folder of Windows. The first setup shows it and lets you change it. If you have KryoSuite already, it asks once; nothing moves without your yes. Pictures in old chats still open after the move. Later: Settings, \"Creations folder\".",
+      "**Problems on this PC** in Settings: every problem is written down by itself, also when its message is gone, when KryoSuite was cut off, or when something took far too long. You can report one or all of them, or delete them. The list stays on your PC.",
+      "A message about a failure stays until you close it, and has \"Report this\" when it isn't something you can put right yourself.",
+      "Words you typed but didn't send come back after closing KryoSuite, a crash or a power cut. Private chats are left out."
+     ]
+    ],
+    [
+     "Changed",
+     [
+      "**Reports hold no error text any more,** because a file name or a word of yours could stand in it. Only fixed words, numbers and what you write yourself. Before, a report from the setup window could hold error text and the last lines of its notes, and a report could name a model file of your own. Both only went out after you pressed Send.",
+      "**A pressed button shows at once that KryoSuite works on it,** also on a slow PC.",
+      "Without a model, the model field says \"No model yet\" and leads to Add features.",
+      "Gray buttons on a model's page say why they can't be pressed.",
+      "Opening KryoSuite asks fewer things twice."
+     ]
+    ],
+    [
+     "Fixed",
+     [
+      "**Removing KryoSuite** says \"gone\" only for what it checked, and lists what is still there with its place. Before, a few small files could stay although it said everything was gone.",
+      "Removing KryoSuite never deletes a creations folder outside its own program folder."
+     ]
+    ]
+   ]
+  },
   {
    "n": "0.2.29",
    "date": "2027-01-02",

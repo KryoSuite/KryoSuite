@@ -45,7 +45,7 @@
   const lockBtn = root.querySelector('.mg-lock');
   root.querySelector('.mg-clip').onclick = () => { const f = q('#file-input'); if (f) f.click(); };
   let dev = null, note = '', noteUntil = 0, lastText = '';
-  const say = (t, ms) => { note = window.ksPlain ? ksPlain(t || '') : t || ''; noteUntil = ms ? Date.now() + ms : 0; paint(); };
+  const say = (t, ms) => { if (ms && window.KSProblems && KSProblems.toast(window.ksPlain ? ksPlain(t || '') : t)) return; note = window.ksPlain ? ksPlain(t || '') : t || ''; noteUntil = ms ? Date.now() + ms : 0; paint(); };
   const grow = () => { box.style.height = 'auto'; box.style.height = Math.min(window.innerHeight * 0.4, box.scrollHeight) + 'px'; };
 
   // ---------- ideas: one faint rotating line under the greeting (only when empty) ----------

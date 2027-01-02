@@ -9,7 +9,7 @@ An AI that runs on your own PC. No account, and your chats and files stay here.
 - Type what you want into the box, in plain words. For example: "Make me a shopping list page" or "Explain this letter".
 - **Magic** is one box and nothing else. **Developer** shows models, projects, tools and settings. You can switch at any time.
 - Pictures, songs, voices, videos and 3D models are add-ons under **Add features**, and so are the microphone, web search and browser control.
-- What you make goes into the folder **My Creations**.
+- What you make goes into the folder **KryoSuite** in your own user folder, next to Documents. The first setup shows it, and "Creations folder" in Settings opens or changes it. Did you start with 0.2.29 or older? Then it stays in "My Creations" until you say you want to move it.
 - **Exit** closes all of KryoSuite and frees the graphics card. The X only closes the window.
 - Press F1 for Help.
 
@@ -34,6 +34,6 @@ An AI that runs on your own PC. No account, and your chats and files stay here.
 ## Undo and uninstall
 
 - When a chat changed a file, KryoSuite keeps the version before. Say "go back" in the same chat.
-- KryoSuite needs Windows 10 or 11 and 1 GB for the program. Program, models, chats and settings go into the folder you chose; only the Start menu entry and small notes of Windows stay on drive C:.
+- KryoSuite needs Windows 10 or 11 and 1 GB for the program. Program, models, chats and settings go into the folder you chose; only the Start menu entry and small notes of Windows stay on drive C:. What you make goes into your user folder, unless you choose another place.
 - To update, let KryoSuite finish what it is doing, press **Exit**, start the new setup and choose the same folder. Chats, settings and models stay.
-- To remove KryoSuite: Windows Settings, Apps, Installed apps, KryoSuite, Uninstall. It asks whether chats, creations and models go, too.
+- To remove KryoSuite: Windows Settings, Apps, Installed apps, KryoSuite, Uninstall. It asks whether chats and models go, too. Your creations folder stays, and it tells you where it is. Only creations still inside KryoSuite's own folder can be deleted, and only when you tick that.

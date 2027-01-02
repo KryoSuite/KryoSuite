@@ -18,7 +18,7 @@
 - Ask for a 3D model of something real that you know well: your car, a game console, a guitar. Is it really that one? Then write what is wrong with it.
 - Ask the AI to look something up. Did a window open, or did it ask anything? It shouldn't.
 - Ask it to find and download something small. Was one card enough, and did it say everything you wanted to know?
-- Look into "My Creations". Do you find what you made without the Gallery?
+- Look into your creations folder ("Creations folder" in Settings opens it). Do you find what you made without the Gallery?
 - Gallery: press "Put them in order" and look at the plan. Would you find your things again?
 - Close KryoSuite with the small icon next to the clock and open it again. Does everything come back?
 - Try three looks. Is anything missing in one of them that the others have?

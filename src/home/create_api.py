@@ -1736,7 +1736,7 @@ def safe_input(p, kinds, need):
     if not p or not isinstance(p, str):
         raise Plain(need)
     p = filing.now(p)
-    roots = [UPLOADS, OUT, filing.ROOT, filing.MADE] + list(K.OUT_DIRS.values()) + [places.at("music")]
+    roots = [UPLOADS, OUT, filing.ROOT, filing.OLD, filing.MADE] + list(K.OUT_DIRS.values()) + [places.at("music")]
     if nogo.far(p, roots) or not any(_inside(p, r) for r in roots):
         raise Plain("That file isn't in a folder I may use. Pick it with the button instead.")
     if os.path.splitext(p)[1].lower() not in kinds:

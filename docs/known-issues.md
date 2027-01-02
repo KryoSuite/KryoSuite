@@ -132,7 +132,9 @@ Windows Defender or another virus scanner may remove one file of KryoSuite: Kryo
 
 - The one card before a download was tested up to the card, and with a made-up download. A real download after a real click is not tested yet.
 - Putting older creations in order was tested with made-up folders, not with a really full drive.
-- If your working folder and "My Creations" are on two different drives, a finished creation can fail to move there. The usual folders are on one drive, where this doesn't happen.
+- Files the AI works on in chats and projects are still in KryoSuite's own folder ("data", then "workspace"). Settings shows the place.
+- Your creations folder can't be on another PC or a network drive.
+- If your user folder is kept in OneDrive, Microsoft gets copies of what you make. The setup says so, and you can choose another folder.
 - The NVIDIA setting was tested with a pretend driver only.
 - If KryoSuite restarts in the middle of an answer, the answer goes on, but the page can show a network error for a moment.
 - Not tested: dragging from Windows into the window with a real mouse, and dropped files over 700 MB.

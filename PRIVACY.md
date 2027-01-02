@@ -25,6 +25,8 @@ A **private chat** never searches the web unless you switch Browser on in that c
 
 ## What stays on your PC
 
-Chats, projects, settings, what you make, and the reports about errors. A report under "Tell us" stays on your PC until you press Send, and is never sent by itself. "Copy problem report" only copies.
+Chats, projects, settings, what you make, and the list "Problems on this PC" in Settings with the full text of each error. A report under "Tell us" stays on your PC until you press Send, and is never sent by itself. "Copy problem report" only copies.
+
+A report never holds the text of an error, because a file name or a word of yours could stand in it. It holds fixed words from a list (what kind of problem, in which part), numbers, the KryoSuite version, a few facts about your PC, and what you write yourself. You see all of it before you send it.
 
 *Draft. If we find that something else leaves the PC, this page is corrected and the changelog says so.*

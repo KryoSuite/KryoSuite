@@ -22,4 +22,4 @@ Press **Exit** in KryoSuite, start the new setup file and choose the same folder
 
 ## Remove
 
-Windows Settings > Apps > Installed apps > KryoSuite > Uninstall. The setup asks whether chats, creations and models go, too. Models you put on another drive stay, and it tells you where.
+Windows Settings > Apps > Installed apps > KryoSuite > Uninstall. The setup asks whether chats and models go, too. Your creations folder stays. Only creations still inside KryoSuite's own folder can be deleted, and only when you tick that. At the end it lists what is still there. Models you put on another drive stay, and it tells you where.

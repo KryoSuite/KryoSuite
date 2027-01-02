@@ -106,6 +106,16 @@ class Wizard:
         self.start_scan()
         threading.Thread(target=self.start_guide, daemon=True).start()
 
+    def made_in(self):
+        """For the first page: the folder for what the person makes, in plain sight, with Change."""
+        if self.cfg["setup"]["done"]:
+            return None
+        try:
+            import creations
+            p = self.cfg.get("creations") or creations.default(conf.ROOT); return {"path": p, "cloud": creations.cloud(p)}
+        except Exception:
+            return None
+
     def uses(self):
         """What KryoSuite's engine works with; changed = it has to start again."""
         return self.cfg["engine_exe"], conf.ini(self.cfg["models_ini"])
@@ -973,6 +983,13 @@ class Wizard:
             self.cfg["setup"].pop("told", None)
             conf.save(self.cfg)
             return True
+        if a == "creations":         # where the person's own things will be. Nothing is made before the setup is finished
+            import creations
+            p, why = ("", "") if self.cfg["setup"]["done"] else creations.check(b.get("path"), conf.ROOT)
+            self.ended["creations"] = {"ok": False, "text": why} if why else None
+            if p:
+                self.cfg["creations"] = p; conf.save(self.cfg)
+            return bool(p)
         if a == "pick":              # a look is chosen, not finished yet: remembered in case the window is closed now
             if b.get("look") not in [x["id"] for x in self.looks()]:
                 return False
@@ -1050,6 +1067,12 @@ class Wizard:
         if first:
             conf.ports(self.cfg, self.port)
         self.cfg["model_dirs"] = self.cfg["model_dirs"] or [os.path.join(conf.ROOT, "models")]      # the app needs one place to look
+        if first:
+            import creations
+            self.cfg["creations"] = self.cfg.get("creations") or creations.default(conf.ROOT)
+            try: os.makedirs(self.cfg["creations"], exist_ok=True)
+            except OSError:          # the chosen drive was unplugged meanwhile
+                self.cfg["creations"] = creations.default(conf.ROOT); os.makedirs(self.cfg["creations"], exist_ok=True)
         for k in ("data", "logs", "output"):
             os.makedirs(self.cfg[k], exist_ok=True)
         if not os.path.exists(self.cfg["models_ini"]):
@@ -1071,7 +1094,7 @@ class Wizard:
             except OSError:
                 pass
         v = {"told": self.cfg["setup"].get("told"), "step": self.step, "steps": [{"id": s, "done": s in self.cfg["setup"]["steps"]} for s in conf.STEPS], "done": self.cfg["setup"]["done"], "job": self.job and {k: self.job[k] for k in ("kind", "text", "done", "total")}, "ended": self.ended,
-             "guide": self.guide_on, "say": self.say, "point": self.point, "ask_folder": self.ask_folder, "pc": None}
+             "guide": self.guide_on, "say": self.say, "point": self.point, "ask_folder": self.ask_folder, "pc": None, "creations": self.made_in()}
         if self.pc:
             w, drives = pc.words(self.pc), self.pc["drives"]
             d = self.disks.get(os.path.splitdrive(conf.ROOT)[0].upper())

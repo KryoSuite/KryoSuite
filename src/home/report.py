@@ -34,11 +34,12 @@ def _end(path, most):
 
 
 def _model(name):
-    """A model's name, without anything that could be a file, a folder or a person."""
-    if not isinstance(name, str) or not 0 < len(name) <= 80 or re.search(r"[\\/:@]|\.(gguf|safetensors|bin)\b", name, re.I):
-        return "own model"
-    who = {os.environ.get("USERNAME"), os.environ.get("COMPUTERNAME"), os.path.basename(os.path.expanduser("~"))}
-    return "own model" if any(w and re.search(r"(?<![^\W_])%s(?![^\W_])" % re.escape(w), name, re.I) for w in who) else re.sub(r"\s+", " ", name)
+    """Only the pieces KryoSuite knows from its own lists: family, size, file type. A word it doesn't know can be a person's name, so it stays on this PC."""
+    if not isinstance(name, str) or not 0 < len(name) <= 200: return "a model of your own"
+    try:
+        import labels; known = [p for p in labels.apart(name) if p["known"] and p["group"] in ("family", "size", "codes", "free", "trained") and not re.fullmatch(r"[\d.]+", p["piece"])]
+    except Exception: known = []
+    return " ".join(p["piece"] for p in known) if any(p["group"] == "family" for p in known) else "a model of your own"
 
 
 def _models():
