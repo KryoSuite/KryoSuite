@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Release|x64"><Configuration>Release</Configuration><Platform>x64</Platform></ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals"><ProjectGuid>{6B0A0E3C-7E0B-4B52-9D0B-2F6E1B7A3D30}</ProjectGuid><RootNamespace>KryoSuite</RootNamespace><WindowsTargetPlatformVersion>10.0.26100.0</WindowsTargetPlatformVersion></PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Label="Configuration"><ConfigurationType>Application</ConfigurationType><PlatformToolset>v145</PlatformToolset><CharacterSet>Unicode</CharacterSet><WholeProgramOptimization>false</WholeProgramOptimization></PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <PropertyGroup><OutDir>$(ProjectDir)..\out\</OutDir><IntDir>$(ProjectDir)..\obj\</IntDir><TargetName>KryoSuite</TargetName><LinkIncremental>false</LinkIncremental><GenerateManifest>true</GenerateManifest></PropertyGroup>
+  <ItemDefinitionGroup>
+    <ClCompile><AdditionalIncludeDirectories>$(ProjectDir)..\sdk</AdditionalIncludeDirectories><PreprocessorDefinitions>WIN32_LEAN_AND_MEAN;NDEBUG;_WINDOWS;%(PreprocessorDefinitions)</PreprocessorDefinitions><LanguageStandard>stdcpp20</LanguageStandard><ConformanceMode>true</ConformanceMode><WarningLevel>Level4</WarningLevel><Optimization>MaxSpeed</Optimization><RuntimeLibrary>MultiThreaded</RuntimeLibrary><ExceptionHandling>Sync</ExceptionHandling><SDLCheck>true</SDLCheck><ControlFlowGuard>Guard</ControlFlowGuard><DebugInformationFormat>ProgramDatabase</DebugInformationFormat><AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions></ClCompile>
+    <Link><SubSystem>Windows</SubSystem><GenerateDebugInformation>true</GenerateDebugInformation><AdditionalOptions>/PDBALTPATH:%_PDB% %(AdditionalOptions)</AdditionalOptions><AdditionalLibraryDirectories>$(ProjectDir)..\sdk</AdditionalLibraryDirectories><AdditionalDependencies>WebView2LoaderStatic.lib;winhttp.lib;bcrypt.lib;dwmapi.lib;comctl32.lib;shell32.lib;user32.lib;gdi32.lib;ole32.lib;advapi32.lib;version.lib;shlwapi.lib;WindowsApp.lib</AdditionalDependencies></Link>
+    <Manifest><AdditionalManifestFiles>$(ProjectDir)app.manifest</AdditionalManifestFiles></Manifest>
+  </ItemDefinitionGroup>
+  <ItemGroup><ClCompile Include="main.cpp" /><ClCompile Include="window.cpp" /><ClCompile Include="page.cpp" /><ClCompile Include="places.cpp" /><ClCompile Include="server.cpp" /><ClCompile Include="tray.cpp" /></ItemGroup>
+  <ItemGroup><ClInclude Include="app.h" /></ItemGroup><ItemGroup><ResourceCompile Include="kryosuite.rc" /></ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+</Project>

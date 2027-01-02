@@ -1,0 +1,9 @@
+# files stay exactly as they are, so checksums and Windows scripts keep working
+* -text
+*.py diff=python
+*.html diff=html
+*.css diff=css
+src/home/web/three-kit.js linguist-vendored
+src/home/web/model-viewer.min.js linguist-vendored
+src/home/web/fonts/* linguist-vendored
+licenses/* linguist-documentation

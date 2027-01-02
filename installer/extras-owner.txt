@@ -1,0 +1,93 @@
+# Whose is each add-on script? place | own, or the part's name in licence.py. A file without a line stops the build. Looked at 25 Dec 2026 by its first lines; a new one: read where it comes from, then add it
+extras/create/3d/finish/finish.py | own
+extras/create/3d/finish/repaint.py | own
+extras/create/3d/finish/whole.py | own
+extras/create/3d/finish/round_glb.py | own
+extras/create/3d/finish/round_patches.py | own
+extras/create/3d/finish/stand.py | own
+extras/create/3d/finish/front.py | own
+extras/create/3d/make3d.py | own
+extras/create/3d/mesh_tools.py | own
+extras/create/3d/nodes/kryo_detail.py | own
+extras/create/3d/nodes/kryo_outline.py | own
+extras/create/3d/nodes/kryo_trellis1.py | TRELLIS image-large, its steps written anew for KryoSuite
+extras/create/3d/nodes/trellis1/LICENSE-flexicubes.txt | FlexiCubes, changed for KryoSuite
+extras/create/3d/nodes/trellis1/LICENSE-trellis.txt | TRELLIS image-large, its steps written anew for KryoSuite
+extras/create/3d/nodes/trellis1/net.py | TRELLIS image-large, its steps written anew for KryoSuite
+extras/create/3d/nodes/trellis1/surface.py | FlexiCubes, changed for KryoSuite
+extras/create/3d/nodes/trellis1/tables.py | FlexiCubes, changed for KryoSuite
+extras/create/3d/try.png | own
+extras/create/3d/workflows/trellis2_image_to_glb.json | own
+extras/create/box.py | own
+extras/create/music/ace.json | own
+extras/create/music/music_maker.py | own
+extras/create/music/songs_small.py | own
+extras/create/music/yue2.json | own
+extras/create/small.py | own
+extras/create/songreader/lab.py | own
+extras/create/songreader/lab_worker.py | own
+extras/create/sound/moss_box.py | own
+extras/create/sound/moss_worker.py | own
+extras/create/sound/run_moss.py | own
+extras/create/sound/scenes.py | own
+extras/create/sound/standins/audiotools.py | own
+extras/create/sound/standins/diffusers.py | own
+extras/create/sound/standins/ftfy.py | own
+extras/create/split/split_song.py | own
+extras/create/split/split_worker.py | own
+extras/create/video/jobs.py | own
+extras/create/video/pace.py | own
+extras/create/video/video_gateway.py | own
+extras/makers/amd/LICENSE.txt | rocm_sdk, two small files of AMD's package rocm 10.0.0
+extras/makers/amd/rocm_sdk/__init__.py | rocm_sdk, two small files of AMD's package rocm 10.0.0
+extras/makers/amd/rocm_sdk/_dist_info.py | rocm_sdk, two small files of AMD's package rocm 10.0.0
+extras/makers/audiobox.py | own
+extras/makers/blank/index.html | own
+extras/makers/common.py | own
+extras/makers/engine.py | own
+extras/makers/image_gateway.py | own
+extras/makers/look_amd.py | own
+extras/makers/make_voice.html | own
+extras/makers/start.py | own
+extras/makers/studio.py | own
+extras/makers/trials.py | own
+extras/makers/voice_fast.py | own
+extras/makers/voice_gateway.py | own
+extras/makers/voice_long.py | own
+extras/makers/voice_words.py | own
+extras/part3d/check.py | own
+extras/part3d/execute/LICENSE | Sandflow's executor for modelling programs (Dust)
+extras/part3d/execute/__init__.py | Sandflow's executor for modelling programs (Dust)
+extras/part3d/execute/color_bounds.py | Sandflow's executor for modelling programs (Dust)
+extras/part3d/execute/env.py | Sandflow's executor for modelling programs (Dust)
+extras/part3d/execute/material_glb.py | Sandflow's executor for modelling programs (Dust)
+extras/part3d/execute/policy.py | Sandflow's executor for modelling programs (Dust)
+extras/part3d/execute/sandbox.py | Sandflow's executor for modelling programs (Dust)
+extras/part3d/execute/winjob.py | Sandflow's executor for modelling programs (Dust)
+extras/part3d/execute/worker.py | Sandflow's executor for modelling programs (Dust)
+extras/part3d/part3d.py | own
+extras/part3d/safe_worker.py | own
+extras/create/materials/tatami.py | own
+extras/create/materials/workflows/tatami_i2mat.json | ComfyUI workflow templates for Tatami, two changed for KryoSuite
+extras/create/materials/workflows/tatami_t2mat_zimage.json | ComfyUI workflow templates for Tatami, two changed for KryoSuite
+extras/pip/app/avatar.py | own
+extras/pip/app/brain.py | own
+extras/pip/app/chatmodels.py | own
+extras/pip/app/config.py | own
+extras/pip/app/guide.py | own
+extras/pip/app/kryosuite.py | own
+extras/pip/app/lessons.py | own
+extras/pip/app/main.py | own
+extras/pip/app/mood.py | own
+extras/pip/app/pet.py | own
+extras/pip/app/physics.py | own
+extras/pip/app/procgen.py | own
+extras/pip/app/props.py | own
+extras/pip/app/recommend.py | own
+extras/pip/app/scenery.py | own
+extras/pip/app/selfimprove.py | own
+extras/pip/app/setupwizard.py | own
+extras/pip/app/taskbar.py | own
+extras/pip/app/winapi.py | own
+extras/pip/app/zombies.py | own
+extras/pip/start.py | own

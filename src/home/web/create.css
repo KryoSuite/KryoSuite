@@ -1,0 +1,63 @@
+/* KryoSuite. Copyright (C) 2026-2027 KryoWare */
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/* create.css: the Create panel. Same colours and corners as the rest of KryoSuite. */
+#ks-create{display:flex;flex-direction:column;gap:14px;container-type:inline-size}
+#ks-create [hidden]{display:none!important}
+#ks-create h2{font-size:17px;margin:2px 0 0;font-weight:600}#ks-create h3{font-size:13px;margin:6px 0 8px;color:var(--dim);font-weight:600}
+.kc-tiles{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+@container (max-width:430px){.kc-tiles{grid-template-columns:repeat(3,1fr)}}
+.kc-tile{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 4px;border-radius:12px;font-size:12.5px;line-height:1.25}
+.kc-ic{font-size:22px;line-height:1.2}.kc-tile.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 16%,var(--bg3))}.kc-tile.off{opacity:.5}
+.kc-modes{display:flex;gap:6px;margin-bottom:10px}.kc-modes button.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 16%,var(--bg3))}
+.kc-form{display:flex;flex-direction:column;gap:11px}
+.kc-f{display:flex;flex-direction:column;gap:4px;margin:0;padding:0;border:0;min-width:0}.kc-f>span,.kc-f legend{font-size:12.5px;color:var(--dim)}
+.kc-f textarea{width:100%;resize:vertical;font:inherit;padding:9px 11px;line-height:1.45}
+.kc-check{flex-direction:row;align-items:center;gap:8px;cursor:pointer}.kc-check>span{color:var(--fg);font-size:inherit}
+.kc-pick select,.kc-num input{width:100%}.kc-form>.kc-pick,.kc-form>.kc-num{max-width:220px}
+.kc-drop{width:100%;min-height:84px;border:1.5px dashed var(--line);border-radius:12px;background:transparent;display:flex;align-items:center;justify-content:center;gap:12px;padding:10px;overflow-wrap:anywhere}
+.kc-drop.over,.kc-drop:hover{border-color:var(--acc)}.kc-drop.has{border-style:solid}.kc-drop img{height:76px;max-width:45%;object-fit:contain;border-radius:8px}
+.kc-about{margin-bottom:10px}.kc-pics{display:flex;flex-wrap:wrap;gap:8px}.kc-pics:empty{display:none}.kc-pic{position:relative}.kc-pic img{height:76px;max-width:150px;object-fit:contain;border-radius:8px;border:1px solid var(--line);display:block}.kc-pic.busy img{opacity:.45}
+.kc-pic button{position:absolute;right:3px;top:3px;width:24px;height:24px;padding:0;border-radius:50%;line-height:1}
+.kc-hint{font-size:12px;color:var(--dim)}.kc-hint:empty,.kc-note:empty,.kc-est:empty{display:none}
+.kc-more summary{cursor:pointer;color:var(--dim);font-size:12.5px;width:max-content}.kc-adv{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;padding-top:10px}
+.kc-many{grid-column:1/-1}.kc-chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:4px 10px}.kc-chips label{display:flex;gap:6px;align-items:center;cursor:pointer}
+.kc-note{color:var(--bad)}
+.kc-go{display:flex;flex-direction:column;gap:8px;align-items:flex-start}.kc-go button{padding:9px 22px;font-weight:600}.kc-go button:disabled{opacity:.45;cursor:default}
+.kc-est{font-size:12.5px;color:var(--dim)}
+.kc-jobs,.kc-new{display:flex;flex-direction:column;gap:8px}.kc-jobs:empty,.kc-new:not(.some){display:none}
+.kc-job{border:1px solid var(--line);border-radius:12px;background:var(--bg3);padding:11px 13px;display:grid;gap:7px}.kc-job.failed{border-color:var(--warn)}
+.kc-jt,.kc-ct{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.kc-w{color:var(--dim)}
+.kc-bar{height:5px;border-radius:3px;background:var(--bg);overflow:hidden}.kc-bar i{display:block;height:100%;background:var(--acc);border-radius:3px;transition:width .6s}
+.kc-bar.free i{animation:kc-slide 1.6s ease-in-out infinite alternate}@keyframes kc-slide{from{margin-left:0}to{margin-left:70%}}
+.kc-b{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.kc-b button,.kc-dl{font-size:12px;padding:3px 10px}
+.kc-dl{border:1px solid var(--line);border-radius:8px;color:var(--fg);text-decoration:none}.kc-dl:hover{border-color:var(--acc)}
+.kc-cards,#gallery.kc-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;align-items:start}#gallery.kc-cards .empty{grid-column:1/-1}
+.kc-card{border:1px solid var(--line);border-radius:12px;background:var(--bg3);padding:10px;display:grid;gap:8px;min-width:0}
+.kc-card audio{width:100%;height:38px;display:block}#gallery.kc-cards .kc-card video,.kc-card video{width:100%;aspect-ratio:auto;max-height:260px;border-radius:8px;background:#000;object-fit:contain}
+.kc-card model-viewer{width:100%;height:230px;border-radius:8px;background:var(--bg)}
+.kc-look{position:relative}#gallery.kc-cards .kc-look img,.kc-look img{width:100%;aspect-ratio:4/3;object-fit:contain;background:var(--bg);border-radius:8px;display:block;cursor:default}
+.kc-look span{position:absolute;right:8px;top:8px;background:var(--acc);color:#06121f;font-weight:700;font-size:12px;border-radius:6px;padding:1px 8px}.kc-look.none{padding:34px;text-align:center;background:var(--bg);border-radius:8px;color:var(--dim)}
+.kc-maps{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.kc-maps figure{margin:0;min-width:0}.kc-maps figcaption{font-size:11px;color:var(--dim);text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#gallery.kc-cards .kc-maps img,.kc-maps img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;display:block}
+.kc-track{display:grid;gap:2px;margin-top:8px}.kc-track span{font-size:12px;color:var(--dim)}.kc-card summary{cursor:pointer}
+.seg.kc-wrap{flex-wrap:wrap}
+#ks-create :focus-visible,.kc-entry:focus-visible,.kc-x:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+
+/* Magic look: one quiet button, then a roomy sheet */
+.kc-entry{border:0;background:transparent;color:var(--dim);font-size:19px;padding:8px 18px;border-radius:14px;cursor:pointer;display:flex;align-items:center;gap:10px}
+.kc-entry:hover{color:var(--fg);background:var(--bg3)}.kc-entry i{width:11px;height:11px;border-radius:50%;background:var(--acc);display:none}
+.kc-entry.busy i,.kc-entry.done i{display:block}.kc-entry.done i{background:var(--ok)}.kc-entry.busy,.kc-entry.done{color:var(--fg)}.kc-entry.busy i{animation:kc-pulse 1.4s ease-in-out infinite alternate}@keyframes kc-pulse{from{opacity:.3}}
+#create-modal{padding-top:5vh}#create-modal .box{position:relative;width:min(860px,94vw);max-height:90vh;padding:26px 30px;border-radius:24px}
+#create-modal .box .kc-x{position:sticky;float:right;top:-14px;margin:-14px -16px -30px 0;font-size:30px;line-height:1;width:44px;height:44px;padding:0;z-index:3;background:var(--bg2);border-radius:50%}
+#create-modal #ks-create{font-size:18px;gap:20px}#create-modal h2{font-size:28px}#create-modal h3{font-size:17px}
+#create-modal .kc-tile{font-size:17px;padding:16px 6px;border-radius:18px}#create-modal .kc-ic{font-size:32px}
+#create-modal .kc-f>span,#create-modal legend,#create-modal .kc-est,#create-modal .kc-more summary,#create-modal .kc-hint{font-size:16px}#create-modal .kc-check>span{font-size:18px}
+#create-modal textarea,#create-modal select,#create-modal input[type=number]{font-size:18px;border-radius:12px;padding:10px 14px}#create-modal input[type=checkbox]{width:20px;height:20px}
+#create-modal .kc-form>.kc-pick,#create-modal .kc-form>.kc-num{max-width:280px}#create-modal .kc-adv{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+#create-modal .kc-go button{font-size:20px;padding:13px 34px;border-radius:16px}#create-modal .kc-modes button{font-size:17px;padding:8px 18px;border-radius:12px}
+#create-modal .kc-b button,#create-modal .kc-dl{font-size:16px;padding:7px 16px;border-radius:12px}#create-modal .kc-cards{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+@media (max-width:640px){#create-modal .box{padding:20px 16px}}
+@media (prefers-reduced-motion:reduce){.kc-bar i,.kc-entry i{animation:none!important;transition:none!important}}
+/* what came another way than through Create: under the cards, over the whole width */
+#gallery .kc-others{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}#gallery .kc-others h3{grid-column:1/-1;margin:8px 0 0;font-size:13px;font-weight:600;color:var(--dim)}#gallery .kc-others .gv{font-size:12px;cursor:pointer}
+#create-modal [data-p=comes]{margin-right:34px}  /* the close button stands beside it, not on its frame */

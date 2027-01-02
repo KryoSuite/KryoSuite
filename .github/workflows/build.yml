@@ -1,0 +1,18 @@
+# Tests without models or graphics cards, then everything except the window program is put together from the source and checked.
+# KryoSuite.exe, the window program, isn't built here yet, so no setup comes out of this. How to build it yourself: docs/build.md
+name: Build
+on:
+  push: { branches: [main] }
+  pull_request:
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.13" }
+      - run: python scripts/test.py
+      - run: python scripts/build.py --check

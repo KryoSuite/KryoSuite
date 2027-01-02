@@ -1,0 +1,178 @@
+/* KryoSuite. Copyright (C) 2026-2027 KryoWare */
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/* Magic mode styles (owned by the Magic builder). Only active under body.magic; nothing is removed, only hidden. */
+#magic[hidden] { display: none !important; }
+
+/* ---- hide every piece of developer chrome (incl. anything added later at the top level) ---- */
+body.magic > *:not(.th-top):not(#magic):not(#dl-btn):not(#dl-box):not(#dl-note):not(#main):not(#mg-things):not(#file-menu):not(.modal):not(#toast):not(#ks-away):not(#window-note):not(#tu-soon):not(#up-line):not(#up-bad):not(script) { display: none !important; }
+body.magic #main > *:not(#center) { display: none !important; }
+body.magic #center > *:not(#messages):not(#jump-wrap) { display: none !important; }
+body.magic #messages .who, body.magic #messages .acts, body.magic.ks-msgs #messages details.think, body.magic #messages .made-here, body.magic.ks-msgs #messages details.tool,
+body.magic #messages > .empty, body.magic #messages .midtag, body.magic #messages > .notice, body.magic #messages .notice,
+body.magic #messages a.path, body.magic #toast { display: none !important; }
+body.magic #messages > .notice.lost, body.magic #messages > .notice.offer { display: block !important; font-size: 17px; margin: 0 0 24px; }
+body.magic.next[data-th] #messages > .notice.offer { background: var(--sheet); color: var(--ink); border: 1px solid var(--line); border-radius: min(var(--round), 26px); padding: 16px 26px; }
+
+/* ---- page layout: conversation above, the one box below; when empty the box sits in the middle ---- */
+body.magic #main { order: 1; flex: 1 1 auto; min-height: 0; }
+body.magic #center { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; border: 0; }
+body.magic #magic { order: 2; display: flex; flex-direction: column; align-items: center; gap: 14px; flex: 0 0 auto; padding: 10px 24px 30px; }
+body.magic.mg-empty #main { display: none; }
+body.magic.mg-empty #magic { flex: 1 1 auto; justify-content: center; padding-bottom: 12vh; }
+.mg-hello { display: none; font-size: clamp(34px, 3.4vw, 54px); font-weight: 600; letter-spacing: -0.01em; text-align: center; margin-bottom: 18px; color: var(--fg); }
+body.magic.mg-empty .mg-hello { display: block; }
+
+/* ---- the box ---- */
+.mg-box { width: min(920px, 92vw); display: flex; align-items: flex-end; gap: 10px; background: var(--bg2); border: 2px solid var(--line);
+  border-radius: 34px; padding: 10px 10px 10px 28px; box-shadow: 0 10px 40px rgba(0, 0, 0, .18); transition: border-color .15s, box-shadow .15s; }
+.mg-box:focus-within { border-color: var(--acc); box-shadow: 0 10px 44px rgba(0, 0, 0, .22), 0 0 0 4px color-mix(in srgb, var(--acc) 22%, transparent); }
+.mg-input { flex: 1 1 auto; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--fg); resize: none; overflow-y: auto;
+  font: 400 24px/1.45 "Segoe UI Variable", "Segoe UI", system-ui, sans-serif; padding: 13px 0; max-height: 40vh; box-shadow: none !important; border: 0 !important; background: transparent !important; border-radius: 0; }
+.mg-input::placeholder { color: var(--dim); opacity: 1; }
+.mg-mic, .mg-send { flex: 0 0 auto; width: 62px; height: 62px; border-radius: 50%; border: 0; display: grid; place-items: center; cursor: pointer; padding: 0;
+  transition: transform .1s, background .15s, opacity .15s; }
+.mg-mic svg, .mg-send svg { width: 30px; height: 30px; fill: currentColor; }
+.mg-mic { background: var(--bg3); color: var(--fg); }
+.mg-mic:hover { background: color-mix(in srgb, var(--acc) 18%, var(--bg3)); }
+.mg-mic.rec { background: var(--bad); color: #fff; animation: mg-pulse 1.2s ease-in-out infinite; }
+.mg-mic:disabled { opacity: .5; cursor: wait; }
+.mg-send { background: var(--acc); color: #fff; }
+.mg-send:hover { filter: brightness(1.08); }
+.mg-mic:active, .mg-send:active { transform: scale(.94); }
+.mg-send .mg-stop { display: none; }
+.mg-send.stopping { background: var(--fg); color: var(--bg); width: auto; padding: 0 24px 0 18px; border-radius: 31px !important; display: flex; gap: 8px; font: 600 21px/1 "Segoe UI Variable", "Segoe UI", system-ui, sans-serif; }
+.mg-send.stopping svg.mg-stop { display: block; } .mg-send.stopping span.mg-stop { display: inline; }
+.mg-send.stopping .mg-arrow { display: none; }
+@keyframes mg-pulse { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--bad) 55%, transparent); } 50% { box-shadow: 0 0 0 14px transparent; } }
+
+/* ---- plain-words progress ---- */
+.mg-status { min-height: 0; font-size: 21px; color: var(--fg); opacity: 0; transition: opacity .2s; text-align: center; max-width: 92vw; }
+.mg-status.on { opacity: .85; min-height: 30px; }
+#magic.busy .mg-status.on::before { content: ""; display: inline-block; width: 12px; height: 12px; margin-right: 12px; border-radius: 50%;
+  background: var(--acc); vertical-align: 2px; animation: mg-breathe 1.4s ease-in-out infinite; }
+@keyframes mg-breathe { 0%, 100% { opacity: .25; transform: scale(.8); } 50% { opacity: 1; transform: scale(1.1); } }
+
+/* ---- the way back: tiny faint gear ---- */
+.mg-gear { position: fixed; top: 10px; right: 12px; z-index: 50; width: 44px; height: 44px; padding: 0; border: 0; background: transparent;
+  color: var(--dim); font-size: 20px; line-height: 44px; opacity: .45; cursor: pointer; border-radius: 50%; }
+.mg-gear:hover, .mg-gear:focus-visible { opacity: .9; background: var(--bg3); }
+
+/* ---- the conversation, big and friendly ---- */
+body.magic #messages { flex: 1 1 auto; padding: 40px max(24px, calc((100% - 920px) / 2)) 20px; font-size: 21px; line-height: 1.6; }
+body.magic #messages .msg { margin: 0 0 28px; padding: 0; border: 0; background: transparent; max-width: none; }
+body.magic #messages .msg.user { display: flex; justify-content: flex-end; }
+body.magic #messages .msg.user .bubble { font-size: 21px; background: var(--user); color: var(--fg); border-radius: 26px; padding: 14px 22px; max-width: 80%; white-space: pre-wrap; border: 0; }
+body.magic #messages .msg.assistant .md { font-size: 21px; }
+body.magic #messages .msg.assistant .md p { margin: 0 0 12px; }
+body.magic #messages .msg.assistant .md pre { font-size: 14px; }
+body.magic #messages .msg.assistant .md a.path { word-break: break-all; font-size: 15px; color: var(--dim); }
+
+/* what we made: its own place beside the chat, never moved by it */
+body.magic #main > #mg-stage:not([hidden]) { display: flex !important; }
+body:not(.magic) #mg-stage { display: none; }
+#mg-stage { flex: 1 1 60%; min-width: 0; flex-direction: column; gap: 10px; padding: 24px 60px 4px 0; position: relative; }
+body.magic.mg-staged #magic { gap: 6px; padding: 6px 24px 12px; } body.magic.mg-staged .mg-calm { display: none; }
+.mg-chips { display: flex; flex-wrap: wrap; gap: 12px; margin: 10px 0; } .mg-chips .mg-chip { margin: 0; }
+body.magic.mg-staged #center { flex: 1 1 40%; }
+body.magic.mg-staged #messages { padding-left: 28px; padding-right: 24px; }
+@media (max-width: 1090px) { body.magic:not(.mg-staged) #messages { padding-right: 64px; } body.magic[data-th]:not(.mg-staged) #messages { padding-right: 82px; } }      /* the gear at the top right never lies on a message */
+.mg-view { flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; border-radius: 22px; background: var(--bg3); }
+.mg-view img, .mg-view video { max-width: 100%; max-height: 100%; } .mg-view img { cursor: zoom-in; touch-action: none; user-select: none; }
+.mg-view audio { width: min(560px, 90%); }
+.mg-view iframe, .mg-view model-viewer { width: 100%; height: 100%; border: 0; } .mg-view iframe { background: #fff; }
+.mg-bar { display: flex; gap: 10px; justify-content: center; }
+.mg-bar button { font-size: 18px; padding: 8px 22px; border-radius: 14px; border: 0; background: var(--bg3); color: var(--fg); cursor: pointer; }
+.mg-newer { position: absolute; bottom: 76px; left: 50%; transform: translateX(-50%); font-size: 20px; padding: 14px 28px; border-radius: 18px; border: 0; background: var(--acc); color: #fff; cursor: pointer; box-shadow: 0 8px 30px rgba(0, 0, 0, .35); z-index: 3; }
+.mg-newer[hidden] { display: none; } body.magic.dark .mg-newer { color: #06121f; }
+body.magic.mg-full #mg-stage { position: fixed; inset: 0; z-index: 40; background: var(--bg); padding: 16px; }
+.mg-chip { display: flex; align-items: center; gap: 14px; margin: 12px 0; padding: 12px 20px; font-size: 20px; border-radius: 18px; border: 2px solid var(--line); background: var(--bg2); color: var(--fg); cursor: pointer; }
+.mg-chip:hover { border-color: var(--acc); } .mg-chip img { height: 84px; border-radius: 10px; }
+@media (max-width: 1000px) { body.magic.mg-staged #main { flex-direction: column-reverse; } #mg-stage { padding: 16px 16px 0; flex-basis: 55%; } }
+
+/* approvals: plain words, big Yes / No */
+body.magic #messages .approve { font-size: 22px; padding: 24px 26px; margin: 18px 0; border-radius: 22px; border: 2px solid var(--warn); background: var(--bg2); }
+body.magic #messages .approve.mg-ask-card:has(.mg-ask) > b, body.magic #messages .approve > pre, body.magic #messages .approve > span,
+body.magic #messages .approve .btns span { display: none !important; }
+.mg-ask-q { font-size: 24px; font-weight: 600; margin-bottom: 4px; }
+.mg-ask-s { font-size: 21px; color: var(--dim); margin-bottom: 16px; }
+body.magic #messages .approve .btns { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 10px; }
+body.magic #messages .approve .btns button { font-size: 24px; padding: 14px 44px; min-width: 150px; border-radius: 18px; cursor: pointer; }
+
+/* ---- fix pass round buttons (next.css button radius outranks plain classes), light theme, contrast ---- */
+body.magic .mg-mic, body.magic .mg-send, body.magic .mg-gear { border-radius: 50%; }
+body.magic.dark .mg-send:not(.stopping) { color: #06121f; }
+body.magic.light .mg-box { background: #fff; border-color: #c5cfdf; box-shadow: 0 10px 36px rgba(20, 40, 80, .12); }
+body.magic.light .mg-mic:not(.rec) { background: #e4eaf4; }
+body.magic.light .mg-send:not(.stopping) { background: #1f66c4; color: #fff; }
+
+/* ideas line, "make something new", the gear's "leave?" question */
+.mg-try { display: none; border: 0; background: transparent; color: var(--dim); font-size: 20px; cursor: pointer; padding: 4px 12px; margin: -10px 0 8px; border-radius: 12px; }
+.mg-try:hover { color: var(--fg); background: var(--bg3); }
+body.magic.mg-empty .mg-try { display: block; }
+.mg-new { border: 0; background: transparent; color: var(--dim); font-size: 19px; cursor: pointer; padding: 6px 16px; border-radius: 14px; text-decoration: underline; text-underline-offset: 4px; }
+.mg-new:hover { color: var(--fg); background: var(--bg3); }
+.mg-new[hidden] { display: none; }
+.mg-leave { position: fixed; top: 58px; right: 12px; z-index: 51; background: var(--bg2); border: 2px solid var(--line); border-radius: 18px; padding: 16px 18px;
+  box-shadow: 0 10px 36px rgba(0, 0, 0, .25); display: flex; flex-wrap: wrap; gap: 10px; max-width: 320px; }
+.mg-leave[hidden] { display: none; }
+.mg-leave-q { width: 100%; font-size: 19px; font-weight: 600; margin-bottom: 4px; }
+.mg-leave button { font-size: 18px; padding: 10px 20px; border-radius: 14px; cursor: pointer; }
+.mg-leave .mg-stay { background: var(--acc); color: #fff; border: 0; }
+body.magic.dark .mg-leave .mg-stay { color: #06121f; }
+
+/* friendly error with "Try again"; answered approvals */
+.mg-oops { margin: 16px 0; padding: 20px 24px; border-radius: 20px; background: var(--bg2); border: 2px solid var(--line); }
+.mg-oops-q { font-size: 22px; margin-bottom: 14px; }
+.mg-oops button { font-size: 22px; padding: 12px 36px; border-radius: 16px; cursor: pointer; background: var(--acc); color: #fff; border: 0; }
+body.magic.dark .mg-oops button { color: #06121f; }
+body.magic #messages .approve.mg-done { border-color: var(--line); color: var(--dim); font-size: 20px; padding: 14px 22px; }
+
+/* gentle entrance */
+@keyframes mg-in { from { opacity: 0; transform: translateY(6px); } }
+body.magic.mg-empty #magic { animation: mg-in .35s ease-out; }
+@media (prefers-reduced-motion: reduce) { #magic, #magic * { animation: none !important; transition: none !important; } }
+
+/* fixes from the person's live test */
+body.magic #messages .msg .trace { display: none !important; }
+.mg-showit { font-size: 20px; padding: 14px 26px; border-radius: 16px; background: var(--acc); color: #fff; border: 0; cursor: pointer; }
+
+/* first-time user */
+.mg-gone { font-size: 24px; color: var(--dim); text-align: center; padding: 24px; }
+.mg-chip[hidden] { display: none !important; }
+.mg-view { position: relative; } .mg-cover { position: absolute; inset: 0; display: grid; place-items: center; background: var(--bg2); z-index: 2; } .mg-cover.mg-first { inset: auto 0 0 0; padding: 10px; font-size: 20px; }
+.mg-foot { display: flex; gap: 18px; justify-content: center; flex-wrap: wrap; }
+#mg-later .n { background: var(--bg3) !important; color: var(--fg) !important; }
+#mg-things { position: fixed; inset: 0; z-index: 60; background: var(--bg); padding: 32px 48px; display: flex; flex-direction: column; gap: 22px; align-items: center; }
+.mg-things-t { font-size: 34px; font-weight: 600; } #mg-things .mg-new { font-size: 24px; }
+.mg-things-g { flex: 1; overflow: auto; width: 100%; display: grid; gap: 20px; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); align-content: start; }
+.mg-thing { display: flex; flex-direction: column; gap: 10px; align-items: center; padding: 14px; border: 0; border-radius: 18px; background: var(--bg2); color: var(--fg); font-size: 19px; cursor: pointer; overflow-wrap: anywhere; }
+.mg-thing:hover, .mg-thing:focus-visible { background: var(--bg3); } .mg-pic { width: 100%; height: 140px; display: grid; place-items: center; font-size: 46px; color: var(--dim); overflow: hidden; border-radius: 12px; }
+.mg-pic img { width: 100%; height: 100%; object-fit: cover; }
+/* Earlier: what waits, old chats and made things in one list */
+.mg-find { width: min(620px, 100%); font-size: 20px; padding: 12px 22px; border-radius: 99px; border: 1px solid var(--line); background: var(--bg2); color: var(--fg); }
+.mg-find::placeholder { color: inherit; opacity: .7; }
+.mg-ear { flex: 1; min-height: 0; overflow: auto; width: min(1100px, 100%); display: flex; flex-direction: column; gap: 10px; padding: 2px 6px; }
+.mg-ear-h { font-size: 17px; color: var(--fg); opacity: .8; margin: 14px 4px 0; } .mg-ear .mg-things-g { flex: none; overflow: visible; }
+.mg-thing.mg-old { flex: none; flex-direction: row; justify-content: space-between; gap: 18px; padding: 13px 20px; text-align: left; } .mg-old small { flex: none; font-size: 15px; opacity: .75; } .mg-old.mg-more { justify-content: center; }
+.mg-none { text-align: center; margin: 8vh 0; font-size: 20px; opacity: .85; }
+@media (max-width: 700px) { #mg-things { padding: 22px 16px; gap: 14px; } }
+/* the lock and the paper clip at the box, and Copy at an answer */
+.mg-lock, .mg-clip { flex: 0 0 auto; align-self: center; width: 40px; height: 44px; padding: 0; border: 0; background: none; color: inherit; opacity: .55; cursor: pointer; display: grid; place-items: center; border-radius: 14px; }
+.mg-lock svg, .mg-clip svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; } .mg-lock:hover, .mg-lock:focus-visible, .mg-clip:hover, .mg-clip:focus-visible, .mg-lock[aria-pressed=true] { opacity: 1; } .mg-lock[aria-pressed=true] rect { fill: currentColor; }
+body.magic #messages .msg.assistant { position: relative; }
+.mg-copy { position: absolute; right: 12px; bottom: 8px; z-index: 2; font-size: 15px; padding: 5px 16px; border-radius: 99px; border: 1px solid var(--line); background: var(--bg2); color: var(--fg); cursor: pointer; opacity: 0; transition: opacity .15s; }
+.mg-copy[hidden], body:not(.magic) .mg-copy { display: none; } .msg:hover > .mg-copy, .mg-copy:focus-visible, .mg-copy:hover { opacity: 1; } @media (hover: none) { .mg-copy { opacity: 1; } body.magic #messages .msg.assistant:has(> .mg-copy:not([hidden])) { padding-bottom: 48px; } }
+@media (max-width: 560px) { .mg-clip { display: none; } } @media (max-width: 420px) { .mg-lock { width: 30px; } }
+.mg-line { flex: none; display: flex; gap: 8px; align-items: stretch; } .mg-line .mg-old { flex: 1; min-width: 0; } .mg-x { flex: none; width: 44px; border: 0; background: none; color: inherit; font-size: 17px; cursor: pointer; opacity: 0; border-radius: 14px; } .mg-line:hover .mg-x, .mg-x:focus-visible { opacity: .75; } .mg-x:hover { opacity: 1; } @media (hover: none) { .mg-x { opacity: .75; } }
+#mg-things { color: var(--fg); } #mg-things #ks-undo { font-size: 18px; bottom: 84px; }
+/* the way to Developer, the first line of the settings page */
+.mg-way { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 16px; font-size: 19px; } .mg-way small { display: block; font-size: 15px; opacity: .8; } body.magic .mg-leave .mg-way .mg-go { flex: none; min-height: 46px; font-size: 17px; padding: 0 20px; border-radius: min(var(--round, 14px), 26px); }
+#magic #mg-add.under { position: static; order: 99; transform: none; flex: none; align-self: center; margin: 10px auto 6px; }
+body.magic.mg-empty #magic:has(> #mg-add.under) { padding-bottom: 6px; }        /* it takes the empty room below, so nothing else moves out of the window */
+@media (max-height: 760px) { body.magic.mg-empty #magic:has(.mg-wait:not([hidden])) { & > .mg-foot { order: 1 !important; } & > :is(.kc-entry, .mg-calm, .th-ideas) { order: 6 !important; } } }        /* a low window: what waits for an OK stands above the tiles, seen without scrolling */
+@media (max-height: 760px) and (max-width: 900px) { body.magic.next.mg-empty:not([data-th]):not(.th-first) #magic .th-ideas button { min-height: 84px; padding: 10px; gap: 8px; } }        /* a low window: two rows of tiles and everything below them still fit */
+@media (max-width: 640px) { body.magic.mg-empty #magic .mg-hello { padding-left: 58px; padding-right: 58px; box-sizing: border-box; } }        /* a narrow window: the question never runs under the settings wheel */
+/* the line that changes says what it is doing now */ body.magic.ks-msgs #messages .md.step-note.fold { display: none; }
+/* the work in Magic: calm, smaller than what is said */ body.magic #messages :is(details.think, details.tool) { background: var(--bg2); color: var(--dim); border: 1px solid var(--line); border-radius: 14px; font-size: 16px; padding: 6px 14px; margin: 6px 0; } body.magic #messages .steps { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; } body.magic #messages .steps .sp-pop { flex: 1 1 100%; } body.magic #messages .steps .steps-btn, .work-btn.in-line { font-size: 16px; min-height: 38px; padding: 4px 16px; }
+.mg-now { font: inherit; font-size: 15px; padding: 7px 18px; border-radius: 99px; border: 1px solid currentColor; background: transparent; color: var(--fg); cursor: pointer; }
+.mg-now[hidden] { display: none; }

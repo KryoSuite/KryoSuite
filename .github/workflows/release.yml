@@ -1,0 +1,20 @@
+# DOESN'T WORK YET: it stops at build.py, because the window program isn't built on GitHub yet (docs/build.md). Releases are built on our own PC until then.
+# DRAFT, only started by hand. Builds the release from the source and puts it up as a hidden draft. A person looks at it and publishes it.
+name: Release draft
+on: { workflow_dispatch: }
+permissions: { contents: write }
+jobs:
+  draft:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.13" }
+      - run: python scripts/test.py --release
+      - run: python scripts/build.py
+      - shell: pwsh
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          $v = (Get-Content VERSION).Trim()
+          gh release create "v$v" --draft --target $env:GITHUB_SHA --title "KryoSuite $v" --notes-file out/release/notes.md "out/release/KryoSuite-Setup-$v-x64.exe" out/release/SHA256SUMS.txt

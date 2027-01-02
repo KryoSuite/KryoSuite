@@ -1,0 +1,712 @@
+{
+ "t49": {
+  "class_type": "LoraLoaderModelOnly",
+  "inputs": {
+   "lora_name": "comfy_tatami_basecolor.safetensors",
+   "strength_model": 1,
+   "model": [
+    "t53",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "LoraLoaderModelOnly"
+  }
+ },
+ "t50": {
+  "class_type": "ConditioningLoader",
+  "inputs": {
+   "conditioning_name": "marigold_v2_albedo_conditioning.safetensors"
+  },
+  "_meta": {
+   "title": "ConditioningLoader"
+  }
+ },
+ "t51": {
+  "class_type": "VAELoader",
+  "inputs": {
+   "vae_name": "marigold_v2_albedo_vae.safetensors"
+  },
+  "_meta": {
+   "title": "VAELoader"
+  }
+ },
+ "t52": {
+  "class_type": "UNETLoader",
+  "inputs": {
+   "unet_name": "qwen_image_edit_2509_int8_convrot.safetensors",
+   "weight_dtype": "default"
+  },
+  "_meta": {
+   "title": "UNETLoader"
+  }
+ },
+ "t53": {
+  "class_type": "ModelSamplingAuraFlow",
+  "inputs": {
+   "shift": 1.73,
+   "sampling": "img_to_img_velocity",
+   "model": [
+    "t54",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "ModelSamplingAuraFlow"
+  }
+ },
+ "t54": {
+  "class_type": "SeamlessTiling",
+  "inputs": {
+   "tile_x": true,
+   "tile_y": true,
+   "model": [
+    "t52",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "SeamlessTiling"
+  }
+ },
+ "t55": {
+  "class_type": "LoraLoaderModelOnly",
+  "inputs": {
+   "lora_name": "comfy_tatami_roughness.safetensors",
+   "strength_model": 1,
+   "model": [
+    "t53",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "LoraLoaderModelOnly"
+  }
+ },
+ "t56": {
+  "class_type": "BasicGuider",
+  "inputs": {
+   "model": [
+    "t55",
+    0
+   ],
+   "conditioning": [
+    "t50",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "BasicGuider"
+  }
+ },
+ "t57": {
+  "class_type": "DisableNoise",
+  "inputs": {},
+  "_meta": {
+   "title": "DisableNoise"
+  }
+ },
+ "t58": {
+  "class_type": "KSamplerSelect",
+  "inputs": {
+   "sampler_name": "euler"
+  },
+  "_meta": {
+   "title": "KSamplerSelect"
+  }
+ },
+ "t59": {
+  "class_type": "BasicGuider",
+  "inputs": {
+   "model": [
+    "t49",
+    0
+   ],
+   "conditioning": [
+    "t50",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "BasicGuider"
+  }
+ },
+ "t60": {
+  "class_type": "ManualSigmas",
+  "inputs": {
+   "sigmas": "0.5, 0"
+  },
+  "_meta": {
+   "title": "ManualSigmas"
+  }
+ },
+ "t62": {
+  "class_type": "SamplerCustomAdvanced",
+  "inputs": {
+   "noise": [
+    "t57",
+    0
+   ],
+   "guider": [
+    "t56",
+    0
+   ],
+   "sampler": [
+    "t58",
+    0
+   ],
+   "sigmas": [
+    "t60",
+    0
+   ],
+   "latent_image": [
+    "t101",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "SamplerCustomAdvanced"
+  }
+ },
+ "t63": {
+  "class_type": "SamplerCustomAdvanced",
+  "inputs": {
+   "noise": [
+    "t57",
+    0
+   ],
+   "guider": [
+    "t59",
+    0
+   ],
+   "sampler": [
+    "t58",
+    0
+   ],
+   "sigmas": [
+    "t60",
+    0
+   ],
+   "latent_image": [
+    "t101",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "SamplerCustomAdvanced"
+  }
+ },
+ "t66": {
+  "class_type": "SaveImageAdvanced",
+  "inputs": {
+   "filename_prefix": "tatami_roughness",
+   "format": "png",
+   "format.bit_depth": "8-bit",
+   "format.input_color_space": "sRGB",
+   "format.channels": "grayscale (1 channel)",
+   "images": [
+    "t103",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "SaveImageAdvanced"
+  }
+ },
+ "t67": {
+  "class_type": "MarigoldV2PostProcess",
+  "inputs": {
+   "prediction": "albedo",
+   "image": [
+    "t102",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "MarigoldV2PostProcess"
+  }
+ },
+ "t68": {
+  "class_type": "LoraLoaderModelOnly",
+  "inputs": {
+   "lora_name": "comfy_tatami_ao.safetensors",
+   "strength_model": 1,
+   "model": [
+    "t53",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "LoraLoaderModelOnly"
+  }
+ },
+ "t69": {
+  "class_type": "SaveImageAdvanced",
+  "inputs": {
+   "filename_prefix": "tatami_basecolor",
+   "format": "png",
+   "format.bit_depth": "8-bit",
+   "format.input_color_space": "sRGB",
+   "format.channels": "auto",
+   "images": [
+    "t67",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "SaveImageAdvanced"
+  }
+ },
+ "t70": {
+  "class_type": "LoraLoaderModelOnly",
+  "inputs": {
+   "lora_name": "comfy_tatami_height.safetensors",
+   "strength_model": 1,
+   "model": [
+    "t53",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "LoraLoaderModelOnly"
+  }
+ },
+ "t71": {
+  "class_type": "ConditioningLoader",
+  "inputs": {
+   "conditioning_name": "marigold_v2_depth_conditioning.safetensors"
+  },
+  "_meta": {
+   "title": "ConditioningLoader"
+  }
+ },
+ "t72": {
+  "class_type": "VAELoader",
+  "inputs": {
+   "vae_name": "marigold_v2_depth_log_stage2_vae.safetensors"
+  },
+  "_meta": {
+   "title": "VAELoader"
+  }
+ },
+ "t73": {
+  "class_type": "BasicGuider",
+  "inputs": {
+   "model": [
+    "t68",
+    0
+   ],
+   "conditioning": [
+    "t71",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "BasicGuider"
+  }
+ },
+ "t74": {
+  "class_type": "SamplerCustomAdvanced",
+  "inputs": {
+   "noise": [
+    "t57",
+    0
+   ],
+   "guider": [
+    "t73",
+    0
+   ],
+   "sampler": [
+    "t58",
+    0
+   ],
+   "sigmas": [
+    "t60",
+    0
+   ],
+   "latent_image": [
+    "t105",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "SamplerCustomAdvanced"
+  }
+ },
+ "t75": {
+  "class_type": "BasicGuider",
+  "inputs": {
+   "model": [
+    "t70",
+    0
+   ],
+   "conditioning": [
+    "t71",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "BasicGuider"
+  }
+ },
+ "t78": {
+  "class_type": "SamplerCustomAdvanced",
+  "inputs": {
+   "noise": [
+    "t57",
+    0
+   ],
+   "guider": [
+    "t75",
+    0
+   ],
+   "sampler": [
+    "t58",
+    0
+   ],
+   "sigmas": [
+    "t60",
+    0
+   ],
+   "latent_image": [
+    "t105",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "SamplerCustomAdvanced"
+  }
+ },
+ "t79": {
+  "class_type": "SaveImageAdvanced",
+  "inputs": {
+   "filename_prefix": "tatami_ao",
+   "format": "png",
+   "format.bit_depth": "8-bit",
+   "format.input_color_space": "sRGB",
+   "format.channels": "grayscale (1 channel)",
+   "images": [
+    "t107",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "SaveImageAdvanced"
+  }
+ },
+ "t81": {
+  "class_type": "MarigoldV2PostProcess",
+  "inputs": {
+   "prediction": "depth",
+   "image": [
+    "t106",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "MarigoldV2PostProcess"
+  }
+ },
+ "t82": {
+  "class_type": "SaveImageAdvanced",
+  "inputs": {
+   "filename_prefix": "tatami_height",
+   "format": "png",
+   "format.bit_depth": "16-bit",
+   "format.input_color_space": "sRGB",
+   "format.channels": "grayscale (1 channel)",
+   "images": [
+    "t81",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "SaveImageAdvanced"
+  }
+ },
+ "t83": {
+  "class_type": "LoraLoaderModelOnly",
+  "inputs": {
+   "lora_name": "comfy_tatami_normal.safetensors",
+   "strength_model": 1,
+   "model": [
+    "t53",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "LoraLoaderModelOnly"
+  }
+ },
+ "t84": {
+  "class_type": "ConditioningLoader",
+  "inputs": {
+   "conditioning_name": "marigold_v2_normals_conditioning.safetensors"
+  },
+  "_meta": {
+   "title": "ConditioningLoader"
+  }
+ },
+ "t85": {
+  "class_type": "VAELoader",
+  "inputs": {
+   "vae_name": "marigold_v2_normals_vae.safetensors"
+  },
+  "_meta": {
+   "title": "VAELoader"
+  }
+ },
+ "t86": {
+  "class_type": "BasicGuider",
+  "inputs": {
+   "model": [
+    "t83",
+    0
+   ],
+   "conditioning": [
+    "t84",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "BasicGuider"
+  }
+ },
+ "t88": {
+  "class_type": "SamplerCustomAdvanced",
+  "inputs": {
+   "noise": [
+    "t57",
+    0
+   ],
+   "guider": [
+    "t86",
+    0
+   ],
+   "sampler": [
+    "t58",
+    0
+   ],
+   "sigmas": [
+    "t60",
+    0
+   ],
+   "latent_image": [
+    "t109",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "SamplerCustomAdvanced"
+  }
+ },
+ "t90": {
+  "class_type": "MarigoldV2PostProcess",
+  "inputs": {
+   "prediction": "normals",
+   "image": [
+    "t110",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "MarigoldV2PostProcess"
+  }
+ },
+ "t91": {
+  "class_type": "SaveImageAdvanced",
+  "inputs": {
+   "filename_prefix": "tatami_normal",
+   "format": "png",
+   "format.bit_depth": "8-bit",
+   "format.input_color_space": "sRGB",
+   "format.channels": "auto",
+   "images": [
+    "t90",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "SaveImageAdvanced"
+  }
+ },
+ "t99": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "stratified_sandstone.png"
+  },
+  "_meta": {
+   "title": "LoadImage"
+  }
+ },
+ "t100": {
+  "class_type": "SeamlessTilingVAE",
+  "inputs": {
+   "tile_x": true,
+   "tile_y": true,
+   "vae": [
+    "t51",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "SeamlessTilingVAE"
+  }
+ },
+ "t101": {
+  "class_type": "VAEEncode",
+  "inputs": {
+   "pixels": [
+    "t99",
+    0
+   ],
+   "vae": [
+    "t100",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "VAEEncode"
+  }
+ },
+ "t102": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "t63",
+    0
+   ],
+   "vae": [
+    "t100",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "VAEDecode"
+  }
+ },
+ "t103": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "t62",
+    0
+   ],
+   "vae": [
+    "t100",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "VAEDecode"
+  }
+ },
+ "t104": {
+  "class_type": "SeamlessTilingVAE",
+  "inputs": {
+   "tile_x": true,
+   "tile_y": true,
+   "vae": [
+    "t72",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "SeamlessTilingVAE"
+  }
+ },
+ "t105": {
+  "class_type": "VAEEncode",
+  "inputs": {
+   "pixels": [
+    "t99",
+    0
+   ],
+   "vae": [
+    "t104",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "VAEEncode"
+  }
+ },
+ "t106": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "t78",
+    0
+   ],
+   "vae": [
+    "t104",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "VAEDecode"
+  }
+ },
+ "t107": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "t74",
+    0
+   ],
+   "vae": [
+    "t104",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "VAEDecode"
+  }
+ },
+ "t108": {
+  "class_type": "SeamlessTilingVAE",
+  "inputs": {
+   "tile_x": true,
+   "tile_y": true,
+   "vae": [
+    "t85",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "SeamlessTilingVAE"
+  }
+ },
+ "t109": {
+  "class_type": "VAEEncode",
+  "inputs": {
+   "pixels": [
+    "t99",
+    0
+   ],
+   "vae": [
+    "t108",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "VAEEncode"
+  }
+ },
+ "t110": {
+  "class_type": "VAEDecode",
+  "inputs": {
+   "samples": [
+    "t88",
+    0
+   ],
+   "vae": [
+    "t108",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "VAEDecode"
+  }
+ }
+}

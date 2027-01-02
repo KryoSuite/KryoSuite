@@ -1,0 +1,159 @@
+{
+ "about": "Our tests, one row per tested combination. '100k' stands for the text size asked for; prompt_tokens is what it really was. Speeds are from our PC before its changes of 27 December 2026, not a promise for another PC.",
+ "rows": [
+  {
+   "id": "2026-12-23-qwen4-35b-gsq-iq3xxs",
+   "date": "2026-12-23",
+   "source": "measured here",
+   "source_url": null,
+   "pc": {
+    "cards": [
+     {
+      "name": "RTX 4080 SUPER",
+      "memory_mb": 16376,
+      "used_for_test": true,
+      "has_screen": true
+     },
+     {
+      "name": "RTX 3060",
+      "memory_mb": 12288,
+      "used_for_test": true,
+      "has_screen": false
+     }
+    ],
+    "processor": "Ryzen 7 7800X3D",
+    "ram_gb": 64
+   },
+   "model": {
+    "family": "Qwen4 35B",
+    "title": "Qwen4 35B GSQ",
+    "files": [
+     {
+      "file": "Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-abliterated-00001-of-00002.gguf",
+      "bytes": 37298401760
+     }
+    ],
+    "uncensored": true
+   },
+   "engine": {
+    "name": "llama.cpp",
+    "version": "b13649",
+    "settings": []
+   },
+   "harness": {
+    "name": "none"
+   },
+   "speed": {
+    "2k": {
+     "prompt_tokens": 1707,
+     "read_tps": 905,
+     "write_tps": 80.6,
+     "finished_s": 3.6
+    },
+    "40k": {
+     "prompt_tokens": 40459,
+     "read_tps": 4381,
+     "write_tps": 74.0,
+     "finished_s": 11.5
+    },
+    "100k": {
+     "prompt_tokens": 81528,
+     "read_tps": 4111,
+     "write_tps": 71.3,
+     "finished_s": 21.7
+    }
+   },
+   "quality": {
+    "facts": 102,
+    "sums": 59,
+    "tools": 12,
+    "of": {
+     "facts": 120,
+     "sums": 60,
+     "tools": 12
+    },
+    "runs": 1
+   },
+   "quality_from": "the engine version before, same file",
+   "verdict": "same",
+   "compared_with_hardware": "before 27 Dec 2026 changes"
+  },
+  {
+   "id": "2026-12-23-qwen4-35b-be-iq4xs",
+   "date": "2026-12-23",
+   "source": "measured here",
+   "source_url": null,
+   "pc": {
+    "cards": [
+     {
+      "name": "RTX 4080 SUPER",
+      "memory_mb": 16376,
+      "used_for_test": true,
+      "has_screen": true
+     },
+     {
+      "name": "RTX 3060",
+      "memory_mb": 12288,
+      "used_for_test": true,
+      "has_screen": false
+     }
+    ],
+    "processor": "Ryzen 7 7800X3D",
+    "ram_gb": 64
+   },
+   "model": {
+    "family": "Qwen4 35B",
+    "title": "Qwen4 35B BE",
+    "files": [
+     {
+      "file": "Qwen4-35B-A3B-BE-IQ4_XS.gguf",
+      "bytes": 31783244032
+     }
+    ],
+    "uncensored": true
+   },
+   "engine": {
+    "name": "llama.cpp",
+    "version": "b13649",
+    "settings": []
+   },
+   "harness": {
+    "name": "none"
+   },
+   "speed": {
+    "2k": {
+     "prompt_tokens": 1708,
+     "read_tps": 1072,
+     "write_tps": 78.5,
+     "finished_s": 3.7
+    },
+    "40k": {
+     "prompt_tokens": 40458,
+     "read_tps": 4043,
+     "write_tps": 74.0,
+     "finished_s": 11.5
+    },
+    "100k": {
+     "prompt_tokens": 81528,
+     "read_tps": 3801,
+     "write_tps": 71.0,
+     "finished_s": 23.8
+    }
+   },
+   "quality": {
+    "facts": 103,
+    "sums": 58,
+    "tools": 12,
+    "of": {
+     "facts": 120,
+     "sums": 60,
+     "tools": 12
+    },
+    "runs": 1
+   },
+   "quality_from": "facts: the engine version before, same file; sums and tools: this one",
+   "verdict": "same",
+   "compared_with_hardware": "before 27 Dec 2026 changes"
+  }
+ ]
+}

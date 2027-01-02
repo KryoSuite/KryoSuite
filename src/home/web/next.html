@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<!-- KryoSuite. Copyright (C) 2026-2027 KryoWare -->
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>KryoSuite</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/static/kryosuite.svg">
+<script src="/static/sizes.js?v=1"></script><script>window.KSKept = {}</script><script src="/static/ourtab.js?v=p0223"></script>
+<link rel="stylesheet" href="/static/style.css?v=0227">
+<link rel="stylesheet" href="/static/next.css?v=all61224">
+<link rel="stylesheet" href="/static/magic.css?v=a78">
+<link rel="stylesheet" href="/static/create.css?v=1223b">
+<link rel="stylesheet" href="/static/themes.css?v=all61224">
+<script>window.KSRead = {}</script><script src="/static/readable.js?v=v0219"></script>
+<link rel="stylesheet" href="/static/readable.css?v=v0219">
+<link rel="stylesheet" href="/static/looks-dev.css?v=all91224">
+</head>
+<body class="dark next">
+<script src="/static/scenes-dev.js?v=all171224"></script>
+<div id="magic" hidden></div>
+<script>window.KSSaved = {}</script>
+<script src="/static/themes.js?v=all171224"></script>
+<header id="top">
+  <button id="side-btn" class="icon" title="Show / hide the chat list (Ctrl+Shift+B)">&#9776;</button><div class="brand"><img src="/static/kryosuite.svg" alt=""><span>KryoSuite</span></div>
+  <div class="picker">
+    <select id="model" title="Model (brain) for this chat"></select>
+    <span class="hd-l hd-harness" aria-hidden="true">Harness</span>
+    <select id="harness" title="Harness: the program around the model that opens files, runs programs and brings back results. Leave it if unsure.">
+      <option value="direct">KryoSuite agent</option>
+      <option value="claude">Claude Code harness</option>
+      <option value="opencode">OpenCode harness</option>
+    </select>
+    <span class="hd-l hd-kind" aria-hidden="true">Method</span>
+    <select id="kind" title="Method. Chat = normal. Workflow = also follows your written working rules. Plan = writes a plan first and changes nothing until you say yes.">
+      <option value="chat">Chat</option><option value="workflow">Workflow</option><option value="plan">Plan</option>
+    </select>
+    <select id="thinking" title="How hard the model thinks">
+      <option value="off">Think: off</option><option value="low">Think: low</option><option value="high">Think: high</option><option value="xhigh">Think: max</option>
+    </select>
+  </div>
+  <div id="statusrow"><div id="plain-status" title="What KryoSuite is doing right now, in plain words. Resting = nothing working (a loaded model can still fill the memory bars). Working = something is actually being made."></div><div id="stats" title="Memory bars = room RESERVED on each card. Hover a card for how hard it is working right now."></div></div>
+  <div class="modes" role="group" aria-label="Priority">
+    <span id="mode-now"></span><span class="hd-l">Priority</span>
+    <button data-mode="work" title="The AI may use as much of the graphics card and memory as it can make good use of. Your other programs keep running, but heavy ones can get slow">AI</button>
+    <button data-mode="desk" title="KS-DESK-TIP">Shared</button>
+    <button data-mode="game" title="KS-GAME-TIP">Sidekick</button>
+  </div>
+  
+  <button id="full-btn" class="full-ctl" type="button">Full control</button>
+  <button id="kill-btn" class="danger" title="Stop everything the AI is doing and free the graphics cards">Kill everything</button>
+  <button id="adv-btn" class="pill" title="Advanced view: engine, memory, speeds and every step the AI takes (Ctrl+Shift+A)">Advanced</button>
+  <span id="more-wrap"><button id="more-btn" class="icon" title="More controls">&#8943;</button><div id="more-pop" class="hidden"></div></span>
+  <button id="theme-btn" class="icon" title="Light / dark (Ctrl+Shift+L)">&#9681;</button>
+  <button id="settings-btn" class="icon" title="Settings (Ctrl+,)">&#9881;</button>
+</header>
+<div id="main">
+  <aside id="sidebar">
+    <button id="new-chat" class="primary">+ New chat <kbd>Ctrl+N</kbd></button>
+    <input id="search" placeholder="Search chats (Ctrl+F)">
+    <div class="side-head">Projects <button id="new-project" class="tiny">+</button></div>
+    <div id="projects"></div>
+    <div class="side-head">Chats</div>
+    <div id="chats"></div>
+  </aside>
+  <section id="center">
+    <div id="chat-head">
+      <button type="button" id="chat-proj"></button><input id="chat-title" placeholder="New chat">
+      <div class="chat-tools">
+        <label title="Studio: this chat makes pictures, videos, songs, voices and 3D models. Off: it is used only when a job needs it, and it says so"><input type="checkbox" data-group="studio" checked> Studio</label>
+        <label title="Files: this chat reads and writes files and builds programs and pages. Off: it is used only when a job needs it, and it says so"><input type="checkbox" data-group="files" checked> Files</label>
+        <label title="Desktop: this chat sees your screen and clicks and types in your programs with your mouse and keyboard. It is never switched on for you"><input type="checkbox" data-group="desk"> Desktop</label>
+        <label title="PC control: this chat opens programs and works in their windows with your mouse and keyboard. It is never switched on for you"><input type="checkbox" data-group="pc"> PC control</label>
+        <label title="Browser: this chat opens web pages in its own browser, clicks and fills in. Off: it is used only when a job needs it, and it says so. In a Private chat it stays off until you tick it"><input type="checkbox" data-group="browser"> Browser</label>
+        <label title="Private: saved only on this PC, and the AI looks nothing up online: web search is off, unless you tick Browser too. A command you allow could still go online"><input type="checkbox" id="private"> Private</label>
+        <button id="compare-btn" class="tiny" title="Ask two models side by side">Compare</button>
+        <button id="export-btn" class="tiny" title="Save this chat as a text file (Markdown), with every step">Export</button>
+      </div>
+    </div>
+    <div id="messages"></div>
+    <div id="suggest"></div>
+    <div id="composer">
+      <div id="attachments"></div>
+      <div class="row">
+        <textarea id="input" rows="2" placeholder="Message KryoSuite...  (Enter = send, Shift+Enter = new line, / = commands, Ctrl+K = palette)"></textarea>
+        <div class="send-col">
+          <button id="attach-btn" class="icon" title="Attach files or pictures">&#128206;</button>
+          <button id="send-btn" class="primary">Send</button>
+          <button id="stop-btn" class="danger hidden">Stop</button>
+        </div>
+      </div>
+      <div class="meter"><button type="button" id="box-proj"></button><div id="ctx-bar"></div><span id="ctx-text"></span><span id="speed-text"></span></div>
+    </div>
+    <input type="file" id="file-input" multiple class="hidden">
+  </section>
+  <aside id="panel"><div id="panel-grip" role="separator" aria-orientation="vertical" aria-label="Width of the side panel" tabindex="0" title="Drag to make this side wider or smaller. Double-click: normal size. Arrow keys work, too."></div>
+    <nav id="tabs">
+      <button data-tab="preview" class="on">Preview</button>
+<button data-tab="engine" class="adv-only" title="Engine room: cards, memory, KV cache, model settings and a live trace of every step">Engine</button>
+<button data-tab="status" title="Live status of every project - updates itself as work gets done">Status <i id="st-dot" class="pipdot"></i></button>
+      <button data-tab="explain">Explain</button>
+      <button data-tab="ideas">Ideas</button>
+      <button data-tab="gallery">Gallery</button>
+<button data-tab="music" title="Song planner for Suno + your music">Music</button>
+      <button data-tab="jobs">Jobs</button>
+      <button data-tab="routines" title="Scheduled routines that run inside KryoSuite">Routines</button>
+      <button data-tab="help" title="How to change anything">Help</button>
+      <span id="tab-more-wrap"><button id="tab-more" class="icon" title="More tabs">&#8943;</button><div id="tab-more-menu" class="hidden"></div></span>
+      <button id="panel-close" class="icon" title="Hide panel (Ctrl+\)">&times;</button>
+    </nav>
+    <div class="tab on" id="tab-preview"><div class="pv-bar"><button id="pv-big" aria-pressed="false" title="The preview fills the whole window. Press it again, or Esc, to go back.">Full window</button><button id="pv-clear" title="Empties this Preview panel (Ctrl+Shift+X). Nothing is deleted: your files stay in the Gallery and folders.">&#10005; Clear preview</button></div><div id="pv-list"><div class="empty">Pictures, videos, audio, web pages and code from the chat show here.</div></div></div>
+    <div class="tab" id="tab-engine"><div id="eng"></div></div>
+    <div class="tab" id="tab-explain">
+      <textarea id="explain-topic" rows="2" placeholder="Topic or selected text..."></textarea>
+      <div class="seg"><button data-level="simple">Simple</button><button data-level="normal" class="on">Normal</button><button data-level="deep">Deep dive</button></div>
+      <div id="explain-out" class="md"></div>
+    </div>
+    <div class="tab" id="tab-ideas"><button id="ideas-btn">Give me ideas</button><div id="ideas-out" class="md"></div></div>
+    <div class="tab" id="tab-gallery"><div class="seg"><button data-gal="images" class="on">Pictures</button><button data-gal="videos">Videos</button><button data-gal="voices">Voices</button><button data-gal="music">Music</button><button data-gal="models">3D</button><button data-gal="more" title="Programs, web pages and documents">Programs &amp; pages</button></div><div id="made-sort"></div><div id="gallery"></div></div>
+    <div class="tab" id="tab-music">
+<div class="seg"><button data-mus="plan" class="on">Song planner</button><button data-mus="mash">Mashup</button><button data-mus="lib">Library</button></div>
+<div id="mus-mash" class="form hidden">
+<div class="help-foot">Pick two songs from KS-MUSIC\References. KryoSuite splits them, matches tempo, lines up the phrases and mixes them. For personal use (not for sale or monetized uploads).</div>
+<label>Beat from</label><select id="mx-a"></select>
+<label>Vocals from</label><select id="mx-b"></select>
+<div class="mu-row"><label class="mu-ck">Pitch shift (semitones) <input id="mx-shift" type="number" value="0" min="-6" max="6" style="width:56px"></label><button class="primary" id="mx-go">Make mashup</button></div>
+<div id="mx-out"></div>
+</div>
+<div id="mus-plan" class="form">
+<textarea id="mu-desc" rows="4" placeholder="Describe the song in your own words (style, mood, structure, sounds, key or time changes...)"></textarea>
+<div class="mu-row"><input id="mu-bpm" placeholder="BPM" size="5"><input id="mu-key" placeholder="Key (e.g. D)" size="8"><select id="mu-mode"><option value="">Mode</option><option>major</option><option>minor</option><option>dorian</option><option>phrygian</option><option>lydian</option><option>mixolydian</option><option>aeolian</option><option>locrian</option><option>harmonic minor</option></select><input id="mu-meter" placeholder="Time (e.g. 7/8)" size="7"><label class="mu-ck"><input type="checkbox" id="mu-inst"> Instrumental</label></div>
+<textarea id="mu-lyr" rows="3" placeholder="Your lyrics (optional, kept word for word)"></textarea>
+<button class="primary" id="mu-go">Plan it</button>
+<div id="mu-out"></div>
+<details><summary>Earlier plans</summary><div id="mu-plans"></div></details>
+</div>
+<div id="mus-lib" class="hidden">
+<div class="mu-row"><button id="mu-collect">Bring in Suno downloads</button><label class="btnlike">Add a reference song<input type="file" id="mu-ref" accept="audio/*" hidden></label></div>
+<div class="help-foot">Songs, stems and MIDI you download after pressing "Open Suno" are moved here from Downloads. Songs you copy into KS-MUSIC\References are picked up and measured (tempo, key, sections) automatically; they are for reading only and tagged "not safe to ship".</div>
+<div id="mu-lib"></div>
+</div>
+</div>
+<div class="tab" id="tab-jobs"><div id="jobs"></div></div>
+    <div class="tab" id="tab-routines">
+<div id="routine-list"></div>
+<div class="form" id="routine-form">
+<label>Name</label><input id="rt-name" placeholder="Morning backup check">
+<label>What should it do?</label><textarea id="rt-prompt" rows="3" placeholder="Plain words. Example: check my image folder for duplicates and tell me what you find."></textarea>
+<label>When? (e.g. 08:00, or every 30, or hourly, or monday 08:00, or 08:00,12:30,18:00)</label><input id="rt-sched" placeholder="09:00" value="09:00">
+<label>If missed (PC was busy / off at the time)</label><select id="rt-missed"><option value="run">Run at next start</option><option value="skip">Skip, wait for the next slot</option></select>
+<div class="mu-row"><button class="primary" id="rt-save">Save routine</button><button id="rt-run" title="Run it right now if the machine is free">Run now</button></div>
+<div class="help-foot">Routines run inside KryoSuite - no Windows Task Scheduler. They wait while you are chatting, the engine is locked or the PC is freed up for a game, then work in the <b>Routines</b> chat and announce when done. Results land in the Routines chat.</div>
+</div>
+</div>
+    <div class="tab" id="tab-status"><div class="st-top"><input id="st-q" placeholder="Search projects..." autocomplete="off"><span id="st-upd" class="dim"></span></div><div id="st-chips"></div><div id="st-live"></div><div id="st-list"></div><div class="st-feedhead">Recent changes <span class="dim">(updates itself)</span></div><div id="st-feed"></div></div>
+<div class="tab" id="tab-help"><input id="help-q" placeholder="What do you want to change? (e.g. uncensored, speed, video length)" autocomplete="off"><div id="help-list"></div><div class="help-foot">Full guide: <a href="#" data-open="KS-GUIDE">KS-GUIDE</a>. <a href="#" data-label="">How to read a model name</a></div></div>
+  </aside>
+</div>
+<div id="palette" class="modal hidden"><div class="box"><input id="palette-input" placeholder="Type a command..."><div id="palette-list"></div></div></div>
+<div id="dialog" class="modal hidden"><div class="box wide"><div id="dialog-body"></div></div></div>
+<div id="toast"></div>
+<script src="/static/smooth.js?v=all61224"></script>
+<script src="/static/projects.js?v=v0217"></script>
+<script src="/static/showme.js?v=ef0219"></script>
+<script src="/static/app.js?v=0221"></script><script defer src="/static/rules.js?v=1"></script><script defer src="/static/tune.js?v=1"></script>
+<script src="/static/fullcontrol.js?v=e0219"></script>
+<script src="/static/next.js?v=all61224"></script>
+<script src="/static/glow.js?v=g1"></script>
+<script src="/static/later.js?v=w0216"></script>
+<script src="/static/voice.js?v=1223s"></script>
+<script src="/static/skills.js?v=all61224"></script>
+<script src="/static/compare.js?v=1223s"></script>
+<script src="/static/magic.js?v=0221"></script>
+<script src="/static/extras.js?v=all171224"></script>
+<script src="/static/create.js?v=all61224"></script>
+<script src="/static/tips.js?v=all61224"></script>
+<script src="/static/help.js?v=0227"></script>
+<script src="/static/magic_files.js?v=1224a"></script>
+<script src="/static/steps.js?v=0227"></script><script src="/static/export.js?v=1"></script><script src="/static/worklook.js?v=1"></script>
+<script src="/static/team.js?v=all61224"></script>
+<script src="/static/models.js?v=0227c"></script>
+<script src="/static/ahead.js?v=all171224"></script>
+<script src="/static/carryon.js?v=0221"></script>
+<script src="/static/everyday.js?v=e0219"></script>
+<script src="/static/loads.js?v=1"></script><script src="/static/labels.js?v=1c"></script><script src="/static/more.js?v=0227"></script><script defer src="/static/storage.js?v=1"></script><script defer src="/static/pc_look.js?v=1"></script>
+<script src="/static/about.js?v=1224a"></script>
+<script src="/static/readme.js?v=0224"></script>
+<script src="/static/update.js?v=0224"></script>
+<script src="/static/report.js?v=1224a"></script>
+<script src="/static/moveit.js?v=mv0219"></script>
+<script src="/static/everyfile.js?v=ef0219"></script>
+<script src="/static/plan.js?v=p0221"></script>
+<script src="/static/whatnow.js?v=di0220"></script>
+<script src="/static/results.js?v=r0220"></script><script defer src="/static/tidy.js?v=1"></script>
+<script src="/static/dropin.js?v=di0220"></script>
+<script src="/static/before.js?v=sc0220"></script>
+<script src="/static/gamemode.js?v=m0227"></script><script src="/static/says.js?v=1"></script><script src="/static/exit.js?v=a78"></script><script src="/static/happened.js?v=h0224"></script><script src="/static/walk.js?v=w0224"></script>
+<script src="/static/setup_here.js?v=m0220"></script>
+</body>
+</html>

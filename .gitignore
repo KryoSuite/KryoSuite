@@ -1,0 +1,24 @@
+# made by the build
+/.cache/
+/out/
+__pycache__/
+*.pyc
+
+# never belongs here
+*.gguf
+*.safetensors
+*.exe
+*.dll
+*.zip
+*.whl
+*.nupkg
+owner.json
+kryosuite.json
+/data/
+
+# editors and Windows
+.vs/
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini

@@ -1,0 +1,25 @@
+# Please try
+
+- Open KryoSuite: does its new window open, and does your virus scanner stay quiet? If it says something, write down the exact words and the time.
+- Close the window with the X, open it again with the icon beside the clock. Is it at the same place?
+- Drag the edge above the preview up and down. Does it stay where you left it?
+- Work in one long chat for an hour. Does it still know what you said at the start?
+- Press "Exit". Is everything gone, and does it stay gone? Is your graphics card free?
+- Press "Kill everything" while a long answer or a summing-up is running. Does the AI stay off until you write again?
+- Let a full chat sum itself up. Do you see how far it is, and does Stop work?
+- Write "Remember this everywhere:" and a rule of your own. Does a new chat follow it?
+- Press "Free up my PC", close the window, open it again. The model must not load.
+- Start a long job. Does the AI ever go in circles, and does KryoSuite stop it? Did it ever stop something that was fine?
+- Add a sentence while a long answer is running. Is it still there afterwards?
+- Look up something for a person you know ("a present for ..."). The name shouldn't be in the search.
+- Developer: write a loose wish in one line. Did you get what you meant?
+- Make an exact part, for example a holder with measurements. Then write "make it a bit taller". Is it still the same part, only taller?
+- Rename a picture in the Gallery, then ask the chat to change that picture. Does it find it?
+- Ask for a 3D model of something real that you know well: your car, a game console, a guitar. Is it really that one? Then write what is wrong with it.
+- Ask the AI to look something up. Did a window open, or did it ask anything? It shouldn't.
+- Ask it to find and download something small. Was one card enough, and did it say everything you wanted to know?
+- Look into "My Creations". Do you find what you made without the Gallery?
+- Gallery: press "Put them in order" and look at the plan. Would you find your things again?
+- Close KryoSuite with the small icon next to the clock and open it again. Does everything come back?
+- Try three looks. Is anything missing in one of them that the others have?
+- What was confusing, slow or annoying?

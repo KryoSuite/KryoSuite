@@ -1,0 +1,37 @@
+name: Something doesn't work
+description: Tell us what went wrong. You don't need to know anything technical.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Everybody can read this page.** Please leave out names, chats and anything private, also in pictures.
+        Only the first two boxes are needed. If you would rather not write in public: "Tell us" in KryoSuite's Settings goes to us only.
+  - type: textarea
+    id: did
+    attributes: { label: "What did you do?", description: "Where you clicked or what you typed, in your own words." }
+    validations: { required: true }
+  - type: textarea
+    id: happened
+    attributes: { label: "What happened, and what did you expect?", description: "If there was a message, copy it or add a picture of it." }
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes: { label: "Which version?", description: "It stands in Settings, for example 0.2.27. \"Don't know\" is fine." }
+  - type: input
+    id: pc
+    attributes: { label: "Your PC", description: "If you know it: Windows version, graphics card, memory. \"Don't know\" is fine." }
+  - type: input
+    id: model
+    attributes: { label: "Which model?", description: "The name at the top of the window." }
+  - type: dropdown
+    id: again
+    attributes:
+      label: Does it happen again?
+      options: ["Every time", "Sometimes", "Only once so far", "I haven't tried again"]
+  - type: checkboxes
+    id: scanner
+    attributes:
+      label: Virus scanner
+      options:
+        - label: Windows or a virus scanner reported something. Please copy the exact message above, and don't allow or restore the file.

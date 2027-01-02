@@ -1,0 +1,70 @@
+Frame(origin=(0, 0, 0), normal=(0, 0, 1), up=None) # A place to build on.
+Frames(iterable=(), /) # Frames, as the distributors give them: the list moves, turns and offsets as one
+Handle(root, **anchors) # Root and anchors.
+along(path, pitch=None, count=None, spin=0, span=(0, 1)) # Along a path.
+arc(center=(0, 0), r=1, start=0, end=360, *, through=None, to=None) # Arc from start to end, anticlockwise if end > start: a path, or a poly run.
+assembly(name, *children, **anchors) # Parts and anchors.
+at(ob, x=None, y=None, z=None, rx=None, ry=None, rz=None, on=None, anchor=None, *, scale=None) # Place it: set what is given, keep the rest; anchor: "-Z", "+Y-Z"�.
+attach(handle, name, *children) # A detail, under a handle.
+bbox(ob, which) # Frame on its bounding box: a side "+X", an edge "+X-Y", a corner "+X-Y+Z".
+bend(ob, angle, axis='+Y', toward='+Z', *, step=None) # Curl along its own axis toward a perpendicular direction, angle in degrees.
+box(name, w, d, h) # On Z = 0, centred in X and Y.
+chamfer(ob, d, edges='all', d2=None, angle=None) # Bevel named edges.
+circle(d) # Centred.
+cone(name, d, h, d2=0) # Along Z, from Z = 0.
+copy(ob, name=None) # Copy with joints. A string names a single object. Lists copy in order and accept only a dict to rename parts and joints.
+cut(ob, *tools) # Subtract tools.
+cylinder(name, d, h) # Along Z, from Z = 0.
+delete(ob) # Remove it.
+dome(name, d, h) # Cap on Z = 0.
+ellipse(w, d) # Centred.
+extrude(name, profile, h=None, taper=0, twist=0, both=False, h2=None, on=None, until=None) # Prism up Z (taper > 0 narrows it upward), or `until` a plane or solid; on a face, by `on`.
+facets(n=None, smooth=<object object>) # Segments per full turn: a whole number from 3, or "auto".
+fillet(ob, r, edges='all') # Round named edges.
+gear(name, teeth, module, width, bore=0, angle=20) # Involute spur gear.
+grid(nx, ny=1, px=0, py=0, stagger=False, on=None) # On a grid.
+group(name, *children) # Parent of children.
+helix(d, pitch, h, left=False) # Coil path up Z.
+hole(ob, d, on=(0, 0), depth=None, cbore=None, csk=None) # On frames or points: through, or `depth` deep.
+hull(name, points) # Closed convex hull of points, where they are given, with crisp planar faces.
+intersect(ob, tool) # Keep the common part.
+join(ob, *others) # Fuse others in; ob's material wins: group keeps each its own.
+joint(name, child, on, kind='revolute', axis='normal', range=None, follows=None, ratio=1) # How child moves on the part on was read on: revolute (range in degrees), continuous
+knurl(name, d, h, pitch=None, straight=False) # Knurled grip; pitch 1 mm by default.
+local(ob, x=0, y=0, z=0, rx=0, ry=0, rz=0) # Frame at (x, y, z) of its own space, turned (rx, ry, rz) degrees.
+loft(name, *sections, follow=False, loop=False, tip='round', rings=0) # Through placed sections, capped; loop: a ring.
+material(ob, kind, color=None, roughness=None, metallic=None, opacity=None, emission=None, absorb=None, absorb_distance=None, thickness='auto', ior=None, transmission=None, scatter=None, scatter_dis # Kind: oak walnut pine birch steel brushed_steel chrome aluminium brass copper
+merge(*obs) # No boolean.
+mirror(p, flip='x') # Plus its image, `flip` negated.
+offset(p, t) # Grown by `t`.
+pocket(ob, profile, depth=None, on=None) # Profile cut in from a face.
+poly(pts, fillet=0, chamfer=0) # Outline through points, arcs, splines.
+polygon(n, d) # Regular polygon, corner on +X.
+rect(w, d, r=0, chamfer=0) # Centred; corners rounded or cut.
+revolve(name, profile, angle=360) # X radius, Y height, turned about Z.
+ring(n, r, start=0, angle=360, on=None) # On a circle.
+scale(ob, s) # About its origin; a group or an assembly whole, by one factor s > 0.
+seat(host, part) # Take out of host the volume part fills, as it sits at rest; part untouched.
+shell(ob, t, open=None) # Hollow; open named faces, or the flat faces looking "+Y", "-X +X".
+slot(l, d) # Round-ended slot along X.
+smooth(ob, angle=55) # Shade a part smooth, keeping sharp the edges its faces turn by more than `angle`.
+soften(ob, r, angle=30) # Round all sharp edges.
+sphere(name, d) # On Z = 0.
+spiral(d, d2, turns, h=0, left=False) # Spiral path from diameter d to d2, geometrically, rising h over turns turns.
+spline(pts, closed=False, tangents=None, loop=False) # Smooth curve; closed: a profile; loop: a ring path.
+split(ob, frame, keep='above') # By a frame's plane.
+station(z, w, d, x=0, y=0, n=2, taper=0) # Loft section at height z; n and taper as superellipse.
+stroke(path, t) # A band t wide along an open path, centred on it: a closed outline.
+superellipse(w, d, n=2, taper=0) # Ellipse (n=2) to box (n=4); taper narrows its +Y side, an egg.
+sweep(name, profile, path, scale=1, twist=0, frenet=False, *, tip='round', rings=0) # Profile along a path.
+tangent_arc(to) # Poly run: arc leaving tangent.
+taper(ob, s, axis='+Y') # Scale sections across its own axis, from 1 at the near end to ratio s > 0.
+text(s, size, font=None) # Centred outline.
+thread(name, d, length, pitch, left=False) # Threaded rod.
+torus(name, d, d_wire) # Ring about Z, on Z = 0.
+transform(ob, x=0, y=0, z=0, rx=0, ry=0, rz=0, mirror=None) # Move it by, as a parent would; its placement, not its mesh.
+tube(name, d, d_in, h) # Along Z, from Z = 0.
+twist(ob, angle, axis='+Y', *, step=None) # Turn sections about its own axis, right handed, angle in degrees at the far end.
+wedge(name, w, d, h, top=0) # Box narrowed on top.
+wire(name, path, d, closed=None, fillet=0, *, tip='round', rings=0) # Round wire along a path: (x, y, z) points, a spline, an arc, a helix; fillet rounds the corners of
+wrap(*profiles) # Convex outline round profiles.

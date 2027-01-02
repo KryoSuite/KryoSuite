@@ -1,0 +1,1622 @@
+{
+ "about": "What exists and where. Which one is offered is worked out by rules.py for each PC. 'numbers' come from the model's published configuration; after the download the file's own data is used.",
+ "offers": [
+  {
+   "kind": "engine",
+   "name": "AI engine for NVIDIA cards",
+   "needs": "nvidia",
+   "source": "https://github.com/ggml-org/llama.cpp/releases/tag/b13649",
+   "license": "mit; NVIDIA CUDA runtime under NVIDIA's own license",
+   "files": [
+    {
+     "file": "llama-b13649-bin-win-cuda-12.4-x64.zip",
+     "bytes": 409746822,
+     "sha256": "50b4244995f05c3a1d98750f0a5f78230a2de045b295508a45c60aba71be17ab",
+     "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13649/llama-b13649-bin-win-cuda-12.4-x64.zip"
+    },
+    {
+     "file": "cudart-llama-bin-win-cuda-12.4-x64.zip",
+     "bytes": 391443627,
+     "sha256": "8c79a9b226de4b3cacfd1f83d24f962d0773be79f1e7b75c6af4ded7e32ae1d6",
+     "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13649/cudart-llama-bin-win-cuda-12.4-x64.zip"
+    }
+   ]
+  },
+  {
+   "kind": "engine",
+   "name": "AI engine for AMD and Intel cards",
+   "needs": "vulkan",
+   "source": "https://github.com/ggml-org/llama.cpp/releases/tag/b13649",
+   "license": "mit",
+   "files": [
+    {
+     "file": "llama-b13649-bin-win-vulkan-x64.zip",
+     "bytes": 31158618,
+     "sha256": "f9df44cb91b6fb903ef6741c69f376ae4b383eca11d2515a6f1bc06a4a5a0a79",
+     "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13649/llama-b13649-bin-win-vulkan-x64.zip"
+    }
+   ]
+  },
+  {
+   "kind": "engine",
+   "name": "AI engine for the processor",
+   "needs": "processor",
+   "source": "https://github.com/ggml-org/llama.cpp/releases/tag/b13649",
+   "license": "mit",
+   "files": [
+    {
+     "file": "llama-b13649-bin-win-cpu-x64.zip",
+     "bytes": 27765325,
+     "sha256": "9a8982de3ffebe64bb274a4188f32a8b550306cdf564eb93fa49e877a40ba3cd",
+     "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13649/llama-b13649-bin-win-cpu-x64.zip"
+    }
+   ]
+  },
+  {
+   "kind": "model",
+   "of": "Qwen4 35B",
+   "name": "Qwen4 35B, uncensored (IQ3_S, table Q8_0)",
+   "uncensored": true,
+   "source": "https://huggingface.co/SC117/Qwen4-35B-A3B-abliterated-GSQ-RCO-GGUF",
+   "license": "apache-2.0",
+   "files": [
+    {
+     "file": "Qwen4-35B-A3B-GSQ-RCO-IQ3_S-abliterated-00001-of-00002.gguf",
+     "bytes": 16613949728,
+     "sha256": "a1f258fcbb23f8e8aa598e2d42a90fb83268501a7403e4d9c245b5c8d96f8cda",
+     "url": "https://huggingface.co/SC117/Qwen4-35B-A3B-abliterated-GSQ-RCO-GGUF/resolve/6e9fe5b00021fe8b28d062e8467598b855819dc0/Qwen4-35B-A3B-GSQ-RCO-IQ3_S-abliterated-00001-of-00002.gguf"
+    },
+    {
+     "file": "Qwen4-35B-A3B-GSQ-RCO-IQ3_S-abliterated-00002-of-00002.gguf",
+     "bytes": 21760487616,
+     "sha256": "537fac733dd303202d4d13e517fd27eb0726b4e6452a45ae6540fa5db067ba0e",
+     "url": "https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF/resolve/5b8788d17dd22efd7ba0b78c05ac2d02ce35a121/ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf"
+    },
+    {
+     "file": "mmproj-Qwen4-35B-A3B-BF16.gguf",
+     "bytes": 902822048,
+     "sha256": "93d26db1c905ea7fe0635cd85ff7622c477b94dc5d6fbe3f9926a14ad123d69a",
+     "url": "https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF/resolve/5b8788d17dd22efd7ba0b78c05ac2d02ce35a121/mmproj-Qwen4-35B-A3B-BF16.gguf"
+    }
+   ],
+   "numbers": {
+    "bytes": 38374437344,
+    "per_token": 17952.0,
+    "state": 65863680,
+    "steady": 1,
+    "windowed": 0.0,
+    "window": 0,
+    "train": 1048576,
+    "layers": 41,
+    "width": 2048,
+    "expert_share": 0.342,
+    "expert_active": 0.03125,
+    "table": 21760487424,
+    "words": 1017118720,
+    "helper": 486792192
+   },
+   "first": true,
+   "score": 87.3,
+   "score_from": "makers' pages, GPQA Diamond, size measured"
+  },
+  {
+   "kind": "model",
+   "of": "Qwen4 35B",
+   "name": "Qwen4 35B, uncensored (IQ3_S, table IQ4_NL)",
+   "uncensored": true,
+   "source": "https://huggingface.co/SC117/Qwen4-35B-A3B-abliterated-GSQ-RCO-GGUF",
+   "license": "apache-2.0",
+   "files": [
+    {
+     "file": "Qwen4-35B-A3B-GSQ-RCO-IQ3_S-abliterated-00001-of-00002.gguf",
+     "bytes": 16613949728,
+     "sha256": "a1f258fcbb23f8e8aa598e2d42a90fb83268501a7403e4d9c245b5c8d96f8cda",
+     "url": "https://huggingface.co/SC117/Qwen4-35B-A3B-abliterated-GSQ-RCO-GGUF/resolve/6e9fe5b00021fe8b28d062e8467598b855819dc0/Qwen4-35B-A3B-GSQ-RCO-IQ3_S-abliterated-00001-of-00002.gguf"
+    },
+    {
+     "file": "Qwen4-35B-A3B-GSQ-RCO-IQ3_S-abliterated-00002-of-00002.gguf",
+     "bytes": 11520258240,
+     "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4",
+     "url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/3260a77d6f04ad2a5b227b1915b6a1d148140fad/UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00002-of-00002.gguf"
+    },
+    {
+     "file": "mmproj-Qwen4-35B-A3B-BF16.gguf",
+     "bytes": 902822048,
+     "sha256": "93d26db1c905ea7fe0635cd85ff7622c477b94dc5d6fbe3f9926a14ad123d69a",
+     "url": "https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF/resolve/5b8788d17dd22efd7ba0b78c05ac2d02ce35a121/mmproj-Qwen4-35B-A3B-BF16.gguf"
+    }
+   ],
+   "numbers": {
+    "bytes": 28134207968,
+    "per_token": 17952.0,
+    "state": 65863680,
+    "steady": 1,
+    "windowed": 0.0,
+    "window": 0,
+    "train": 1048576,
+    "layers": 41,
+    "width": 2048,
+    "expert_share": 0.466,
+    "expert_active": 0.03125,
+    "table": 11520258048,
+    "words": 1017118720,
+    "helper": 486792192
+   },
+   "first": true,
+   "score": 87.3,
+   "score_from": "makers' pages, GPQA Diamond, size measured"
+  },
+  {
+   "kind": "model",
+   "of": "Qwen4 35B",
+   "name": "Qwen4 35B, uncensored (IQ3_XXS, table Q8_0)",
+   "uncensored": true,
+   "source": "https://huggingface.co/SC117/Qwen4-35B-A3B-abliterated-GSQ-RCO-GGUF",
+   "license": "apache-2.0",
+   "files": [
+    {
+     "file": "Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-abliterated-00001-of-00002.gguf",
+     "bytes": 15537914144,
+     "sha256": "8c10000e08a4c97def0fdddf0aeda3bb9c801c832eb256d56aee03c0b5e4b4f3",
+     "url": "https://huggingface.co/SC117/Qwen4-35B-A3B-abliterated-GSQ-RCO-GGUF/resolve/6e9fe5b00021fe8b28d062e8467598b855819dc0/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-abliterated-00001-of-00002.gguf"
+    },
+    {
+     "file": "Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-abliterated-00002-of-00002.gguf",
+     "bytes": 21760487616,
+     "sha256": "537fac733dd303202d4d13e517fd27eb0726b4e6452a45ae6540fa5db067ba0e",
+     "url": "https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF/resolve/5b8788d17dd22efd7ba0b78c05ac2d02ce35a121/ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf"
+    },
+    {
+     "file": "mmproj-Qwen4-35B-A3B-BF16.gguf",
+     "bytes": 902822048,
+     "sha256": "93d26db1c905ea7fe0635cd85ff7622c477b94dc5d6fbe3f9926a14ad123d69a",
+     "url": "https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF/resolve/5b8788d17dd22efd7ba0b78c05ac2d02ce35a121/mmproj-Qwen4-35B-A3B-BF16.gguf"
+    }
+   ],
+   "numbers": {
+    "bytes": 37298401760,
+    "per_token": 17952.0,
+    "state": 65863680,
+    "steady": 1,
+    "windowed": 0.0,
+    "window": 0,
+    "train": 1048576,
+    "layers": 41,
+    "width": 2048,
+    "expert_share": 0.325,
+    "expert_active": 0.03125,
+    "table": 21760487424,
+    "words": 1017118720,
+    "helper": 486792192
+   },
+   "first": true,
+   "score": 88.7,
+   "score_from": "makers' pages, GPQA Diamond, size measured"
+  },
+  {
+   "kind": "model",
+   "of": "Qwen4 35B",
+   "name": "Qwen4 35B, uncensored (IQ3_XXS, table IQ4_NL)",
+   "uncensored": true,
+   "source": "https://huggingface.co/SC117/Qwen4-35B-A3B-abliterated-GSQ-RCO-GGUF",
+   "license": "apache-2.0",
+   "files": [
+    {
+     "file": "Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-abliterated-00001-of-00002.gguf",
+     "bytes": 15537914144,
+     "sha256": "8c10000e08a4c97def0fdddf0aeda3bb9c801c832eb256d56aee03c0b5e4b4f3",
+     "url": "https://huggingface.co/SC117/Qwen4-35B-A3B-abliterated-GSQ-RCO-GGUF/resolve/6e9fe5b00021fe8b28d062e8467598b855819dc0/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-abliterated-00001-of-00002.gguf"
+    },
+    {
+     "file": "Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-abliterated-00002-of-00002.gguf",
+     "bytes": 11520258240,
+     "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4",
+     "url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/3260a77d6f04ad2a5b227b1915b6a1d148140fad/UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00002-of-00002.gguf"
+    },
+    {
+     "file": "mmproj-Qwen4-35B-A3B-BF16.gguf",
+     "bytes": 902822048,
+     "sha256": "93d26db1c905ea7fe0635cd85ff7622c477b94dc5d6fbe3f9926a14ad123d69a",
+     "url": "https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF/resolve/5b8788d17dd22efd7ba0b78c05ac2d02ce35a121/mmproj-Qwen4-35B-A3B-BF16.gguf"
+    }
+   ],
+   "numbers": {
+    "bytes": 27058172384,
+    "per_token": 17952.0,
+    "state": 65863680,
+    "steady": 1,
+    "windowed": 0.0,
+    "window": 0,
+    "train": 1048576,
+    "layers": 41,
+    "width": 2048,
+    "expert_share": 0.448,
+    "expert_active": 0.03125,
+    "table": 11520258048,
+    "words": 1017118720,
+    "helper": 486792192
+   },
+   "first": true,
+   "score": 88.7,
+   "score_from": "makers' pages, GPQA Diamond, size measured"
+  },
+  {
+   "kind": "model",
+   "of": "Qwen4 35B",
+   "name": "Qwen4 35B, uncensored (IQ2_S, table Q8_0)",
+   "uncensored": true,
+   "source": "https://huggingface.co/SC117/Qwen4-35B-A3B-abliterated-GSQ-RCO-GGUF",
+   "license": "apache-2.0",
+   "files": [
+    {
+     "file": "Qwen4-35B-A3B-GSQ-RCO-IQ2_S-abliterated-00001-of-00002.gguf",
+     "bytes": 13386391840,
+     "sha256": "e3a5937bda38d3fed42c6897b32abb40c56faf837e9403c5be98881319bd0c38",
+     "url": "https://huggingface.co/SC117/Qwen4-35B-A3B-abliterated-GSQ-RCO-GGUF/resolve/6e9fe5b00021fe8b28d062e8467598b855819dc0/Qwen4-35B-A3B-GSQ-RCO-IQ2_S-abliterated-00001-of-00002.gguf"
+    },
+    {
+     "file": "Qwen4-35B-A3B-GSQ-RCO-IQ2_S-abliterated-00002-of-00002.gguf",
+     "bytes": 21760487616,
+     "sha256": "537fac733dd303202d4d13e517fd27eb0726b4e6452a45ae6540fa5db067ba0e",
+     "url": "https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF/resolve/5b8788d17dd22efd7ba0b78c05ac2d02ce35a121/ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf"
+    },
+    {
+     "file": "mmproj-Qwen4-35B-A3B-BF16.gguf",
+     "bytes": 902822048,
+     "sha256": "93d26db1c905ea7fe0635cd85ff7622c477b94dc5d6fbe3f9926a14ad123d69a",
+     "url": "https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF/resolve/5b8788d17dd22efd7ba0b78c05ac2d02ce35a121/mmproj-Qwen4-35B-A3B-BF16.gguf"
+    }
+   ],
+   "numbers": {
+    "bytes": 35146879456,
+    "per_token": 17952.0,
+    "state": 65863680,
+    "steady": 1,
+    "windowed": 0.0,
+    "window": 0,
+    "train": 1048576,
+    "layers": 41,
+    "width": 2048,
+    "expert_share": 0.287,
+    "expert_active": 0.03125,
+    "table": 21760487424,
+    "words": 1017118720,
+    "helper": 486792192
+   },
+   "first": true,
+   "score": 84.5,
+   "score_from": "makers' pages, GPQA Diamond, size measured"
+  },
+  {
+   "kind": "model",
+   "of": "Qwen4 35B",
+   "name": "Qwen4 35B, uncensored (IQ2_S, table IQ4_NL)",
+   "uncensored": true,
+   "source": "https://huggingface.co/SC117/Qwen4-35B-A3B-abliterated-GSQ-RCO-GGUF",
+   "license": "apache-2.0",
+   "files": [
+    {
+     "file": "Qwen4-35B-A3B-GSQ-RCO-IQ2_S-abliterated-00001-of-00002.gguf",
+     "bytes": 13386391840,
+     "sha256": "e3a5937bda38d3fed42c6897b32abb40c56faf837e9403c5be98881319bd0c38",
+     "url": "https://huggingface.co/SC117/Qwen4-35B-A3B-abliterated-GSQ-RCO-GGUF/resolve/6e9fe5b00021fe8b28d062e8467598b855819dc0/Qwen4-35B-A3B-GSQ-RCO-IQ2_S-abliterated-00001-of-00002.gguf"
+    },
+    {
+     "file": "Qwen4-35B-A3B-GSQ-RCO-IQ2_S-abliterated-00002-of-00002.gguf",
+     "bytes": 11520258240,
+     "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4",
+     "url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/3260a77d6f04ad2a5b227b1915b6a1d148140fad/UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00002-of-00002.gguf"
+    },
+    {
+     "file": "mmproj-Qwen4-35B-A3B-BF16.gguf",
+     "bytes": 902822048,
+     "sha256": "93d26db1c905ea7fe0635cd85ff7622c477b94dc5d6fbe3f9926a14ad123d69a",
+     "url": "https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF/resolve/5b8788d17dd22efd7ba0b78c05ac2d02ce35a121/mmproj-Qwen4-35B-A3B-BF16.gguf"
+    }
+   ],
+   "numbers": {
+    "bytes": 24906650080,
+    "per_token": 17952.0,
+    "state": 65863680,
+    "steady": 1,
+    "windowed": 0.0,
+    "window": 0,
+    "train": 1048576,
+    "layers": 41,
+    "width": 2048,
+    "expert_share": 0.405,
+    "expert_active": 0.03125,
+    "table": 11520258048,
+    "words": 1017118720,
+    "helper": 486792192
+   },
+   "first": true,
+   "score": 84.5,
+   "score_from": "makers' pages, GPQA Diamond, size measured"
+  },
+  {
+   "kind": "model",
+   "of": "Qwen4 35B",
+   "name": "Qwen4 35B, the original (IQ3_S, table Q8_0)",
+   "uncensored": false,
+   "source": "https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF",
+   "license": "apache-2.0",
+   "files": [
+    {
+     "file": "Qwen4-35B-A3B-GSQ-RCO-IQ3_S-00001-of-00002.gguf",
+     "bytes": 16613949728,
+     "sha256": "4177fa7433d4f4d98a079d2520ae85316151ed883b2a2f2fd1ab05d18c2d73c6",
+     "url": "https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF/resolve/5b8788d17dd22efd7ba0b78c05ac2d02ce35a121/Qwen4-35B-A3B-GSQ-RCO-IQ3_S-00001-of-00002.gguf"
+    },
+    {
+     "file": "Qwen4-35B-A3B-GSQ-RCO-IQ3_S-00002-of-00002.gguf",
+     "bytes": 21760487616,
+     "sha256": "537fac733dd303202d4d13e517fd27eb0726b4e6452a45ae6540fa5db067ba0e",
+     "url": "https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF/resolve/5b8788d17dd22efd7ba0b78c05ac2d02ce35a121/ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf"
+    },
+    {
+     "file": "mmproj-Qwen4-35B-A3B-BF16.gguf",
+     "bytes": 902822048,
+     "sha256": "93d26db1c905ea7fe0635cd85ff7622c477b94dc5d6fbe3f9926a14ad123d69a",
+     "url": "https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF/resolve/5b8788d17dd22efd7ba0b78c05ac2d02ce35a121/mmproj-Qwen4-35B-A3B-BF16.gguf"
+    }
+   ],
+   "numbers": {
+    "bytes": 38374437344,
+    "per_token": 17952.0,
+    "state": 65863680,
+    "steady": 1,
+    "windowed": 0.0,
+    "window": 0,
+    "train": 1048576,
+    "layers": 41,
+    "width": 2048,
+    "expert_share": 0.342,
+    "expert_active": 0.03125,
+    "table": 21760487424,
+    "words": 1017118720,
+    "helper": 486792192
+   },
+   "score": 87.3,
+   "score_from": "makers' pages, GPQA Diamond, size measured"
+  },
+  {
+   "kind": "model",
+   "of": "Qwen4 35B",
+   "name": "Qwen4 35B, the original (IQ3_S, table IQ4_NL)",
+   "uncensored": false,
+   "source": "https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF",
+   "license": "apache-2.0",
+   "files": [
+    {
+     "file": "Qwen4-35B-A3B-GSQ-RCO-IQ3_S-00001-of-00002.gguf",
+     "bytes": 16613949728,
+     "sha256": "4177fa7433d4f4d98a079d2520ae85316151ed883b2a2f2fd1ab05d18c2d73c6",
+     "url": "https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF/resolve/5b8788d17dd22efd7ba0b78c05ac2d02ce35a121/Qwen4-35B-A3B-GSQ-RCO-IQ3_S-00001-of-00002.gguf"
+    },
+    {
+     "file": "Qwen4-35B-A3B-GSQ-RCO-IQ3_S-00002-of-00002.gguf",
+     "bytes": 11520258240,
+     "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4",
+     "url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/3260a77d6f04ad2a5b227b1915b6a1d148140fad/UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00002-of-00002.gguf"
+    },
+    {
+     "file": "mmproj-Qwen4-35B-A3B-BF16.gguf",
+     "bytes": 902822048,
+     "sha256": "93d26db1c905ea7fe0635cd85ff7622c477b94dc5d6fbe3f9926a14ad123d69a",
+     "url": "https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF/resolve/5b8788d17dd22efd7ba0b78c05ac2d02ce35a121/mmproj-Qwen4-35B-A3B-BF16.gguf"
+    }
+   ],
+   "numbers": {
+    "bytes": 28134207968,
+    "per_token": 17952.0,
+    "state": 65863680,
+    "steady": 1,
+    "windowed": 0.0,
+    "window": 0,
+    "train": 1048576,
+    "layers": 41,
+    "width": 2048,
+    "expert_share": 0.466,
+    "expert_active": 0.03125,
+    "table": 11520258048,
+    "words": 1017118720,
+    "helper": 486792192
+   },
+   "score": 87.3,
+   "score_from": "makers' pages, GPQA Diamond, size measured"
+  },
+  {
+   "kind": "model",
+   "of": "Qwen4 35B",
+   "name": "Qwen4 35B, the original (IQ3_XXS, table Q8_0)",
+   "uncensored": false,
+   "source": "https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF",
+   "license": "apache-2.0",
+   "files": [
+    {
+     "file": "Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf",
+     "bytes": 15537914144,
+     "sha256": "6c9edd5ee7913f23bb57160408b0f9c7acf9d92354b84dcaba7bdbc0a0e5b033",
+     "url": "https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF/resolve/5b8788d17dd22efd7ba0b78c05ac2d02ce35a121/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf"
+    },
+    {
+     "file": "Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00002-of-00002.gguf",
+     "bytes": 21760487616,
+     "sha256": "537fac733dd303202d4d13e517fd27eb0726b4e6452a45ae6540fa5db067ba0e",
+     "url": "https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF/resolve/5b8788d17dd22efd7ba0b78c05ac2d02ce35a121/ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf"
+    },
+    {
+     "file": "mmproj-Qwen4-35B-A3B-BF16.gguf",
+     "bytes": 902822048,
+     "sha256": "93d26db1c905ea7fe0635cd85ff7622c477b94dc5d6fbe3f9926a14ad123d69a",
+     "url": "https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF/resolve/5b8788d17dd22efd7ba0b78c05ac2d02ce35a121/mmproj-Qwen4-35B-A3B-BF16.gguf"
+    }
+   ],
+   "numbers": {
+    "bytes": 37298401760,
+    "per_token": 17952.0,
+    "state": 65863680,
+    "steady": 1,
+    "windowed": 0.0,
+    "window": 0,
+    "train": 1048576,
+    "layers": 41,
+    "width": 2048,
+    "expert_share": 0.325,
+    "expert_active": 0.03125,
+    "table": 21760487424,
+    "words": 1017118720,
+    "helper": 486792192
+   },
+   "score": 88.7,
+   "score_from": "makers' pages, GPQA Diamond, size measured"
+  },
+  {
+   "kind": "model",
+   "of": "Qwen4 35B",
+   "name": "Qwen4 35B, the original (IQ3_XXS, table IQ4_NL)",
+   "uncensored": false,
+   "source": "https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF",
+   "license": "apache-2.0",
+   "files": [
+    {
+     "file": "Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf",
+     "bytes": 15537914144,
+     "sha256": "6c9edd5ee7913f23bb57160408b0f9c7acf9d92354b84dcaba7bdbc0a0e5b033",
+     "url": "https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF/resolve/5b8788d17dd22efd7ba0b78c05ac2d02ce35a121/Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf"
+    },
+    {
+     "file": "Qwen4-35B-A3B-GSQ-RCO-IQ3_XXS-00002-of-00002.gguf",
+     "bytes": 11520258240,
+     "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4",
+     "url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/3260a77d6f04ad2a5b227b1915b6a1d148140fad/UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00002-of-00002.gguf"
+    },
+    {
+     "file": "mmproj-Qwen4-35B-A3B-BF16.gguf",
+     "bytes": 902822048,
+     "sha256": "93d26db1c905ea7fe0635cd85ff7622c477b94dc5d6fbe3f9926a14ad123d69a",
+     "url": "https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF/resolve/5b8788d17dd22efd7ba0b78c05ac2d02ce35a121/mmproj-Qwen4-35B-A3B-BF16.gguf"
+    }
+   ],
+   "numbers": {
+    "bytes": 27058172384,
+    "per_token": 17952.0,
+    "state": 65863680,
+    "steady": 1,
+    "windowed": 0.0,
+    "window": 0,
+    "train": 1048576,
+    "layers": 41,
+    "width": 2048,
+    "expert_share": 0.448,
+    "expert_active": 0.03125,
+    "table": 11520258048,
+    "words": 1017118720,
+    "helper": 486792192
+   },
+   "score": 88.7,
+   "score_from": "makers' pages, GPQA Diamond, size measured"
+  },
+  {
+   "kind": "model",
+   "of": "Qwen4 35B",
+   "name": "Qwen4 35B, the original (IQ2_S, table Q8_0)",
+   "uncensored": false,
+   "source": "https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF",
+   "license": "apache-2.0",
+   "files": [
+    {
+     "file": "Qwen4-35B-A3B-GSQ-RCO-IQ2_S-00001-of-00002.gguf",
+     "bytes": 13386391840,
+     "sha256": "d7d93422aa6c6dc9b98aec2e641f4d623c01345e51a7252056694c794e09af11",
+     "url": "https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF/resolve/5b8788d17dd22efd7ba0b78c05ac2d02ce35a121/Qwen4-35B-A3B-GSQ-RCO-IQ2_S-00001-of-00002.gguf"
+    },
+    {
+     "file": "Qwen4-35B-A3B-GSQ-RCO-IQ2_S-00002-of-00002.gguf",
+     "bytes": 21760487616,
+     "sha256": "537fac733dd303202d4d13e517fd27eb0726b4e6452a45ae6540fa5db067ba0e",
+     "url": "https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF/resolve/5b8788d17dd22efd7ba0b78c05ac2d02ce35a121/ngram/Qwen4-35B-A3B-ngram-Q8_0.gguf"
+    },
+    {
+     "file": "mmproj-Qwen4-35B-A3B-BF16.gguf",
+     "bytes": 902822048,
+     "sha256": "93d26db1c905ea7fe0635cd85ff7622c477b94dc5d6fbe3f9926a14ad123d69a",
+     "url": "https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF/resolve/5b8788d17dd22efd7ba0b78c05ac2d02ce35a121/mmproj-Qwen4-35B-A3B-BF16.gguf"
+    }
+   ],
+   "numbers": {
+    "bytes": 35146879456,
+    "per_token": 17952.0,
+    "state": 65863680,
+    "steady": 1,
+    "windowed": 0.0,
+    "window": 0,
+    "train": 1048576,
+    "layers": 41,
+    "width": 2048,
+    "expert_share": 0.287,
+    "expert_active": 0.03125,
+    "table": 21760487424,
+    "words": 1017118720,
+    "helper": 486792192
+   },
+   "score": 84.5,
+   "score_from": "makers' pages, GPQA Diamond, size measured"
+  },
+  {
+   "kind": "model",
+   "of": "Qwen4 35B",
+   "name": "Qwen4 35B, the original (IQ2_S, table IQ4_NL)",
+   "uncensored": false,
+   "source": "https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF",
+   "license": "apache-2.0",
+   "files": [
+    {
+     "file": "Qwen4-35B-A3B-GSQ-RCO-IQ2_S-00001-of-00002.gguf",
+     "bytes": 13386391840,
+     "sha256": "d7d93422aa6c6dc9b98aec2e641f4d623c01345e51a7252056694c794e09af11",
+     "url": "https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF/resolve/5b8788d17dd22efd7ba0b78c05ac2d02ce35a121/Qwen4-35B-A3B-GSQ-RCO-IQ2_S-00001-of-00002.gguf"
+    },
+    {
+     "file": "Qwen4-35B-A3B-GSQ-RCO-IQ2_S-00002-of-00002.gguf",
+     "bytes": 11520258240,
+     "sha256": "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4",
+     "url": "https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/resolve/3260a77d6f04ad2a5b227b1915b6a1d148140fad/UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00002-of-00002.gguf"
+    },
+    {
+     "file": "mmproj-Qwen4-35B-A3B-BF16.gguf",
+     "bytes": 902822048,
+     "sha256": "93d26db1c905ea7fe0635cd85ff7622c477b94dc5d6fbe3f9926a14ad123d69a",
+     "url": "https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF/resolve/5b8788d17dd22efd7ba0b78c05ac2d02ce35a121/mmproj-Qwen4-35B-A3B-BF16.gguf"
+    }
+   ],
+   "numbers": {
+    "bytes": 24906650080,
+    "per_token": 17952.0,
+    "state": 65863680,
+    "steady": 1,
+    "windowed": 0.0,
+    "window": 0,
+    "train": 1048576,
+    "layers": 41,
+    "width": 2048,
+    "expert_share": 0.405,
+    "expert_active": 0.03125,
+    "table": 11520258048,
+    "words": 1017118720,
+    "helper": 486792192
+   },
+   "score": 84.5,
+   "score_from": "makers' pages, GPQA Diamond, size measured"
+  },
+  {
+   "kind": "model",
+   "of": "Qwen3.8 27B",
+   "name": "Qwen3.8 27B, uncensored (IQ3_S)",
+   "uncensored": true,
+   "source": "https://huggingface.co/huihui-ai/Huihui-Qwen3.8-27B-abliterated-GGUF",
+   "license": "apache-2.0",
+   "files": [
+    {
+     "file": "Huihui-Qwen3.8-27B-abliterated-GSQ-RCO-IQ3_S-mtp.gguf",
+     "bytes": 12120016416,
+     "sha256": "eea0638e283433e27b0edbd409b552be467a75ecc777d91c51db554c0a644c19",
+     "url": "https://huggingface.co/huihui-ai/Huihui-Qwen3.8-27B-abliterated-GGUF/resolve/c4b90228246aef7ecc6cb2be9d80575a911a0f3a/Huihui-Qwen3.8-27B-abliterated-GSQ-RCO-IQ3_S-mtp.gguf"
+    },
+    {
+     "file": "mmproj-model-bf16.gguf",
+     "bytes": 931145888,
+     "sha256": "c9a09064683620bea3d3bfed5d4462e1a97a7d2fff7e5045d6862a0a85eeb5b5",
+     "url": "https://huggingface.co/huihui-ai/Huihui-Qwen3.8-27B-abliterated-GGUF/resolve/c4b90228246aef7ecc6cb2be9d80575a911a0f3a/mmproj-model-bf16.gguf"
+    }
+   ],
+   "numbers": {
+    "bytes": 12120016416,
+    "per_token": 139264.0,
+    "again": 34816,
+    "windowed": 0.0,
+    "window": 0,
+    "train": 262144,
+    "layers": 65,
+    "width": 5120,
+    "expert_share": 0.0,
+    "expert_active": null,
+    "table": 0,
+    "words": 407244800,
+    "helper": 348469248
+   },
+   "score": 86.5,
+   "score_from": "makers' pages, GPQA Diamond, size estimated"
+  },
+  {
+   "kind": "model",
+   "of": "Qwen3.8 27B",
+   "name": "Qwen3.8 27B, uncensored (IQ3_XXS)",
+   "uncensored": true,
+   "source": "https://huggingface.co/huihui-ai/Huihui-Qwen3.8-27B-abliterated-GGUF",
+   "license": "apache-2.0",
+   "files": [
+    {
+     "file": "Huihui-Qwen3.8-27B-abliterated-GSQ-RCO-IQ3_XXS-mtp.gguf",
+     "bytes": 10442827296,
+     "sha256": "53fbcda56fae73e1bc2f3222f6939b4cf051fc52c26acc387b4c90f6da7d5c7d",
+     "url": "https://huggingface.co/huihui-ai/Huihui-Qwen3.8-27B-abliterated-GGUF/resolve/c4b90228246aef7ecc6cb2be9d80575a911a0f3a/Huihui-Qwen3.8-27B-abliterated-GSQ-RCO-IQ3_XXS-mtp.gguf"
+    },
+    {
+     "file": "mmproj-model-bf16.gguf",
+     "bytes": 931145888,
+     "sha256": "c9a09064683620bea3d3bfed5d4462e1a97a7d2fff7e5045d6862a0a85eeb5b5",
+     "url": "https://huggingface.co/huihui-ai/Huihui-Qwen3.8-27B-abliterated-GGUF/resolve/c4b90228246aef7ecc6cb2be9d80575a911a0f3a/mmproj-model-bf16.gguf"
+    }
+   ],
+   "numbers": {
+    "bytes": 10442827296,
+    "per_token": 139264.0,
+    "again": 34816,
+    "windowed": 0.0,
+    "window": 0,
+    "train": 262144,
+    "layers": 65,
+    "width": 5120,
+    "expert_share": 0.0,
+    "expert_active": null,
+    "table": 0,
+    "words": 407244800,
+    "helper": 348469248
+   },
+   "score": 85.6,
+   "score_from": "makers' pages, GPQA Diamond, size estimated"
+  },
+  {
+   "kind": "model",
+   "of": "Qwen3.8 27B",
+   "name": "Qwen3.8 27B, the original (IQ3_S)",
+   "uncensored": false,
+   "source": "https://huggingface.co/ISTA-DASLab/Qwen3.8-27B-GSQ-RCO-GGUF",
+   "license": "apache-2.0",
+   "files": [
+    {
+     "file": "Qwen3.8-27B-GSQ-RCO-IQ3_S-mtp.gguf",
+     "bytes": 12120016960,
+     "sha256": "58fd826723939933dc86f45b7fe04545cbc2de1c70f6fe2cdd3858c87a98c12f",
+     "url": "https://huggingface.co/ISTA-DASLab/Qwen3.8-27B-GSQ-RCO-GGUF/resolve/b00a77081c17303af762b6166ebfe0f07d0bfc90/Qwen3.8-27B-GSQ-RCO-IQ3_S-mtp.gguf"
+    },
+    {
+     "file": "mmproj-Qwen3.8-27B-BF16.gguf",
+     "bytes": 931146528,
+     "sha256": "13cb7bebccbd04afc8f4090cb949ecf8937cdf7377c5799b1a0c594e7c0d3e16",
+     "url": "https://huggingface.co/ISTA-DASLab/Qwen3.8-27B-GSQ-RCO-GGUF/resolve/b00a77081c17303af762b6166ebfe0f07d0bfc90/mmproj-Qwen3.8-27B-BF16.gguf"
+    }
+   ],
+   "numbers": {
+    "bytes": 12120016960,
+    "per_token": 139264.0,
+    "again": 34816,
+    "windowed": 0.0,
+    "window": 0,
+    "train": 262144,
+    "layers": 65,
+    "width": 5120,
+    "expert_share": 0.0,
+    "expert_active": null,
+    "table": 0,
+    "words": 407244800,
+    "helper": 348469248
+   },
+   "score": 86.5,
+   "score_from": "makers' pages, GPQA Diamond, size estimated"
+  },
+  {
+   "kind": "model",
+   "of": "Qwen3.8 27B",
+   "name": "Qwen3.8 27B, the original (IQ3_XXS)",
+   "uncensored": false,
+   "source": "https://huggingface.co/ISTA-DASLab/Qwen3.8-27B-GSQ-RCO-GGUF",
+   "license": "apache-2.0",
+   "files": [
+    {
+     "file": "Qwen3.8-27B-GSQ-RCO-IQ3_XXS-mtp.gguf",
+     "bytes": 10442827840,
+     "sha256": "63f29a2189a6b4cc31f81e093d3856ad293a5583114439f41ae1ed7af4093262",
+     "url": "https://huggingface.co/ISTA-DASLab/Qwen3.8-27B-GSQ-RCO-GGUF/resolve/b00a77081c17303af762b6166ebfe0f07d0bfc90/Qwen3.8-27B-GSQ-RCO-IQ3_XXS-mtp.gguf"
+    },
+    {
+     "file": "mmproj-Qwen3.8-27B-BF16.gguf",
+     "bytes": 931146528,
+     "sha256": "13cb7bebccbd04afc8f4090cb949ecf8937cdf7377c5799b1a0c594e7c0d3e16",
+     "url": "https://huggingface.co/ISTA-DASLab/Qwen3.8-27B-GSQ-RCO-GGUF/resolve/b00a77081c17303af762b6166ebfe0f07d0bfc90/mmproj-Qwen3.8-27B-BF16.gguf"
+    }
+   ],
+   "numbers": {
+    "bytes": 10442827840,
+    "per_token": 139264.0,
+    "again": 34816,
+    "windowed": 0.0,
+    "window": 0,
+    "train": 262144,
+    "layers": 65,
+    "width": 5120,
+    "expert_share": 0.0,
+    "expert_active": null,
+    "table": 0,
+    "words": 407244800,
+    "helper": 348469248
+   },
+   "score": 85.6,
+   "score_from": "makers' pages, GPQA Diamond, size estimated"
+  },
+  {
+   "kind": "model",
+   "of": "Qwen3.8 27B",
+   "name": "Qwen3.8 27B, the original (IQ2_S)",
+   "uncensored": false,
+   "source": "https://huggingface.co/ISTA-DASLab/Qwen3.8-27B-GSQ-RCO-GGUF",
+   "license": "apache-2.0",
+   "files": [
+    {
+     "file": "Qwen3.8-27B-GSQ-RCO-IQ2_S-mtp.gguf",
+     "bytes": 9607981120,
+     "sha256": "e6406238a5cc0043775cd1963b6f9e5b8707400276e38d9fde742304906b1330",
+     "url": "https://huggingface.co/ISTA-DASLab/Qwen3.8-27B-GSQ-RCO-GGUF/resolve/b00a77081c17303af762b6166ebfe0f07d0bfc90/Qwen3.8-27B-GSQ-RCO-IQ2_S-mtp.gguf"
+    },
+    {
+     "file": "mmproj-Qwen3.8-27B-BF16.gguf",
+     "bytes": 931146528,
+     "sha256": "13cb7bebccbd04afc8f4090cb949ecf8937cdf7377c5799b1a0c594e7c0d3e16",
+     "url": "https://huggingface.co/ISTA-DASLab/Qwen3.8-27B-GSQ-RCO-GGUF/resolve/b00a77081c17303af762b6166ebfe0f07d0bfc90/mmproj-Qwen3.8-27B-BF16.gguf"
+    }
+   ],
+   "numbers": {
+    "bytes": 9607981120,
+    "per_token": 139264.0,
+    "again": 34816,
+    "windowed": 0.0,
+    "window": 0,
+    "train": 262144,
+    "layers": 65,
+    "width": 5120,
+    "expert_share": 0.0,
+    "expert_active": null,
+    "table": 0,
+    "words": 407244800,
+    "helper": 348469248
+   },
+   "score": 82.1,
+   "score_from": "makers' pages, GPQA Diamond, size estimated"
+  },
+  {
+   "kind": "model",
+   "of": "Gemma 4 26B",
+   "name": "Gemma 4 26B, uncensored (Q4_K_M)",
+   "uncensored": true,
+   "source": "https://huggingface.co/llmfan46/gemma-4-26B-A4B-it-ultra-uncensored-heretic-GGUF",
+   "license": "apache-2.0",
+   "files": [
+    {
+     "file": "gemma-4-26B-A4B-it-ultra-uncensored-heretic-Q4_K_M.gguf",
+     "bytes": 16796015136,
+     "sha256": "acae52237b2abba49223a346ff8154fa15489f103676e6d10107cfa099720e38",
+     "url": "https://huggingface.co/llmfan46/gemma-4-26B-A4B-it-ultra-uncensored-heretic-GGUF/resolve/382b5e6e0009dcb51be50c8301aeb1512442c449/gemma-4-26B-A4B-it-ultra-uncensored-heretic-Q4_K_M.gguf"
+    },
+    {
+     "file": "gemma-4-26B-A4B-it-mmproj-BF16.gguf",
+     "bytes": 1194828000,
+     "sha256": "b3ee6c97d5a5bb1ae9eb93bf14c1d1b51a0179a45ac1076b195931814c759e1e",
+     "url": "https://huggingface.co/llmfan46/gemma-4-26B-A4B-it-ultra-uncensored-heretic-GGUF/resolve/382b5e6e0009dcb51be50c8301aeb1512442c449/gemma-4-26B-A4B-it-mmproj-BF16.gguf"
+    }
+   ],
+   "numbers": {
+    "bytes": 16796015136,
+    "per_token": 10880.0,
+    "tied": 1,
+    "windowed": 108800.0,
+    "window": 1024,
+    "train": 262144,
+    "layers": 30,
+    "width": 2816,
+    "expert_share": 0.901,
+    "expert_active": 0.0625,
+    "table": 0,
+    "words": 605552640,
+    "helper": 0
+   },
+   "score": 81.1,
+   "score_from": "makers' pages, GPQA Diamond, size estimated"
+  },
+  {
+   "kind": "model",
+   "of": "Gemma 4 26B",
+   "name": "Gemma 4 26B, uncensored (Q3_K_M)",
+   "uncensored": true,
+   "source": "https://huggingface.co/llmfan46/gemma-4-26B-A4B-it-ultra-uncensored-heretic-GGUF",
+   "license": "apache-2.0",
+   "files": [
+    {
+     "file": "gemma-4-26B-A4B-it-ultra-uncensored-heretic-Q3_K_M.gguf",
+     "bytes": 13286732832,
+     "sha256": "b50de27ea0c22d05479b79a33250e8f896b51a7d205c52714103b51c5ef94eb4",
+     "url": "https://huggingface.co/llmfan46/gemma-4-26B-A4B-it-ultra-uncensored-heretic-GGUF/resolve/382b5e6e0009dcb51be50c8301aeb1512442c449/gemma-4-26B-A4B-it-ultra-uncensored-heretic-Q3_K_M.gguf"
+    },
+    {
+     "file": "gemma-4-26B-A4B-it-mmproj-BF16.gguf",
+     "bytes": 1194828000,
+     "sha256": "b3ee6c97d5a5bb1ae9eb93bf14c1d1b51a0179a45ac1076b195931814c759e1e",
+     "url": "https://huggingface.co/llmfan46/gemma-4-26B-A4B-it-ultra-uncensored-heretic-GGUF/resolve/382b5e6e0009dcb51be50c8301aeb1512442c449/gemma-4-26B-A4B-it-mmproj-BF16.gguf"
+    }
+   ],
+   "numbers": {
+    "bytes": 13286732832,
+    "per_token": 10880.0,
+    "tied": 1,
+    "windowed": 108800.0,
+    "window": 1024,
+    "train": 262144,
+    "layers": 30,
+    "width": 2816,
+    "expert_share": 0.887,
+    "expert_active": 0.0625,
+    "table": 0,
+    "words": 605552640,
+    "helper": 0
+   },
+   "score": 78.2,
+   "score_from": "makers' pages, GPQA Diamond, size estimated"
+  },
+  {
+   "kind": "model",
+   "of": "Gemma 4 12B",
+   "name": "Gemma 4 12B, uncensored (Q6_K)",
+   "uncensored": true,
+   "source": "https://huggingface.co/llmfan46/gemma-4-12B-it-uncensored-heretic-GGUF",
+   "license": "apache-2.0",
+   "files": [
+    {
+     "file": "gemma-4-12B-it-uncensored-heretic-Q6_K.gguf",
+     "bytes": 9786024096,
+     "sha256": "2ea1c682181462a9cab0f980b884a4f77b9bb5580551db1ed01f69a221232041",
+     "url": "https://huggingface.co/llmfan46/gemma-4-12B-it-uncensored-heretic-GGUF/resolve/ced175ef8b93b1a26797c863ad19a933df581685/gemma-4-12B-it-uncensored-heretic-Q6_K.gguf"
+    },
+    {
+     "file": "gemma-4-12B-it-uncensored-heretic-mmproj-BF16.gguf",
+     "bytes": 175115328,
+     "sha256": "260bf379fb313557642b51f55699530cf76d3b76555ca84b7ac7434873512cef",
+     "url": "https://huggingface.co/llmfan46/gemma-4-12B-it-uncensored-heretic-GGUF/resolve/ced175ef8b93b1a26797c863ad19a933df581685/gemma-4-12B-it-uncensored-heretic-mmproj-BF16.gguf"
+    }
+   ],
+   "numbers": {
+    "bytes": 9786024096,
+    "per_token": 8704.0,
+    "tied": 1,
+    "windowed": 174080.0,
+    "window": 1024,
+    "train": 262144,
+    "layers": 48,
+    "width": 3840,
+    "expert_share": 0.0,
+    "expert_active": null,
+    "table": 0,
+    "words": 825753600,
+    "helper": 0
+   },
+   "score": 78.8,
+   "score_from": "makers' pages, GPQA Diamond, size estimated"
+  },
+  {
+   "kind": "model",
+   "of": "Gemma 4 12B",
+   "name": "Gemma 4 12B, uncensored (Q4_K_M)",
+   "uncensored": true,
+   "source": "https://huggingface.co/llmfan46/gemma-4-12B-it-uncensored-heretic-GGUF",
+   "license": "apache-2.0",
+   "files": [
+    {
+     "file": "gemma-4-12B-it-uncensored-heretic-Q4_K_M.gguf",
+     "bytes": 8544075936,
+     "sha256": "0930ee39b491bfef38c2d8d843576672648b2b0460ff8bd2870a35d4f50e6735",
+     "url": "https://huggingface.co/llmfan46/gemma-4-12B-it-uncensored-heretic-GGUF/resolve/ced175ef8b93b1a26797c863ad19a933df581685/gemma-4-12B-it-uncensored-heretic-Q4_K_M.gguf"
+    },
+    {
+     "file": "gemma-4-12B-it-uncensored-heretic-mmproj-BF16.gguf",
+     "bytes": 175115328,
+     "sha256": "260bf379fb313557642b51f55699530cf76d3b76555ca84b7ac7434873512cef",
+     "url": "https://huggingface.co/llmfan46/gemma-4-12B-it-uncensored-heretic-GGUF/resolve/ced175ef8b93b1a26797c863ad19a933df581685/gemma-4-12B-it-uncensored-heretic-mmproj-BF16.gguf"
+    }
+   ],
+   "numbers": {
+    "bytes": 8544075936,
+    "per_token": 8704.0,
+    "tied": 1,
+    "windowed": 174080.0,
+    "window": 1024,
+    "train": 262144,
+    "layers": 48,
+    "width": 3840,
+    "expert_share": 0.0,
+    "expert_active": null,
+    "table": 0,
+    "words": 825753600,
+    "helper": 0
+   },
+   "score": 77.6,
+   "score_from": "makers' pages, GPQA Diamond, size estimated"
+  },
+  {
+   "kind": "model",
+   "of": "Gemma 4 E4B",
+   "name": "Gemma 4 E4B, uncensored (Q4_K_M)",
+   "uncensored": true,
+   "source": "https://huggingface.co/llmfan46/gemma-4-E4B-it-ultra-uncensored-heretic-GGUF",
+   "license": "apache-2.0",
+   "files": [
+    {
+     "file": "gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf",
+     "bytes": 5335289696,
+     "sha256": "f9dbbe3bdf396f65aec4e801516a1b868a510d96225417a8aa06763e3c5b97dc",
+     "url": "https://huggingface.co/llmfan46/gemma-4-E4B-it-ultra-uncensored-heretic-GGUF/resolve/93619707525a1c3d95ca011b4058ac0907043be5/gemma-4-E4B-it-ultra-uncensored-heretic-Q4_K_M.gguf"
+    },
+    {
+     "file": "gemma-4-E4B-it-mmproj-BF16.gguf",
+     "bytes": 991552000,
+     "sha256": "ffa64aebf7144bbadd5a1e143b77794d88e76a81cc0168d91de0770eb49e88e0",
+     "url": "https://huggingface.co/llmfan46/gemma-4-E4B-it-ultra-uncensored-heretic-GGUF/resolve/93619707525a1c3d95ca011b4058ac0907043be5/gemma-4-E4B-it-mmproj-BF16.gguf"
+    }
+   ],
+   "numbers": {
+    "bytes": 5335289696,
+    "per_token": 8704.0,
+    "tied": 1,
+    "windowed": 21760.0,
+    "window": 512,
+    "train": 131072,
+    "layers": 42,
+    "width": 2560,
+    "expert_share": 0.0,
+    "expert_active": null,
+    "table": 2312110080,
+    "words": 550502400,
+    "helper": 0
+   },
+   "score": 57.7,
+   "score_from": "makers' pages, GPQA Diamond, size estimated"
+  },
+  {
+   "kind": "model",
+   "of": "Gemma 4 26B",
+   "name": "Gemma 4 26B, the maker's own",
+   "uncensored": false,
+   "source": "https://huggingface.co/google/gemma-4-26B-A4B-it-qat-q4_0-gguf",
+   "license": "apache-2.0",
+   "files": [
+    {
+     "file": "gemma-4-26B_q4_0-it.gguf",
+     "bytes": 14439363584,
+     "sha256": "3eca3b8f6d7baf218a7dd6bba5fb59a56ee25fe2d567b6f5f589b4f697eca51d",
+     "url": "https://huggingface.co/google/gemma-4-26B-A4B-it-qat-q4_0-gguf/resolve/d1c082be9cf3c8a514acf63b8761f4b41935842e/gemma-4-26B_q4_0-it.gguf"
+    },
+    {
+     "file": "gemma-4-26B-it-mmproj.gguf",
+     "bytes": 1194828160,
+     "sha256": "a359953a076b877db30c31dbbb4c6d93b4a6e017ee5db5784247e4d4c0dd4f3b",
+     "url": "https://huggingface.co/google/gemma-4-26B-A4B-it-qat-q4_0-gguf/resolve/d1c082be9cf3c8a514acf63b8761f4b41935842e/gemma-4-26B-it-mmproj.gguf"
+    }
+   ],
+   "numbers": {
+    "bytes": 14439363584,
+    "per_token": 10880.0,
+    "tied": 1,
+    "words": 605552640,
+    "windowed": 108800.0,
+    "window": 1024,
+    "train": 262144,
+    "layers": 30,
+    "width": 2816,
+    "expert_share": 0.905,
+    "expert_active": 0.0625
+   },
+   "score": 81.1,
+   "score_from": "makers' pages, GPQA Diamond, size estimated"
+  },
+  {
+   "kind": "model",
+   "of": "Gemma 4 12B",
+   "name": "Gemma 4 12B, the maker's own",
+   "uncensored": false,
+   "source": "https://huggingface.co/google/gemma-4-12B-it-qat-q4_0-gguf",
+   "license": "apache-2.0",
+   "files": [
+    {
+     "file": "gemma-4-12b-it-qat-q4_0.gguf",
+     "bytes": 6975879296,
+     "sha256": "93567e57a8fe10b23569b9d9ec38cd005deedf71e29477c421a4b83f418a538b",
+     "url": "https://huggingface.co/google/gemma-4-12B-it-qat-q4_0-gguf/resolve/29d097773436b69ff9feafd636ab4cf873786537/gemma-4-12b-it-qat-q4_0.gguf"
+    },
+    {
+     "file": "mmproj-gemma-4-12b-it-qat-q4_0.gguf",
+     "bytes": 175115616,
+     "sha256": "cb018338a7538a9814d994bfe54644c71eb7ed54e31eae2f721e45fd3c260da7",
+     "url": "https://huggingface.co/google/gemma-4-12B-it-qat-q4_0-gguf/resolve/29d097773436b69ff9feafd636ab4cf873786537/mmproj-gemma-4-12b-it-qat-q4_0.gguf"
+    }
+   ],
+   "numbers": {
+    "bytes": 6975879296,
+    "per_token": 8704.0,
+    "tied": 1,
+    "words": 825753600,
+    "windowed": 174080.0,
+    "window": 1024,
+    "train": 262144,
+    "layers": 48,
+    "width": 3840,
+    "expert_share": 0
+   },
+   "score": 77.6,
+   "score_from": "makers' pages, GPQA Diamond, size estimated"
+  },
+  {
+   "kind": "model",
+   "of": "Gemma 4 E4B",
+   "name": "Gemma 4 E4B, the maker's own",
+   "uncensored": false,
+   "source": "https://huggingface.co/google/gemma-4-E4B-it-qat-q4_0-gguf",
+   "license": "apache-2.0",
+   "files": [
+    {
+     "file": "gemma-4-E4B_q4_0-it.gguf",
+     "bytes": 5154941280,
+     "sha256": "676c35070db6dbe52f93e9c864ee0fba4eddea94b9c875d9cb10daff453fbaee",
+     "url": "https://huggingface.co/google/gemma-4-E4B-it-qat-q4_0-gguf/resolve/4b4a2c1d584be7264f87aac328a1bc739ce81b6c/gemma-4-E4B_q4_0-it.gguf"
+    },
+    {
+     "file": "gemma-4-E4B-it-mmproj.gguf",
+     "bytes": 991552256,
+     "sha256": "7498a37cb619e55f2fcf87eb931f56e99389ed6d432e4c5c66110694c0d65578",
+     "url": "https://huggingface.co/google/gemma-4-E4B-it-qat-q4_0-gguf/resolve/4b4a2c1d584be7264f87aac328a1bc739ce81b6c/gemma-4-E4B-it-mmproj.gguf"
+    }
+   ],
+   "numbers": {
+    "bytes": 5154941280,
+    "per_token": 8704.0,
+    "tied": 1,
+    "words": 550502400,
+    "table": 2312110080,
+    "windowed": 21760.0,
+    "window": 512,
+    "train": 131072,
+    "layers": 42,
+    "width": 2560,
+    "expert_share": 0
+   },
+   "score": 57.7,
+   "score_from": "makers' pages, GPQA Diamond, size estimated"
+  },
+  {
+   "kind": "model",
+   "of": "Gemma 4 E2B",
+   "name": "Gemma 4 E2B, the maker's own",
+   "uncensored": false,
+   "source": "https://huggingface.co/google/gemma-4-E2B-it-qat-q4_0-gguf",
+   "license": "apache-2.0",
+   "files": [
+    {
+     "file": "gemma-4-E2B_q4_0-it.gguf",
+     "bytes": 3349516256,
+     "sha256": "fa401b55b07ee70a54c6dae3903c783a6e65064312529ea57175cb5f8dec6634",
+     "url": "https://huggingface.co/google/gemma-4-E2B-it-qat-q4_0-gguf/resolve/675cff42a74c774d6cb76f76d8eacb49b48c9b93/gemma-4-E2B_q4_0-it.gguf"
+    },
+    {
+     "file": "gemma-4-E2B-it-mmproj.gguf",
+     "bytes": 986833664,
+     "sha256": "021059cce659fe7f9170d5599761d7bbaf644b798dab9503aca30dc43e6beb14",
+     "url": "https://huggingface.co/google/gemma-4-E2B-it-qat-q4_0-gguf/resolve/675cff42a74c774d6cb76f76d8eacb49b48c9b93/gemma-4-E2B-it-mmproj.gguf"
+    }
+   ],
+   "numbers": {
+    "bytes": 3349516256,
+    "per_token": 3264.0,
+    "tied": 1,
+    "words": 330301440,
+    "table": 1926758400,
+    "windowed": 6528.0,
+    "window": 512,
+    "train": 131072,
+    "layers": 35,
+    "width": 1536,
+    "expert_share": 0
+   },
+   "score": 42.7,
+   "score_from": "makers' pages, GPQA Diamond, size estimated"
+  },
+  {
+   "kind": "model",
+   "of": "Gemma 4 E2B",
+   "name": "Gemma 4 E2B, uncensored",
+   "uncensored": true,
+   "source": "https://huggingface.co/llmfan46/gemma-4-E2B-it-ultra-uncensored-heretic-GGUF",
+   "license": "apache-2.0",
+   "files": [
+    {
+     "file": "gemma-4-E2B-it-ultra-uncensored-heretic-Q4_K_M.gguf",
+     "bytes": 3427879136,
+     "sha256": "b458a896b652de933a587a660c21a4b2516f936934db328ae44bbad7a4518ac5",
+     "url": "https://huggingface.co/llmfan46/gemma-4-E2B-it-ultra-uncensored-heretic-GGUF/resolve/e16997210b96c34c4dbd61a452765819db5f0c0e/gemma-4-E2B-it-ultra-uncensored-heretic-Q4_K_M.gguf"
+    },
+    {
+     "file": "gemma-4-E2B-it-mmproj-BF16.gguf",
+     "bytes": 986833408,
+     "sha256": "d460bb51ce5115232a723a7366694c8ee70d8aa8f60159d182a1da0777d10db3",
+     "url": "https://huggingface.co/llmfan46/gemma-4-E2B-it-ultra-uncensored-heretic-GGUF/resolve/e16997210b96c34c4dbd61a452765819db5f0c0e/gemma-4-E2B-it-mmproj-BF16.gguf"
+    }
+   ],
+   "numbers": {
+    "bytes": 3427879136,
+    "per_token": 3264.0,
+    "tied": 1,
+    "words": 330301440,
+    "table": 1926758400,
+    "windowed": 6528.0,
+    "window": 512,
+    "train": 131072,
+    "layers": 35,
+    "width": 1536,
+    "expert_share": 0
+   },
+   "score": 42.7,
+   "score_from": "makers' pages, GPQA Diamond, size estimated"
+  },
+  {
+   "kind": "model",
+   "of": "Qwen3.5 9B",
+   "name": "Qwen3.5 9B, uncensored (Q6_K)",
+   "uncensored": true,
+   "source": "https://huggingface.co/mradermacher/Huihui-Qwen3.5-9B-abliterated-GGUF",
+   "license": "apache-2.0",
+   "files": [
+    {
+     "file": "Huihui-Qwen3.5-9B-abliterated.Q6_K.gguf",
+     "bytes": 7359260032,
+     "sha256": "c57ef5dc56ead87f054e808c14e4edbd4be60b3a32717cc38ea54e90dc296d2c",
+     "url": "https://huggingface.co/mradermacher/Huihui-Qwen3.5-9B-abliterated-GGUF/resolve/419ca34f424adbd9276c09e0271cb6b718e8da1d/Huihui-Qwen3.5-9B-abliterated.Q6_K.gguf"
+    },
+    {
+     "file": "Huihui-Qwen3.5-9B-abliterated.mmproj-Q8_0.gguf",
+     "bytes": 624229760,
+     "sha256": "cf54897b6bbfa89c809fdc2b8236e0977bed70760b39ee8f11d87296e1d0e046",
+     "url": "https://huggingface.co/mradermacher/Huihui-Qwen3.5-9B-abliterated-GGUF/resolve/419ca34f424adbd9276c09e0271cb6b718e8da1d/Huihui-Qwen3.5-9B-abliterated.mmproj-Q8_0.gguf"
+    }
+   ],
+   "numbers": {
+    "bytes": 7359260032,
+    "per_token": 17408.0,
+    "state": 52690944,
+    "words": 834355200,
+    "windowed": 0,
+    "window": 0,
+    "train": 262144,
+    "layers": 32,
+    "width": 4096,
+    "expert_share": 0
+   },
+   "score": 81.7,
+   "score_from": "makers' pages, GPQA Diamond, size estimated"
+  },
+  {
+   "kind": "model",
+   "of": "Qwen3.5 9B",
+   "name": "Qwen3.5 9B, uncensored (Q4_K_M)",
+   "uncensored": true,
+   "source": "https://huggingface.co/mradermacher/Huihui-Qwen3.5-9B-abliterated-GGUF",
+   "license": "apache-2.0",
+   "files": [
+    {
+     "file": "Huihui-Qwen3.5-9B-abliterated.Q4_K_M.gguf",
+     "bytes": 5627045248,
+     "sha256": "ea1858ef4dc4b648b8dbb44612962a0333e945060dd0545ac0f28d7c4416e4b3",
+     "url": "https://huggingface.co/mradermacher/Huihui-Qwen3.5-9B-abliterated-GGUF/resolve/419ca34f424adbd9276c09e0271cb6b718e8da1d/Huihui-Qwen3.5-9B-abliterated.Q4_K_M.gguf"
+    },
+    {
+     "file": "Huihui-Qwen3.5-9B-abliterated.mmproj-Q8_0.gguf",
+     "bytes": 624229760,
+     "sha256": "cf54897b6bbfa89c809fdc2b8236e0977bed70760b39ee8f11d87296e1d0e046",
+     "url": "https://huggingface.co/mradermacher/Huihui-Qwen3.5-9B-abliterated-GGUF/resolve/419ca34f424adbd9276c09e0271cb6b718e8da1d/Huihui-Qwen3.5-9B-abliterated.mmproj-Q8_0.gguf"
+    }
+   ],
+   "numbers": {
+    "bytes": 5627045248,
+    "per_token": 17408.0,
+    "state": 52690944,
+    "words": 572129280,
+    "windowed": 0,
+    "window": 0,
+    "train": 262144,
+    "layers": 32,
+    "width": 4096,
+    "expert_share": 0
+   },
+   "score": 80.5,
+   "score_from": "makers' pages, GPQA Diamond, size estimated"
+  },
+  {
+   "kind": "model",
+   "of": "Qwen3.5 4B",
+   "name": "Qwen3.5 4B, uncensored (Q4_K_M)",
+   "uncensored": true,
+   "source": "https://huggingface.co/mradermacher/Huihui-Qwen3.5-4B-abliterated-GGUF",
+   "license": "apache-2.0",
+   "files": [
+    {
+     "file": "Huihui-Qwen3.5-4B-abliterated.Q4_K_M.gguf",
+     "bytes": 2707514688,
+     "sha256": "423f10b6ec2d99c3378143d7cd3b80eb4887b3ed92103103ac59173b404f4f7c",
+     "url": "https://huggingface.co/mradermacher/Huihui-Qwen3.5-4B-abliterated-GGUF/resolve/9d3aebb998fcf084086a3d1c60c31035fcfbf8e1/Huihui-Qwen3.5-4B-abliterated.Q4_K_M.gguf"
+    },
+    {
+     "file": "Huihui-Qwen3.5-4B-abliterated.mmproj-Q8_0.gguf",
+     "bytes": 366894720,
+     "sha256": "650e2af8754b8b10e21debdbaf352cab43cd2435ec8ed56b893b9b581ae4a95c",
+     "url": "https://huggingface.co/mradermacher/Huihui-Qwen3.5-4B-abliterated-GGUF/resolve/9d3aebb998fcf084086a3d1c60c31035fcfbf8e1/Huihui-Qwen3.5-4B-abliterated.mmproj-Q8_0.gguf"
+    }
+   ],
+   "numbers": {
+    "bytes": 2707514688,
+    "per_token": 17408.0,
+    "state": 52690944,
+    "tied": 1,
+    "words": 521472000,
+    "windowed": 0,
+    "window": 0,
+    "train": 262144,
+    "layers": 32,
+    "width": 2560,
+    "expert_share": 0
+   },
+   "score": 75.1,
+   "score_from": "makers' pages, GPQA Diamond, size estimated"
+  },
+  {
+   "kind": "model",
+   "of": "Glimmer 1.5 30B",
+   "name": "Glimmer 1.5 30B, uncensored (IQ3_S)",
+   "uncensored": true,
+   "source": "https://huggingface.co/AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF",
+   "license": "apache-2.0",
+   "files": [
+    {
+     "file": "Muse-Glimmer-1.5-30B-Uncensored-RCO-10650M-IQ3_S_RCO.gguf",
+     "bytes": 10649952448,
+     "sha256": "4f6695bf45e374ca2115ba8c8c2989314474f6d72f16bd2af273a53f2ddf69f8",
+     "url": "https://huggingface.co/AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF/resolve/e7a89419e5ef0e888720dd2eca9c7e76fdbfb9a2/Muse-Glimmer-1.5-30B-Uncensored-RCO-10650M-IQ3_S_RCO.gguf"
+    },
+    {
+     "file": "mmproj-Muse-Glimmer-1.5-30B-Uncensored-BF16.gguf",
+     "bytes": 3852786720,
+     "sha256": "96ae317bb6741636efe642451abe709c223b6d435977b0ba3134e0483ad2f057",
+     "url": "https://huggingface.co/AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF/resolve/e7a89419e5ef0e888720dd2eca9c7e76fdbfb9a2/mmproj-Muse-Glimmer-1.5-30B-Uncensored-BF16.gguf"
+    },
+    {
+     "file": "dflash-Muse-Glimmer-1.5-30B-Q4_0.gguf",
+     "bytes": 1573620736,
+     "sha256": "ade49be1cfe1eb9c697431ebd0c86533529207ce19bebc8b98d1ecabe755611a",
+     "url": "https://huggingface.co/AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF/resolve/e7a89419e5ef0e888720dd2eca9c7e76fdbfb9a2/dflash-Muse-Glimmer-1.5-30B-Q4_0.gguf"
+    }
+   ],
+   "numbers": {
+    "bytes": 10649952448,
+    "per_token": 7072.0,
+    "windowed": 21216.0,
+    "window": 2048,
+    "train": 1048576,
+    "layers": 52,
+    "width": 6656,
+    "expert_share": 0.0,
+    "expert_active": null,
+    "table": 0,
+    "words": 441272832,
+    "helper": 0
+   },
+   "score": 81.0,
+   "score_from": "GPQA Diamond of the version before, size estimated"
+  },
+  {
+   "kind": "model",
+   "of": "Glimmer 1.5 30B",
+   "name": "Glimmer 1.5 30B, uncensored (Q4_K_M)",
+   "uncensored": true,
+   "source": "https://huggingface.co/AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF",
+   "license": "apache-2.0",
+   "files": [
+    {
+     "file": "Muse-Glimmer-1.5-30B-Uncensored-Q4_K_M.gguf",
+     "url": "https://huggingface.co/AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF/resolve/e7a89419e5ef0e888720dd2eca9c7e76fdbfb9a2/Muse-Glimmer-1.5-30B-Uncensored-Q4_K_M.gguf",
+     "bytes": 16935316192,
+     "sha256": "8550cacbb313e343263de526873a3b2300da712b92e7600be4e3b1301c7381a3"
+    },
+    {
+     "file": "mmproj-Muse-Glimmer-1.5-30B-Uncensored-BF16.gguf",
+     "bytes": 3852786720,
+     "sha256": "96ae317bb6741636efe642451abe709c223b6d435977b0ba3134e0483ad2f057",
+     "url": "https://huggingface.co/AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF/resolve/e7a89419e5ef0e888720dd2eca9c7e76fdbfb9a2/mmproj-Muse-Glimmer-1.5-30B-Uncensored-BF16.gguf"
+    },
+    {
+     "file": "dflash-Muse-Glimmer-1.5-30B-Q4_0.gguf",
+     "bytes": 1573620736,
+     "sha256": "ade49be1cfe1eb9c697431ebd0c86533529207ce19bebc8b98d1ecabe755611a",
+     "url": "https://huggingface.co/AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF/resolve/e7a89419e5ef0e888720dd2eca9c7e76fdbfb9a2/dflash-Muse-Glimmer-1.5-30B-Q4_0.gguf"
+    }
+   ],
+   "numbers": {
+    "bytes": 16935316192,
+    "per_token": 7072.0,
+    "windowed": 21216.0,
+    "window": 2048,
+    "train": 1048576,
+    "layers": 52,
+    "width": 6656,
+    "expert_share": 0.0,
+    "expert_active": null,
+    "table": 0,
+    "words": 790348631,
+    "helper": 0
+   },
+   "score": 82.2,
+   "score_from": "GPQA Diamond of the version before, size estimated"
+  },
+  {
+   "kind": "model",
+   "of": "LFM3 1.7B",
+   "name": "LFM3 1.7B, uncensored (Q8_0)",
+   "uncensored": true,
+   "source": "https://huggingface.co/bartowski/Vortecks_LFM3-1.7B-Heretic-Abliterated-GGUF",
+   "license": "lfm1.0 (LFM Open License v1.0, https://huggingface.co/LiquidAI/LFM3-1.7B/blob/main/LICENSE)",
+   "files": [
+    {
+     "file": "Vortecks_LFM3-1.7B-Heretic-Abliterated-Q8_0.gguf",
+     "bytes": 1846239040,
+     "sha256": "4f3e374b6111d89fb35d4ab42a34d555b31e9b1a66114387ff9e82a159c9e63b",
+     "url": "https://huggingface.co/bartowski/Vortecks_LFM3-1.7B-Heretic-Abliterated-GGUF/resolve/c43e8ef125b0e3f2bb3d67e5b560ce53b17482b5/Vortecks_LFM3-1.7B-Heretic-Abliterated-Q8_0.gguf"
+    }
+   ],
+   "numbers": {
+    "bytes": 1846239040,
+    "per_token": 6528.0,
+    "windowed": 5440.0,
+    "window": 256,
+    "train": 262144,
+    "layers": 24,
+    "width": 2048,
+    "expert_share": 0,
+    "tied": 1,
+    "words": 180224000
+   },
+   "score": 63.4,
+   "score_from": "maker's page, GPQA Diamond"
+  },
+  {
+   "kind": "model",
+   "of": "LFM3 1.7B",
+   "name": "LFM3 1.7B, uncensored (Q6_K)",
+   "uncensored": true,
+   "source": "https://huggingface.co/bartowski/Vortecks_LFM3-1.7B-Heretic-Abliterated-GGUF",
+   "license": "lfm1.0 (LFM Open License v1.0, https://huggingface.co/LiquidAI/LFM3-1.7B/blob/main/LICENSE)",
+   "files": [
+    {
+     "file": "Vortecks_LFM3-1.7B-Heretic-Abliterated-Q6_K.gguf",
+     "bytes": 1516144448,
+     "sha256": "4f5a4155279db0f5d6606311f29dedd9f6db48baae3790ff397125141ecf8084",
+     "url": "https://huggingface.co/bartowski/Vortecks_LFM3-1.7B-Heretic-Abliterated-GGUF/resolve/c43e8ef125b0e3f2bb3d67e5b560ce53b17482b5/Vortecks_LFM3-1.7B-Heretic-Abliterated-Q6_K.gguf"
+    }
+   ],
+   "numbers": {
+    "bytes": 1516144448,
+    "per_token": 6528.0,
+    "windowed": 5440.0,
+    "window": 256,
+    "train": 262144,
+    "layers": 24,
+    "width": 2048,
+    "expert_share": 0,
+    "tied": 1,
+    "words": 180224000
+   },
+   "score": 63.4,
+   "score_from": "maker's page, GPQA Diamond"
+  },
+  {
+   "kind": "model",
+   "of": "LFM3 1.7B",
+   "name": "LFM3 1.7B, uncensored (Q4_K_M)",
+   "uncensored": true,
+   "source": "https://huggingface.co/bartowski/Vortecks_LFM3-1.7B-Heretic-Abliterated-GGUF",
+   "license": "lfm1.0 (LFM Open License v1.0, https://huggingface.co/LiquidAI/LFM3-1.7B/blob/main/LICENSE)",
+   "files": [
+    {
+     "file": "Vortecks_LFM3-1.7B-Heretic-Abliterated-Q4_K_M.gguf",
+     "bytes": 1115637568,
+     "sha256": "6b4beea7070dea0102217b605a6e3dde6d0e89b6f80a1f23dea10c98ffe5d88d",
+     "url": "https://huggingface.co/bartowski/Vortecks_LFM3-1.7B-Heretic-Abliterated-GGUF/resolve/c43e8ef125b0e3f2bb3d67e5b560ce53b17482b5/Vortecks_LFM3-1.7B-Heretic-Abliterated-Q4_K_M.gguf"
+    }
+   ],
+   "numbers": {
+    "bytes": 1115637568,
+    "per_token": 6528.0,
+    "windowed": 5440.0,
+    "window": 256,
+    "train": 262144,
+    "layers": 24,
+    "width": 2048,
+    "expert_share": 0,
+    "tied": 1,
+    "words": 180224000
+   },
+   "score": 62.5,
+   "score_from": "maker's page, GPQA Diamond, size estimated"
+  },
+  {
+   "kind": "model",
+   "of": "MiniCPM5 2B",
+   "name": "MiniCPM5 2B, uncensored (Q6_K)",
+   "uncensored": true,
+   "source": "https://huggingface.co/Abiray/MiniCPM5-2B-heretic-abliterated-GGUF",
+   "license": "apache-2.0",
+   "files": [
+    {
+     "file": "MiniCPM5-2B-heretic-abliterated-Q6_K.gguf",
+     "bytes": 2070227872,
+     "sha256": "2c4cc2a8e5f83b7f9fd480d33451dc502de211a57ba966929b464a3443468dbf",
+     "url": "https://huggingface.co/Abiray/MiniCPM5-2B-heretic-abliterated-GGUF/resolve/c153cc60bed0471d7d26feb02f999a887851a81b/MiniCPM5-2B-heretic-abliterated-Q6_K.gguf"
+    }
+   ],
+   "numbers": {
+    "bytes": 2070227872,
+    "per_token": 22848.0,
+    "windowed": 0,
+    "window": 0,
+    "train": 131072,
+    "layers": 42,
+    "width": 2048,
+    "expert_share": 0,
+    "words": 150405120
+   },
+   "score": 70.2,
+   "score_from": "maker's page, GPQA Diamond"
+  },
+  {
+   "kind": "model",
+   "of": "MiniCPM5 2B",
+   "name": "MiniCPM5 2B, uncensored (Q4_K_M)",
+   "uncensored": true,
+   "source": "https://huggingface.co/Abiray/MiniCPM5-2B-heretic-abliterated-GGUF",
+   "license": "apache-2.0",
+   "files": [
+    {
+     "file": "MiniCPM5-2B-heretic-abliterated-Q4_K_M.gguf",
+     "bytes": 1561320352,
+     "sha256": "2a035020ac0a9c8b2cdd738180da957ffc87e8527b275ae542a2b9945927980b",
+     "url": "https://huggingface.co/Abiray/MiniCPM5-2B-heretic-abliterated-GGUF/resolve/c153cc60bed0471d7d26feb02f999a887851a81b/MiniCPM5-2B-heretic-abliterated-Q4_K_M.gguf"
+    }
+   ],
+   "numbers": {
+    "bytes": 1561320352,
+    "per_token": 22848.0,
+    "windowed": 0,
+    "window": 0,
+    "train": 131072,
+    "layers": 42,
+    "width": 2048,
+    "expert_share": 0,
+    "words": 150405120
+   },
+   "score": 69.2,
+   "score_from": "maker's page, GPQA Diamond, size estimated"
+  },
+  {
+   "kind": "model",
+   "of": "LFM3 1.7B",
+   "name": "LFM3 1.7B, the original (Q6_K)",
+   "uncensored": false,
+   "source": "https://huggingface.co/LiquidAI/LFM3-1.7B-GGUF",
+   "license": "lfm1.0 (LFM Open License v1.0, https://huggingface.co/LiquidAI/LFM3-1.7B/blob/main/LICENSE)",
+   "files": [
+    {
+     "file": "LFM3-1.7B-Q6_K.gguf",
+     "bytes": 1427638304,
+     "sha256": "54e1bd947c77167823d45bf495f1c3e2d226ca7fb242f83cfa141ee3a6ab55c6",
+     "url": "https://huggingface.co/LiquidAI/LFM3-1.7B-GGUF/resolve/cd0c74c575b5c416f3011b5b4c298077f26ca8c2/LFM3-1.7B-Q6_K.gguf"
+    }
+   ],
+   "numbers": {
+    "bytes": 1427638304,
+    "per_token": 6528.0,
+    "windowed": 5440.0,
+    "window": 256,
+    "train": 262144,
+    "layers": 24,
+    "width": 2048,
+    "expert_share": 0,
+    "tied": 1,
+    "words": 180224000
+   },
+   "score": 63.4,
+   "score_from": "maker's page, GPQA Diamond"
+  },
+  {
+   "kind": "model",
+   "of": "LFM3 1.7B",
+   "name": "LFM3 1.7B, the original (Q4_K_M)",
+   "uncensored": false,
+   "source": "https://huggingface.co/LiquidAI/LFM3-1.7B-GGUF",
+   "license": "lfm1.0 (LFM Open License v1.0, https://huggingface.co/LiquidAI/LFM3-1.7B/blob/main/LICENSE)",
+   "files": [
+    {
+     "file": "LFM3-1.7B-Q4_K_M.gguf",
+     "bytes": 1099627808,
+     "sha256": "3793e1e6e2266919d6e015287221b41100175a98eddaba92e111aed3b05c93c4",
+     "url": "https://huggingface.co/LiquidAI/LFM3-1.7B-GGUF/resolve/cd0c74c575b5c416f3011b5b4c298077f26ca8c2/LFM3-1.7B-Q4_K_M.gguf"
+    }
+   ],
+   "numbers": {
+    "bytes": 1099627808,
+    "per_token": 6528.0,
+    "windowed": 5440.0,
+    "window": 256,
+    "train": 262144,
+    "layers": 24,
+    "width": 2048,
+    "expert_share": 0,
+    "tied": 1,
+    "words": 180224000
+   },
+   "score": 62.5,
+   "score_from": "maker's page, GPQA Diamond, size estimated"
+  },
+  {
+   "kind": "model",
+   "of": "MiniCPM5 2B",
+   "name": "MiniCPM5 2B, the original (Q4_K_M)",
+   "uncensored": false,
+   "source": "https://huggingface.co/openbmb/MiniCPM5-2B-GGUF",
+   "license": "apache-2.0",
+   "files": [
+    {
+     "file": "MiniCPM5-2B-Q4_K_M.gguf",
+     "bytes": 1561318368,
+     "sha256": "ec2d5801640099e97d8d7e8003ad4d81f336e757811f03a26173dddf386602fd",
+     "url": "https://huggingface.co/openbmb/MiniCPM5-2B-GGUF/resolve/8ad02b786ab81e33d465e1c80562640c55ab2877/MiniCPM5-2B-Q4_K_M.gguf"
+    }
+   ],
+   "numbers": {
+    "bytes": 1561318368,
+    "per_token": 22848.0,
+    "windowed": 0,
+    "window": 0,
+    "train": 131072,
+    "layers": 42,
+    "width": 2048,
+    "expert_share": 0,
+    "words": 150405120
+   },
+   "score": 69.2,
+   "score_from": "maker's page, GPQA Diamond, size estimated"
+  }
+ ]
+}

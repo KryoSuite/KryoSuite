@@ -1,0 +1,7 @@
+Microsoft Visual C++ runtime files (msvcp140*.dll, vcruntime140*.dll, concrt140.dll), version 14.52, Copyright (c) Microsoft Corporation. All rights reserved.
+
+These files belong to Microsoft. They come unchanged from the folder VC\Redist of Microsoft Visual Studio Build Tools 2026 and still carry Microsoft's signature.
+Microsoft's list of files that may be passed on (https://learn.microsoft.com/visualstudio/releases/2026/redistribution, "Visual C++ Runtime Files") allows someone with a validly licensed copy of Visual Studio or its Build Tools to copy and distribute the files of that folder, unmodified, together with a program, under the Microsoft Software License Terms (https://visualstudio.microsoft.com/license-terms/).
+
+For you as the receiver this means: use these files only as a part of KryoSuite. Don't change them, don't take them apart, don't remove Microsoft's notices, and don't pass them on by themselves. Microsoft gives no warranty for them here and is not responsible for KryoSuite.
+A copy for your whole PC, kept up to date by Microsoft, is free: https://aka.ms/vs/18/release/vc_redist.x64.exe

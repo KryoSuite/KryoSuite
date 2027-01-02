@@ -1,0 +1,214 @@
+KryoSuite uses these parts made by others. Thank you! Their licence texts are in this folder.
+
+Python 3.13.17
+  made by: Python Software Foundation
+  licence: PSF License Version 2; it carries smaller parts with licences of their own (OpenSSL: Apache-2.0, libffi: MIT, SQLite: public domain, bzip2, expat, zlib, liblzma)
+  text:    Python.txt, Python-parts-inside.txt
+  may be passed on: yes, with its licence text (it is in this folder)
+
+Microsoft Visual C++ runtime 14.52 (msvcp140*.dll, vcruntime140*.dll, concrt140.dll)
+  made by: Microsoft
+  licence: Microsoft Software License Terms, Distributable Code, https://aka.ms/vs/18/redistribution
+  text:    Microsoft-Visual-C++.txt
+  may be passed on: yes, unchanged and only as part of a program like this one, by someone with a valid licence for Visual Studio or its Build Tools
+
+psutil 7.2.2
+  made by: Giampaolo Rodola and others
+  licence: BSD-3-Clause
+  text:    psutil.txt
+  may be passed on: yes, with its licence text (it is in this folder)
+
+Pillow 13.0.0
+  made by: Jeffrey A. Clark and others
+  licence: MIT-CMU; the picture libraries inside (libjpeg-turbo, libpng, libtiff, libwebp, libavif, freetype, harfbuzz, lcms2, openjpeg, brotli, xz, zlib-ng) are listed in the same text
+  text:    Pillow.txt
+  may be passed on: yes, with its licence text (it is in this folder)
+
+Sandflow's executor for modelling programs (Dust)
+  made by: Sandflow
+  licence: Apache-2.0
+  text:    Sandflow-executor.txt
+  may be passed on: yes, with its licence text (it is in this folder)
+
+rocm_sdk, two small files of AMD's package rocm 10.0.0
+  made by: Advanced Micro Devices, Inc.
+  licence: MIT
+  text:    AMD-rocm-sdk.txt
+  may be passed on: yes, with its licence text (it is in this folder)
+
+TRELLIS image-large, its steps written anew for KryoSuite
+  made by: Microsoft Corporation
+  licence: MIT; the picture reader in it follows DINOv2 (Apache-2.0, Meta)
+  text:    TRELLIS.txt, Apache-2.0-DINOv2.txt
+  may be passed on: yes, with its licence text (it is in this folder)
+
+ComfyUI workflow templates for Tatami, two changed for KryoSuite
+  made by: Comfy Org
+  licence: MIT
+  text:    ComfyUI-workflow-templates.txt
+  may be passed on: yes, with its licence text (it is in this folder)
+
+FlexiCubes, changed for KryoSuite
+  made by: NVIDIA CORPORATION & AFFILIATES
+  licence: Apache-2.0
+  text:    FlexiCubes.txt
+  may be passed on: yes, with its licence text (it is in this folder)
+
+three.js r188 (three-kit.js)
+  made by: three.js authors
+  licence: MIT
+  text:    three.js.txt
+  may be passed on: yes, with its licence text (it is in this folder)
+
+model-viewer (model-viewer.min.js)
+  made by: Google
+  licence: Apache-2.0; inside: three.js (MIT), Lit (BSD-3-Clause), meshoptimizer decoder (MIT), fflate (MIT)
+  text:    model-viewer.txt, three.js.txt, Lit.txt, meshoptimizer.txt, fflate.txt
+  may be passed on: yes, with its licence text (it is in this folder)
+
+llama.cpp b13683, the engine of the small guide
+  made by: the ggml authors
+  licence: MIT; inside: cpp-httplib (MIT), JSON for Modern C++ (MIT), BoringSSL (Apache-2.0), miniaudio (public domain or MIT-0), wuffs (Apache-2.0 or MIT), subprocess.h (public domain)
+  text:    llama.cpp.txt, cpp-httplib.txt, JSON-for-Modern-C++.txt, BoringSSL.txt, miniaudio.txt, wuffs.txt
+  may be passed on: yes, with its licence text (it is in this folder)
+
+LLVM OpenMP (libomp.dll, comes with llama.cpp)
+  made by: the LLVM project
+  licence: Apache-2.0 with LLVM exceptions
+  text:    LLVM-OpenMP.txt
+  may be passed on: yes, with its licence text (it is in this folder)
+
+Qwen3 0.6B, the small guide model
+  made by: Alibaba Cloud (Qwen)
+  licence: Apache-2.0
+  text:    Qwen3.txt
+  may be passed on: yes, with its licence text (it is in this folder)
+
+BigShouldersDisplay, a font
+  made by: see its text
+  licence: SIL Open Font License 1.1
+  text:    app\home\web\fonts, the file ending in -OFL.txt
+  may be passed on: yes, together with its text; not sold by itself
+
+BricolageGrotesque, a font
+  made by: see its text
+  licence: SIL Open Font License 1.1
+  text:    app\home\web\fonts, the file ending in -OFL.txt
+  may be passed on: yes, together with its text; not sold by itself
+
+ChakraPetch, a font
+  made by: see its text
+  licence: SIL Open Font License 1.1
+  text:    app\home\web\fonts, the file ending in -OFL.txt
+  may be passed on: yes, together with its text; not sold by itself
+
+Comfortaa, a font
+  made by: see its text
+  licence: SIL Open Font License 1.1
+  text:    app\home\web\fonts, the file ending in -OFL.txt
+  may be passed on: yes, together with its text; not sold by itself
+
+DelaGothicOne, a font
+  made by: see its text
+  licence: SIL Open Font License 1.1
+  text:    app\home\web\fonts, the file ending in -OFL.txt
+  may be passed on: yes, together with its text; not sold by itself
+
+Dosis, a font
+  made by: see its text
+  licence: SIL Open Font License 1.1
+  text:    app\home\web\fonts, the file ending in -OFL.txt
+  may be passed on: yes, together with its text; not sold by itself
+
+Figtree, a font
+  made by: see its text
+  licence: SIL Open Font License 1.1
+  text:    app\home\web\fonts, the file ending in -OFL.txt
+  may be passed on: yes, together with its text; not sold by itself
+
+Goldman, a font
+  made by: see its text
+  licence: SIL Open Font License 1.1
+  text:    app\home\web\fonts, the file ending in -OFL.txt
+  may be passed on: yes, together with its text; not sold by itself
+
+HankenGrotesk, a font
+  made by: see its text
+  licence: SIL Open Font License 1.1
+  text:    app\home\web\fonts, the file ending in -OFL.txt
+  may be passed on: yes, together with its text; not sold by itself
+
+Jost, a font
+  made by: see its text
+  licence: SIL Open Font License 1.1
+  text:    app\home\web\fonts, the file ending in -OFL.txt
+  may be passed on: yes, together with its text; not sold by itself
+
+Krub, a font
+  made by: see its text
+  licence: SIL Open Font License 1.1
+  text:    app\home\web\fonts, the file ending in -OFL.txt
+  may be passed on: yes, together with its text; not sold by itself
+
+MPLUSRounded1c, a font
+  made by: see its text
+  licence: SIL Open Font License 1.1
+  text:    app\home\web\fonts, the file ending in -OFL.txt
+  may be passed on: yes, together with its text; not sold by itself
+
+Michroma, a font
+  made by: see its text
+  licence: SIL Open Font License 1.1
+  text:    app\home\web\fonts, the file ending in -OFL.txt
+  may be passed on: yes, together with its text; not sold by itself
+
+Mulish, a font
+  made by: see its text
+  licence: SIL Open Font License 1.1
+  text:    app\home\web\fonts, the file ending in -OFL.txt
+  may be passed on: yes, together with its text; not sold by itself
+
+Oxanium, a font
+  made by: see its text
+  licence: SIL Open Font License 1.1
+  text:    app\home\web\fonts, the file ending in -OFL.txt
+  may be passed on: yes, together with its text; not sold by itself
+
+SairaCondensed, a font
+  made by: see its text
+  licence: SIL Open Font License 1.1
+  text:    app\home\web\fonts, the file ending in -OFL.txt
+  may be passed on: yes, together with its text; not sold by itself
+
+Sora, a font
+  made by: see its text
+  licence: SIL Open Font License 1.1
+  text:    app\home\web\fonts, the file ending in -OFL.txt
+  may be passed on: yes, together with its text; not sold by itself
+
+Tektur, a font
+  made by: see its text
+  licence: SIL Open Font License 1.1
+  text:    app\home\web\fonts, the file ending in -OFL.txt
+  may be passed on: yes, together with its text; not sold by itself
+
+Engines and models you download in the setup are not part of this package. The setup shows their licence before the download.
+
+PyNaCl 1.6.2, with libsodium inside: the lock for reports
+  made by: the PyNaCl developers; Frank Denis
+  licence: Apache-2.0; libsodium: ISC
+  text:    PyNaCl.txt, libsodium.txt
+  may be passed on: yes, with its licence text (it is in this folder)
+
+cffi 2.1.1 (one file)
+  made by: Armin Rigo, Maciej Fijalkowski
+  licence: MIT-0
+  text:    cffi.txt
+  may be passed on: yes, with its licence text (it is in this folder)
+
+Microsoft WebView2 SDK 1.0.4402.50: its loader is inside KryoSuite.exe
+  made by: Microsoft
+  licence: BSD-3-Clause
+  text:    WebView2.txt, WebView2-parts-inside.txt
+  may be passed on: yes, with its licence text (it is in this folder)
+

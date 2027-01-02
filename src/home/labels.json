@@ -1,0 +1,1104 @@
+{
+ "read": "2026-12-31",
+ "say": "A model name is a row of labels, usually in this order: who shared it, family, version, size, what it was trained for, what others changed, and how it was shrunk. There is an official order for GGUF files, but most people only follow it loosely, so the model's own page always beats its name.",
+ "start": [
+  "2b-9b-27b",
+  "moe",
+  "a3b-a1b-a17b",
+  "instruct-it-chat",
+  "uncensored",
+  "q4-k-m",
+  "q5-k-m",
+  "i1",
+  "gguf"
+ ],
+ "groups": [
+  {
+   "id": "size",
+   "title": "Family, version and size",
+   "say": "Bigger numbers usually mean smarter but slower. A MoE model breaks the \"slower\" part, not the memory part.",
+   "more": "Dense uses all parameters for every word. MoE (mixture of experts) picks a few experts for each word. Most models don't write \"Dense\" in the name. If there is no A number and no 8x, it's probably dense, but check the page.",
+   "items": [
+    {
+     "id": "qwen-gemma-lfm-mistral-glm-minicpm",
+     "name": "Qwen, Gemma, LFM, Mistral, GLM, MiniCPM",
+     "say": "The family, named by its maker. Models in one family are related."
+    },
+    {
+     "id": "3-5-4-v0-1-v3",
+     "name": "3.5, 4, v0.1, v3",
+     "say": "The version. On a remix, v2 or v3 counts that person's tries, not the family's version.",
+     "in": "v\\d+(?:\\.\\d+)*"
+    },
+    {
+     "id": "2507-1214",
+     "name": "2507, 1214",
+     "say": "Often a date: July 2025, or December 14.",
+     "in": "2[4-9](?:0[1-9]|1[0-2])|(?:0[1-9]|1[0-2])[0-3]\\d"
+    },
+    {
+     "id": "k-m-b-t",
+     "name": "K, M, B, T",
+     "say": "Thousand, million, billion, trillion parameters. 270M is 0.27B.",
+     "in": "\\d+(?:\\.\\d+)?[KM](?=$|[-_. ])(?<!\\d{2}K)(?<!128K)(?<!256K)"
+    },
+    {
+     "id": "2b-9b-27b",
+     "name": "2B, 9B, 27B",
+     "say": "Total parameters.",
+     "in": "\\d+(?:\\.\\d+)?[BT]"
+    },
+    {
+     "id": "moe",
+     "name": "MoE, Dense",
+     "also": "mixture of experts",
+     "say": "MoE (mixture of experts) picks a few experts for each word, so it can be large and still quick. Dense uses all parameters for every word.",
+     "in": "moe|dense"
+    },
+    {
+     "id": "a3b-a1b-a17b",
+     "name": "A3B, A1B, A17B",
+     "say": "Active parameters per word. Only on MoE models.",
+     "in": "A\\d+(?:\\.\\d+)?B"
+    },
+    {
+     "id": "8x7b",
+     "name": "8x7B",
+     "say": "The older way to write MoE: 8 experts of 7B each.",
+     "in": "\\d+x\\d+(?:\\.\\d+)?B"
+    },
+    {
+     "id": "e2b-e4b",
+     "name": "E2B, E4B",
+     "say": "\"Effective\" size, used by Gemma. Gemma 4 E2B has 5.1B in total, but works about like a 2.3B model. The rest is small lookup tables, one per layer.",
+     "in": "E\\d+B"
+    },
+    {
+     "id": "16e-128e",
+     "name": "16e, 128e",
+     "say": "Number of experts in a MoE model.",
+     "in": "\\d+E"
+    },
+    {
+     "id": "nano-mini-small-flash-max-pro",
+     "name": "Nano, Mini, Small, Flash, Max, Pro",
+     "say": "The maker's own size words. They mean nothing across makers: one maker's Nano can be larger than another's Large.",
+     "in": "nano|mini|tiny|small|medium|large|flash|max|pro|lite"
+    },
+    {
+     "id": "32k-128k-1m",
+     "name": "32K, 128K, 1M (context size)",
+     "also": "context size, context window, context length, how much it keeps in mind",
+     "say": "Context size: how many tokens of the chat and its files the model keeps in mind. In a name it is the most it was made for. It isn't the KV cache: that is the memory that holds them, so a larger context size needs a larger KV cache.",
+     "in": "(?:\\d{2,3}K|[1-9]M)(?:-?ctx)?"
+    },
+    {
+     "id": "kv-cache",
+     "name": "KV cache",
+     "also": "kv, cache quality, cache-type-k, cache-type-v, K cache, V cache",
+     "say": "KV cache: the memory on the graphics card that holds what the model has read and written so far. It isn't the context size: that is how many tokens fit, this is the space they take. Its quality is f16 (exact, largest), q8_0 (about half the space, hardly any loss) or q4_0 (about a quarter, can cost accuracy)."
+    }
+   ]
+  },
+  {
+   "id": "trained",
+   "title": "What it was trained for",
+   "say": "For chatting, you want Instruct, it, Chat or Thinking. Avoid Base: it only continues text and doesn't really answer.",
+   "more": "Many new models do several of these without saying so. Qwen3.5 2B can look at pictures, although its name doesn't have VL in it.",
+   "items": [
+    {
+     "id": "base",
+     "name": "Base",
+     "say": "Raw model before it learned to answer people. Made for others to build on.",
+     "in": "base"
+    },
+    {
+     "id": "instruct-it-chat",
+     "name": "Instruct, it, Chat",
+     "say": "Trained to follow instructions and hold a conversation. \"it\" is short for instruction-tuned.",
+     "in": "instruct|it|chat"
+    },
+    {
+     "id": "thinking-reasoning-r1",
+     "name": "Thinking, Reasoning, R1",
+     "say": "Works things out in hidden text before it answers. Often better on hard questions, always slower.",
+     "in": "thinking|reasoning|reasoner|R1"
+    },
+    {
+     "id": "coder-code",
+     "name": "Coder, Code",
+     "say": "Trained more on programming.",
+     "in": "Coder|Code"
+    },
+    {
+     "id": "math-med-law",
+     "name": "Math, Med, Law",
+     "say": "Trained more on that subject.",
+     "in": "Math|Med|Law"
+    },
+    {
+     "id": "agent-agentic-tool-function",
+     "name": "Agent, Agentic, Tool, Function",
+     "say": "Trained to use tools and work in steps.",
+     "in": "Agent|Agentic|Tool|Function"
+    },
+    {
+     "id": "vl-vision",
+     "name": "VL, Vision",
+     "say": "Can look at pictures.",
+     "in": "VL|Vision"
+    },
+    {
+     "id": "omni-audio",
+     "name": "Omni, Audio",
+     "say": "Handles sound too, sometimes also speech output.",
+     "in": "Omni|Audio"
+    },
+    {
+     "id": "embedding-reranker",
+     "name": "Embedding, Reranker",
+     "say": "Not for chatting. They help search through documents.",
+     "in": "Embedding|Reranker"
+    },
+    {
+     "id": "guard",
+     "name": "Guard",
+     "say": "Not for chatting. It checks text for risky content.",
+     "in": "Guard"
+    },
+    {
+     "id": "rp-roleplay-story",
+     "name": "RP, Roleplay, Story",
+     "say": "Trained by hobbyists for characters and fiction.",
+     "in": "RP|Roleplay|Story"
+    },
+    {
+     "id": "zh-en-multilingual",
+     "name": "zh, en, Multilingual",
+     "say": "Chinese, English, several languages.",
+     "in": "zh|en|multilingual"
+    }
+   ]
+  },
+  {
+   "id": "free",
+   "title": "Uncensored versions",
+   "say": "",
+   "more": "Good pages show two numbers. Refusals such as 3/100: lower is better. KL (KL divergence): how far the answers moved away from the original. Lower is better here too, and 0 means unchanged.",
+   "items": [
+    {
+     "id": "uncensored",
+     "name": "Uncensored",
+     "say": "Only describes the result: it refuses less. It doesn't say how that was done.",
+     "in": "uncensored|decensored"
+    },
+    {
+     "id": "abliterated",
+     "name": "Abliterated",
+     "say": "The part that causes refusals was edited out, without new training.",
+     "in": "abliterat(?:ed|ion)"
+    },
+    {
+     "id": "heretic",
+     "name": "Heretic",
+     "say": "A program that takes a model's refusals out by itself and searches for the gentlest edit.",
+     "in": "Heretic"
+    },
+    {
+     "id": "mpoa-ara",
+     "name": "MPOA, ARA",
+     "say": "Two methods inside Heretic. Both try to remove refusals with less damage.",
+     "in": "MPOA|ARA"
+    },
+    {
+     "id": "derestricted-unfiltered-unleashed",
+     "name": "Derestricted, Unfiltered, Unleashed",
+     "say": "Labels makers choose themselves. They say nothing certain about the method.",
+     "in": "Derestricted|Unfiltered|Unleashed"
+    },
+    {
+     "id": "aggressive-balanced",
+     "name": "Aggressive, Balanced",
+     "say": "The maker's own words for how far they went.",
+     "in": "aggressive"
+    },
+    {
+     "id": "huihui-hauhaucs-davidau-coder3101",
+     "name": "huihui, HauhauCS, DavidAU, coder3101",
+     "say": "People or groups who make uncensored versions.",
+     "in": "huihui(?:[- ]ai)?|hauhaucs|davidau|coder3101"
+    }
+   ]
+  },
+  {
+   "id": "mixed",
+   "title": "Retrained, mixed and cut",
+   "say": "",
+   "more": "",
+   "items": [
+    {
+     "id": "finetune-ft-sft",
+     "name": "Finetune, FT, SFT",
+     "say": "Trained further on chosen examples.",
+     "in": "Finetune|FT|SFT"
+    },
+    {
+     "id": "dpo-orpo-rlhf-grpo-rl",
+     "name": "DPO, ORPO, RLHF, GRPO, RL",
+     "say": "Ways of training with \"this answer is better than that one\" or with rewards.",
+     "in": "DPO|ORPO|RLHF|GRPO|RL"
+    },
+    {
+     "id": "distill-distilled",
+     "name": "Distill, Distilled",
+     "say": "A smaller model that learned by imitating a larger one.",
+     "in": "distill?(?:ed)?"
+    },
+    {
+     "id": "merge",
+     "name": "Merge",
+     "say": "Several models mixed into one, without training.",
+     "in": "Merge"
+    },
+    {
+     "id": "slerp-nuslerp-ties-dare-della-sce-model-stock-passthrough",
+     "name": "SLERP, NuSLERP, TIES, DARE, DELLA, SCE, Model Stock, Passthrough",
+     "say": "Recipes for merging. None of them promises a better model.",
+     "in": "SLERP|NuSLERP|TIES|DARE|DELLA|SCE|Model\\ Stock|Passthrough"
+    },
+    {
+     "id": "frankenmerge-odd-sizes-such-as-11b-or-20b",
+     "name": "Frankenmerge, odd sizes such as 11B or 20B",
+     "say": "Layers of models stacked on top of each other. Experimental.",
+     "in": "frankenmerge"
+    },
+    {
+     "id": "lora-adapter",
+     "name": "LoRA, Adapter",
+     "say": "A small add-on file. Useless alone, it needs its exact base model.",
+     "in": "lora|adapter"
+    },
+    {
+     "id": "qlora",
+     "name": "QLoRA",
+     "say": "A LoRA made while the model was shrunk to 4 bits.",
+     "in": "QLoRA"
+    },
+    {
+     "id": "reap",
+     "name": "REAP",
+     "say": "Experts that contribute little were removed from a MoE model. Smaller, with some loss possible.",
+     "in": "REAP"
+    },
+    {
+     "id": "pruned",
+     "name": "Pruned",
+     "say": "Parts were cut out. Quality depends on the maker.",
+     "in": "Pruned"
+    },
+    {
+     "id": "healed",
+     "name": "Healed",
+     "say": "Retrained a little after parts were cut out, to repair some of the loss. It doesn't bring everything back.",
+     "in": "healed"
+    },
+    {
+     "id": "loop-looped",
+     "name": "Loop, Looped",
+     "say": "Part of the model runs twice for each word. Can answer better, but is slower and often needs its own engine.",
+     "in": "loop(?:ed)?"
+    },
+    {
+     "id": "fantasy-names",
+     "name": "Fantasy names",
+     "say": "A series or one person's project. The common ones are listed below."
+    }
+   ]
+  },
+  {
+   "id": "seen",
+   "title": "Names you keep seeing",
+   "say": "",
+   "more": "",
+   "items": [
+    {
+     "id": "hermes-hermes-4",
+     "name": "Hermes, Hermes 4",
+     "say": "A model series by Nous Research, built on other makers' models. Known for following instructions with few refusals.",
+     "in": "hermes(?:[- ]?\\d)?"
+    },
+    {
+     "id": "hermes-on-other-models",
+     "name": "Hermes on other models",
+     "say": "Usually means trained for Hermes Agent, a helper program by the same group that lets a model use tools. Nous Research didn't make those models."
+    },
+    {
+     "id": "dolphin",
+     "name": "Dolphin",
+     "say": "A long-running series of uncensored retrained models.",
+     "in": "Dolphin"
+    },
+    {
+     "id": "claude-opus-gpt-gemini-kimi-fable-mythos",
+     "name": "Claude, Opus, GPT, Gemini, Kimi, Fable, Mythos",
+     "say": "The model was trained on example answers from that bigger model, or in its style. It is not that model.",
+     "in": "claude(?:-\\d(?:\\.\\d)?)?|opus(?:-\\d(?:\\.\\d)?)?|gpt(?!-?oss)(?:-\\d(?:\\.\\d)?)?|gemini|kimi|fable|mythos"
+    },
+    {
+     "id": "deepseek-v4-pro-qwen3-5-4b",
+     "name": "DeepSeek-V4-Pro-Qwen3.5-4B",
+     "say": "Really a Qwen3.5 4B, trained on answers from DeepSeek. The part with the size tells you what it is."
+    },
+    {
+     "id": "swift",
+     "name": "Swift",
+     "say": "UkisAI's retrained versions that think in fewer words, so they finish sooner.",
+     "in": "Swift"
+    },
+    {
+     "id": "turbo-brilliance-davidau",
+     "name": "Turbo, Brilliance (DavidAU)",
+     "say": "Made to think in fewer words. On picture models, Turbo means fewer steps.",
+     "in": "turbo|brilliance"
+    },
+    {
+     "id": "bonsai-ternary",
+     "name": "Bonsai, Ternary",
+     "say": "PrismML's models with only three values per parameter. Very small for their size. Some of the files need their own engine.",
+     "in": "Bonsai|Ternary"
+    },
+    {
+     "id": "qwythos-qwopus-ornith-tiel-sharp",
+     "name": "Qwythos, Qwopus, Ornith, Tiel, Sharp",
+     "say": "Names of single makers' projects. Look for the base model on the page.",
+     "in": "qwythos|qwopus|ornith|tiel|sharp"
+    },
+    {
+     "id": "cyber-osint",
+     "name": "Cyber, OSINT",
+     "say": "Trained for computer security or searching public information.",
+     "in": "cyber|osint"
+    },
+    {
+     "id": "nsfw",
+     "name": "NSFW",
+     "say": "Trained on adult content.",
+     "in": "NSFW"
+    },
+    {
+     "id": "humanlike-writer",
+     "name": "Humanlike, Writer",
+     "say": "Trained to sound more natural or to write stories.",
+     "in": "Humanlike|Writer"
+    },
+    {
+     "id": "preview-exp",
+     "name": "Preview, Exp",
+     "say": "An early or trial version.",
+     "in": "Preview|Exp"
+    },
+    {
+     "id": "text",
+     "name": "text",
+     "say": "The picture part was left out."
+    },
+    {
+     "id": "native-mtp-preserved",
+     "name": "Native-MTP-Preserved",
+     "say": "The built-in drafter was kept. Some remixes lose it.",
+     "in": "native-mtp-preserved"
+    },
+    {
+     "id": "dgx-spark",
+     "name": "DGX-Spark",
+     "say": "Packed for that one NVIDIA computer. Not to be confused with DSpark, the drafter.",
+     "in": "dgx-spark"
+    },
+    {
+     "id": "ja-ja-fixed",
+     "name": "ja, ja-fixed",
+     "say": "Made or repaired for Japanese.",
+     "in": "ja(?:-fixed)?"
+    },
+    {
+     "id": "numbers-such-as-711-50x-x12-735-882",
+     "name": "Numbers such as 711, 50x, X12, 735-882",
+     "say": "The maker's own recipe or test numbers. Not a size and not a standard."
+    }
+   ]
+  },
+  {
+   "id": "rare",
+   "title": "Rarer uncensoring labels",
+   "say": "",
+   "more": "",
+   "items": [
+    {
+     "id": "obliterated",
+     "name": "OBLITERATED",
+     "say": "Made with OBLITERATUS, a program that edits refusals out.",
+     "in": "OBLITERATED"
+    },
+    {
+     "id": "rana",
+     "name": "RANA",
+     "say": "A method for thinking models that tries to leave their reasoning alone.",
+     "in": "RANA"
+    },
+    {
+     "id": "sompoa",
+     "name": "SOMPOA",
+     "say": "Most likely a mix of two refusal-removing methods. Its page doesn't explain it.",
+     "in": "SOMPOA"
+    },
+    {
+     "id": "heresy",
+     "name": "heresy",
+     "say": "Most likely made with Heretic. Its page doesn't explain it either.",
+     "in": "heresy"
+    },
+    {
+     "id": "ultra-uncensored-defiant",
+     "name": "Ultra uncensored, Defiant",
+     "say": "The maker's own words for \"refuses even less\".",
+     "in": "ultra-uncensored|ultra|defiant"
+    }
+   ]
+  },
+  {
+   "id": "letters",
+   "title": "Size codes: what the letters mean",
+   "say": "",
+   "more": "",
+   "items": [
+    {
+     "id": "q",
+     "name": "Q",
+     "say": "Quantized, which means shrunk by storing numbers less precisely."
+    },
+    {
+     "id": "2-to-8",
+     "name": "2 to 8",
+     "say": "About that many bits per parameter."
+    },
+    {
+     "id": "k",
+     "name": "_K",
+     "say": "The common newer way of packing."
+    },
+    {
+     "id": "0-1",
+     "name": "_0, _1",
+     "say": "The older, simpler ways. Q8_0 is still excellent. Q4_0 and Q4_1 are mostly outdated, though Q4_0 can be quick on some processors."
+    },
+    {
+     "id": "s-m-l",
+     "name": "_S, _M, _L",
+     "say": "Small, medium, large mix: how many sensitive parts keep more bits."
+    },
+    {
+     "id": "xl",
+     "name": "_XL",
+     "say": "An even larger mix. Used by some uploaders, not an official type."
+    },
+    {
+     "id": "iq",
+     "name": "IQ",
+     "say": "A cleverer packing for small sizes. Better quality at the same file size, but slower when the processor does the work."
+    },
+    {
+     "id": "xxs-xs",
+     "name": "_XXS, _XS",
+     "say": "Extra-extra-small and extra-small mix, used with IQ."
+    },
+    {
+     "id": "nl",
+     "name": "_NL",
+     "say": "Non-linear. The steps between values are spaced unevenly."
+    },
+    {
+     "id": "tq",
+     "name": "TQ",
+     "say": "Ternary: only three values per parameter. For models trained that way.",
+     "in": "TQ\\d_\\d"
+    },
+    {
+     "id": "f32-f16-bf16",
+     "name": "F32, F16, BF16",
+     "say": "Not shrunk. 32 or 16 bits. BF16 is how most originals are published.",
+     "in": "F32"
+    }
+   ]
+  },
+  {
+   "id": "codes",
+   "title": "Size codes from large to small",
+   "say": "Bits were measured on an 8B model, so other models differ a little.",
+   "more": "Small models suffer more. A 35B model can still be good at 3 bits. For models under about 3B, one of the guides used here recommends Q6_K or Q8_0 if they fit.",
+   "items": [
+    {
+     "id": "f16-bf16",
+     "name": "F16, BF16",
+     "say": "About 16.0 bits per parameter. The original.",
+     "in": "BF16|F16"
+    },
+    {
+     "id": "q8-0",
+     "name": "Q8_0",
+     "say": "About 8.5 bits per parameter. Practically the original.",
+     "in": "Q8_0"
+    },
+    {
+     "id": "q6-k",
+     "name": "Q6_K",
+     "say": "About 6.6 bits per parameter. Excellent.",
+     "in": "Q6_K"
+    },
+    {
+     "id": "q5-k-m",
+     "name": "Q5_K_M",
+     "say": "About 5.7 bits per parameter. Very good.",
+     "in": "Q5_K_M"
+    },
+    {
+     "id": "q5-k-s",
+     "name": "Q5_K_S",
+     "say": "About 5.6 bits per parameter. Very good.",
+     "in": "Q5_K_S"
+    },
+    {
+     "id": "q4-k-m",
+     "name": "Q4_K_M",
+     "say": "About 4.9 bits per parameter. Good, the usual choice.",
+     "in": "Q4_K_M"
+    },
+    {
+     "id": "iq4-nl",
+     "name": "IQ4_NL",
+     "say": "About 4.7 bits per parameter. Good.",
+     "in": "IQ4_NL"
+    },
+    {
+     "id": "q4-k-s",
+     "name": "Q4_K_S",
+     "say": "About 4.7 bits per parameter. Good, slightly smaller.",
+     "in": "Q4_K_S"
+    },
+    {
+     "id": "iq4-xs",
+     "name": "IQ4_XS",
+     "say": "About 4.5 bits per parameter. Good, smallest sensible 4-bit.",
+     "in": "IQ4_XS"
+    },
+    {
+     "id": "q3-k-l",
+     "name": "Q3_K_L",
+     "say": "About 4.3 bits per parameter. Loss can be noticed.",
+     "in": "Q3_K_L"
+    },
+    {
+     "id": "q3-k-m",
+     "name": "Q3_K_M",
+     "say": "About 4.0 bits per parameter. Loss can be noticed.",
+     "in": "Q3_K_M"
+    },
+    {
+     "id": "iq3-m",
+     "name": "IQ3_M",
+     "say": "About 3.8 bits per parameter. Loss can be noticed, usually better than Q3_K_M.",
+     "in": "IQ3_M"
+    },
+    {
+     "id": "iq3-s",
+     "name": "IQ3_S",
+     "say": "About 3.7 bits per parameter. Loss can be noticed.",
+     "in": "IQ3_S"
+    },
+    {
+     "id": "q3-k-s",
+     "name": "Q3_K_S",
+     "say": "About 3.6 bits per parameter. Usually worse than IQ3_XS.",
+     "in": "Q3_K_S"
+    },
+    {
+     "id": "iq3-xs",
+     "name": "IQ3_XS",
+     "say": "About 3.5 bits per parameter. Clear loss on small models.",
+     "in": "IQ3_XS"
+    },
+    {
+     "id": "iq3-xxs",
+     "name": "IQ3_XXS",
+     "say": "About 3.3 bits per parameter. Clear loss on small models.",
+     "in": "IQ3_XXS"
+    },
+    {
+     "id": "q2-k",
+     "name": "Q2_K",
+     "say": "About 3.2 bits per parameter. IQ3_XXS is usually better.",
+     "in": "Q2_K"
+    },
+    {
+     "id": "q2-k-s",
+     "name": "Q2_K_S",
+     "say": "About 3.0 bits per parameter. Very low.",
+     "in": "Q2_K_S"
+    },
+    {
+     "id": "iq2-m-iq2-s-iq2-xs-iq2-xxs",
+     "name": "IQ2_M, IQ2_S, IQ2_XS, IQ2_XXS",
+     "say": "About 2.9 to 2.4 bits per parameter. Only for very large models.",
+     "in": "IQ2_(?:M|S|XS|XXS)"
+    },
+    {
+     "id": "iq1-m-iq1-s",
+     "name": "IQ1_M, IQ1_S",
+     "say": "About 2.1 to 2.0 bits per parameter. Last resort.",
+     "in": "IQ1_(?:M|S)"
+    }
+   ]
+  },
+  {
+   "id": "careful",
+   "title": "Smarter ways of shrinking",
+   "say": "The size code says how small. These labels say how carefully. Two files with the same code can differ in quality because of them.",
+   "more": "",
+   "items": [
+    {
+     "id": "imatrix",
+     "name": "imatrix",
+     "say": "Importance matrix. Sample text is run through the model first to see which parts matter most, and those lose less.",
+     "in": "imatrix|imat"
+    },
+    {
+     "id": "i1",
+     "name": "i1",
+     "say": "mradermacher's own mark for \"made with an imatrix\". It stands for imatrix type 1.",
+     "in": "i1"
+    },
+    {
+     "id": "no-i1-from-mradermacher",
+     "name": "no i1 from mradermacher",
+     "say": "Made without one. Called static."
+    },
+    {
+     "id": "ud",
+     "name": "UD",
+     "say": "Unsloth Dynamic. Every layer gets its own size code. UD3.5 is a newer generation.",
+     "in": "UD(?:\\d(?:\\.\\d)?)?"
+    },
+    {
+     "id": "gsq",
+     "name": "GSQ",
+     "say": "Gumbel-Softmax Quantization. A learning process tunes the shrunk numbers so they stay close to the original.",
+     "in": "GSQ"
+    },
+    {
+     "id": "rco",
+     "name": "RCO",
+     "say": "Riemannian Constrained Optimization. Decides which part gets how many bits within a fixed total size.",
+     "in": "RCO"
+    },
+    {
+     "id": "qat",
+     "name": "QAT",
+     "say": "Quantization-aware training. The maker trained the model to cope with being shrunk. Very good when available.",
+     "in": "QAT"
+    },
+    {
+     "id": "ptq",
+     "name": "PTQ",
+     "say": "Shrunk after training, which is the normal case.",
+     "in": "PTQ"
+    },
+    {
+     "id": "nariq-ora-pq2",
+     "name": "NariQ, Ora, PQ2",
+     "say": "New methods by single makers. NariQ and PQ2 need their own engine and don't run in KryoSuite today.",
+     "in": "NariQ|Ora|PQ2"
+    },
+    {
+     "id": "neo-max",
+     "name": "NEO, MAX",
+     "say": "DavidAU's own recipes, not a standard.",
+     "in": "neo"
+    }
+   ]
+  },
+  {
+   "id": "apex",
+   "title": "APEX files",
+   "say": "APEX stands for Adaptive Precision for Expert Models. It is made for MoE models: experts that are rarely used get squeezed hardest, and the parts used for every word keep more bits. The files run in normal llama.cpp. APEX files often have a word instead of a size code:",
+   "more": "Good to know about i1: the sample text was mostly English. In other languages, the version without i1 may be as good or better. Other uploaders, such as bartowski, use an imatrix for everything and don't write i1.",
+   "items": [
+    {
+     "id": "apex",
+     "name": "APEX",
+     "say": "Adaptive Precision for Expert Models, for MoE models: experts that are rarely used are squeezed hardest, the parts used for every word keep more bits.",
+     "in": "apex"
+    },
+    {
+     "id": "quality",
+     "name": "Quality",
+     "say": "Best result in the maker's text test.",
+     "in": "Quality"
+    },
+    {
+     "id": "balanced",
+     "name": "Balanced",
+     "say": "The all-round choice, sometimes even larger than Quality.",
+     "in": "Balanced"
+    },
+    {
+     "id": "compact",
+     "name": "Compact",
+     "say": "Smaller, mixes about 4 bits and 3 bits.",
+     "in": "Compact"
+    },
+    {
+     "id": "mini",
+     "name": "Mini",
+     "say": "Smallest, with the largest loss.",
+     "in": "Mini"
+    },
+    {
+     "id": "i-quality-i-balanced-i-compact-i-mini",
+     "name": "I-Quality, I-Balanced, I-Compact, I-Mini",
+     "say": "APEX with an importance matrix made from chats, code and tool use. Usually the better pick for an assistant.",
+     "in": "I-(?:quality|balanced|compact|mini)"
+    }
+   ]
+  },
+  {
+   "id": "files",
+   "title": "File types",
+   "say": "",
+   "more": "",
+   "items": [
+    {
+     "id": "gguf",
+     "name": "GGUF",
+     "say": "One file with everything, runs on graphics card and processor together. In a KryoSuite chat: yes.",
+     "in": "GGUF"
+    },
+    {
+     "id": "no-mtp",
+     "name": "noMTP",
+     "say": "The built-in drafter was left out of this file, so it is smaller.",
+     "in": "no-?mtp"
+    },
+    {
+     "id": "safetensors",
+     "name": "safetensors",
+     "say": "The usual format for originals, and for picture and video models. In a KryoSuite chat: not for chat.",
+     "in": "safetensors"
+    },
+    {
+     "id": "awq-gptq-exl2-exl3",
+     "name": "AWQ, GPTQ, EXL2, EXL3",
+     "say": "Shrunk formats that run on the graphics card only. In a KryoSuite chat: no.",
+     "in": "AWQ|GPTQ|EXL2|EXL3"
+    },
+    {
+     "id": "fp8-int8-w4a16",
+     "name": "FP8, INT8, W4A16",
+     "say": "8-bit numbers, or 4-bit parameters with 16-bit calculation. In a KryoSuite chat: no.",
+     "in": "fp8|int8|int4|w4a16"
+    },
+    {
+     "id": "mxfp4-nvfp4-fp4",
+     "name": "MXFP4, NVFP4, FP4",
+     "say": "4-bit formats that the newest NVIDIA cards calculate directly. In a KryoSuite chat: only inside a gguf.",
+     "in": "mxfp4|nvfp4|fp4"
+    },
+    {
+     "id": "bnb-nf4",
+     "name": "bnb, NF4",
+     "say": "4-bit format mostly used for training. In a KryoSuite chat: no.",
+     "in": "bnb|NF4"
+    },
+    {
+     "id": "mlx",
+     "name": "MLX",
+     "say": "For Apple computers. In a KryoSuite chat: no.",
+     "in": "MLX"
+    },
+    {
+     "id": "onnx-openvino-ov-tensorrt",
+     "name": "ONNX, OpenVINO (ov), TensorRT",
+     "say": "For phones, Intel chips and special programs. In a KryoSuite chat: no.",
+     "in": "onnx|openvino|ov|tensorrt"
+    },
+    {
+     "id": "ggml",
+     "name": "GGML",
+     "say": "The old version of GGUF. In a KryoSuite chat: no.",
+     "in": "GGML"
+    },
+    {
+     "id": "bin-pth-pt",
+     "name": "bin, pth, pt",
+     "say": "Old format that can carry harmful code. In a KryoSuite chat: avoid."
+    }
+   ]
+  },
+  {
+   "id": "extra",
+   "title": "Extra files next to the model",
+   "say": "",
+   "more": "",
+   "items": [
+    {
+     "id": "mmproj",
+     "name": "mmproj",
+     "also": "picture reader, vision file",
+     "say": "The picture part. Without it, the model can't look at pictures.",
+     "in": "mmproj"
+    },
+    {
+     "id": "ngram-ple-engram",
+     "name": "ngram, PLE, Engram",
+     "also": "lookup table, n-gram table",
+     "say": "A learned lookup table inside the model: it holds knowledge. It is large and sits in RAM or on the SSD, not on the graphics card."
+    },
+    {
+     "id": "imatrix-gguf",
+     "name": "imatrix.gguf",
+     "say": "Only the list used for shrinking. You never need it.",
+     "in": "imatrix\\.gguf"
+    },
+    {
+     "id": "00001-of-00003",
+     "name": "00001-of-00003",
+     "say": "One of several parts. All are needed.",
+     "in": "\\d{5}-of-\\d{5}"
+    },
+    {
+     "id": "vocab",
+     "name": "vocab",
+     "say": "Only the word list, not a model."
+    }
+   ]
+  },
+  {
+   "id": "draft",
+   "title": "Drafters",
+   "say": "A drafter guesses the next words, and the big model checks them. The answer stays the same, it just arrives sooner.",
+   "more": "A drafter only fits the model it was made for.",
+   "items": [
+    {
+     "id": "draft",
+     "name": "Draft",
+     "also": "drafter, speed helper, speculative decoding",
+     "say": "A small ordinary model that does the guessing.",
+     "in": "draft(?:er)?"
+    },
+    {
+     "id": "mtp",
+     "name": "MTP",
+     "say": "Multi-token prediction. The guesser is built into the model or comes as a small file.",
+     "in": "MTP"
+    },
+    {
+     "id": "eagle-eagle-3",
+     "name": "EAGLE, EAGLE-3",
+     "say": "A tiny drafter that reads the big model's inner state.",
+     "in": "eagle(?:-?\\d)?"
+    },
+    {
+     "id": "dflash-dflash2",
+     "name": "DFlash, DFlash2",
+     "say": "Guesses a whole block of words at once.",
+     "in": "dflash\\d?"
+    },
+    {
+     "id": "dspark",
+     "name": "DSpark",
+     "say": "Built on DFlash, with an extra step that links the guessed words.",
+     "in": "DSpark"
+    },
+    {
+     "id": "ngram-as-a-setting",
+     "name": "ngram (as a setting)",
+     "also": "ngram-mod, n-gram mod",
+     "say": "No file and nothing learned: a small trick of the engine (ngram-mod). It guesses the next words from wording already in the chat, so it only helps where text repeats."
+    }
+   ]
+  },
+  {
+   "id": "pics",
+   "title": "Picture and video models",
+   "say": "",
+   "more": "",
+   "items": [
+    {
+     "id": "t2i-t2v-i2v-ti2v-s2v",
+     "name": "T2I, T2V, I2V, TI2V, S2V",
+     "say": "Text to image, text to video, image to video, text and image to video, speech to video.",
+     "in": "T2I|T2V|I2V|TI2V|S2V"
+    },
+    {
+     "id": "turbo-lightning-lcm-4-step-8-step",
+     "name": "Turbo, Lightning, LCM, 4-step, 8-step",
+     "say": "Made to finish in few steps. Much faster, a bit less variety or detail."
+    },
+    {
+     "id": "high-noise-low-noise",
+     "name": "high noise, low noise",
+     "say": "Two halves of one video model. The first sets the layout, the second adds detail. You need both.",
+     "in": "high\\ noise|low\\ noise"
+    },
+    {
+     "id": "a14b-in-wan-2-2",
+     "name": "A14B in Wan 2.2",
+     "say": "Two experts of 14B, one active at a time."
+    },
+    {
+     "id": "vae",
+     "name": "VAE",
+     "say": "Turns the model's inner picture into the real one.",
+     "in": "vae"
+    },
+    {
+     "id": "text-encoder-clip-t5",
+     "name": "Text encoder, CLIP, T5",
+     "say": "The part that reads your prompt.",
+     "in": "Text\\ encoder|CLIP|T5"
+    },
+    {
+     "id": "inpaint-edit",
+     "name": "Inpaint, Edit",
+     "say": "Made to change existing pictures."
+    },
+    {
+     "id": "controlnet",
+     "name": "ControlNet",
+     "say": "Add-on that follows a pose, outline or depth.",
+     "in": "ControlNet"
+    },
+    {
+     "id": "fp8-scaled",
+     "name": "fp8 scaled",
+     "say": "Shrunk to 8 bits with a correction. Better than plain fp8."
+    },
+    {
+     "id": "pruned-emaonly",
+     "name": "pruned, emaonly",
+     "say": "Leftovers from training removed. Fine for normal use.",
+     "in": "pruned|emaonly"
+    }
+   ]
+  }
+ ],
+ "choose": [
+  "Pick the model first, then the size. A larger model at 4 bits usually beats a smaller one at 8 bits.",
+  "MoE or dense: dense should fit on the graphics card. MoE can spread into RAM and stay quick.",
+  "Size code: start at Q4_K_M. Go up to Q5_K_M or Q6_K if there is room, especially on small models. Go below 4 bits only for large models.",
+  "Same model, same code: prefer i1, imatrix, UD, GSQ or QAT over the plain version.",
+  "Uncensored: compare the refusals and the KL number, not the words in the name.",
+  "Check the extras: mmproj for pictures, lookup table, drafter, and all numbered parts."
+ ],
+ "limits": "Anyone can invent a name, so no list is ever complete. This one covers the official pieces and the labels that are common at the end of 2026. Entries without a page below, such as makers' own size words, RP, Aggressive, NEO, TQ, and most of the picture model terms, come from general knowledge. The quality words in the size table are a judgment, not a measurement.",
+ "sources": [
+  {
+   "name": "Official naming order for GGUF files",
+   "url": "https://raw.githubusercontent.com/ggml-org/ggml/master/docs/gguf.md"
+  },
+  {
+   "name": "Size codes with measured bits, llama.cpp",
+   "url": "https://raw.githubusercontent.com/ggml-org/llama.cpp/master/tools/quantize/README.md"
+  },
+  {
+   "name": "Drafter types, llama.cpp",
+   "url": "https://raw.githubusercontent.com/ggml-org/llama.cpp/master/docs/speculative.md"
+  },
+  {
+   "name": "Size codes explained, and the rule for small models",
+   "url": "https://www.logeshwaran.org/2026/10/gguf-quantization-types-explained.html"
+  },
+  {
+   "name": "What i1 means, by mradermacher",
+   "url": "https://huggingface.co/mradermacher/model_requests"
+  },
+  {
+   "name": "bartowski's notes on sizes",
+   "url": "https://huggingface.co/bartowski/Qwen_Qwen3.5-4B-GGUF"
+  },
+  {
+   "name": "Unsloth Dynamic",
+   "url": "https://unsloth.ai/docs/basics/unsloth-dynamic-2.0-ggufs"
+  },
+  {
+   "name": "GSQ and RCO, by the makers",
+   "url": "https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF"
+  },
+  {
+   "name": "Heretic",
+   "url": "https://github.com/p-e-w/heretic"
+  },
+  {
+   "name": "Abliterated, uncensored and heretic compared",
+   "url": "https://atomicagent.io/blog/abliterated-models/"
+  },
+  {
+   "name": "Merging recipes, mergekit",
+   "url": "https://github.com/arcee-ai/mergekit"
+  },
+  {
+   "name": "REAP",
+   "url": "https://huggingface.co/unsloth/GLM-4.6-REAP-268B-A32B-GGUF"
+  },
+  {
+   "name": "Number formats, field guide",
+   "url": "https://tensorfoundry.io/blog/llm-quantisation-field-guide"
+  },
+  {
+   "name": "Model names decoded",
+   "url": "https://blog.starmorph.com/blog/llm-model-names-decoded"
+  },
+  {
+   "name": "Tags and training words",
+   "url": "https://ai.tekin.cn/en/blog/ai-model-naming-conventions-tags-standards"
+  },
+  {
+   "name": "Gemma 4 E2B, effective size",
+   "url": "https://sebastianraschka.com/llm-architecture-gallery/models/gemma-4-e2b/"
+  },
+  {
+   "name": "Wan 2.2, high and low noise",
+   "url": "https://github.com/Wan-Video/Wan2.2"
+  },
+  {
+   "name": "APEX",
+   "url": "https://huggingface.co/mudler/Qwen3.5-35B-A3B-APEX-GGUF"
+  },
+  {
+   "name": "Hermes 4 and Hermes Agent",
+   "url": "https://www.ertas.ai/blog/hermes-agent-vs-hermes-4"
+  },
+  {
+   "name": "Claude in a Qwen name",
+   "url": "https://huggingface.co/Jackrong/Qwen3.5-9B-Claude-4.6-Opus-Reasoning-Distilled-GGUF"
+  },
+  {
+   "name": "Swift",
+   "url": "https://huggingface.co/ukisai/Swift-1.5-Qwen3.8-27B-GGUF"
+  },
+  {
+   "name": "Ternary Bonsai",
+   "url": "https://huggingface.co/prism-ml/Ternary-Bonsai-2-27B-gguf"
+  },
+  {
+   "name": "Turbo and NEO, DavidAU",
+   "url": "https://huggingface.co/DavidAU/Qwen3.8-27B-TURBO-Fable-Cold-Fusion-735-882-Heretic-Uncensored-NEO-CODER-MAX-MTP-GGUF"
+  },
+  {
+   "name": "OBLITERATED",
+   "url": "https://huggingface.co/OBLITERATUS/Qwen3.8-27B-OBLITERATED"
+  },
+  {
+   "name": "RANA",
+   "url": "https://huggingface.co/abliterant/Qwen3.5-9B-RANA-abliterated-GGUF"
+  }
+ ]
+}

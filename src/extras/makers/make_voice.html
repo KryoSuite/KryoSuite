@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<!-- KryoSuite. Copyright (C) 2026-2027 KryoWare -->
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Make a voice</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root { color-scheme: dark; --bg:#14161a; --card:#1d2026; --line:#2c313a; --text:#e8eaed; --muted:#9aa0a6; --accent:#5b9cff; --bad:#ff7b72; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:15px/1.45 "Segoe UI", system-ui, sans-serif; }
+  main { max-width:720px; margin:0 auto; padding:22px 20px 40px; }
+  h1 { font-size:22px; margin:0 0 4px; }
+  .sub { color:var(--muted); margin:0 0 16px; }
+  .tabs { display:flex; gap:6px; margin-bottom:14px; }
+  .tabs button { flex:1; background:var(--card); color:var(--text); border:1px solid var(--line); border-radius:9px; padding:10px; font:inherit; cursor:pointer; }
+  .tabs button.on { border-color:var(--accent); background:#223250; }
+  .hint { color:var(--muted); font-size:13px; margin:0 0 10px; }
+  label { display:block; font-size:13px; color:var(--muted); margin:12px 0 4px; }
+  textarea, input[type=text], select { width:100%; background:var(--card); color:var(--text); border:1px solid var(--line); border-radius:9px; padding:10px; font:inherit; }
+  textarea { min-height:90px; resize:vertical; }
+  .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-top:14px; }
+  .row > select { width:auto; }
+  button.b { background:var(--card); color:var(--text); border:1px solid var(--line); border-radius:9px; padding:9px 14px; font:inherit; cursor:pointer; }
+  button.go { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600; padding:10px 24px; }
+  button:disabled { opacity:.5; cursor:default; }
+  input[type=file] { display:none; }
+  .pane { display:none; } .pane.on { display:block; }
+  #status { margin:16px 0 8px; min-height:22px; }
+  audio { width:100%; display:none; margin-top:6px; }
+  .err { color:var(--bad); }
+  #refInfo { color:var(--muted); font-size:13px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Make a voice</h1>
+  <p class="sub">Type what to say, pick how it should sound, click Speak. Runs on this PC only.</p>
+  <div class="tabs">
+    <button data-m="preset" class="on">Preset voices</button>
+    <button data-m="design">Make up a voice</button>
+    <button data-m="clone">Copy a voice</button>
+  </div>
+
+  <div class="pane on" id="p-preset">
+    <p class="hint">Pick a built-in voice. Optionally tell it how to speak (e.g. "angry and shouting", "whisper, scared", "cheerful radio host").</p>
+    <label>Voice</label><select id="speaker"></select>
+    <div id="style"><label>How to say it (optional)</label><input type="text" id="instructPreset" placeholder="e.g. calm and warm, a little slower"></div>
+  </div>
+  <div class="pane" id="p-design">
+    <p class="hint">Describe the voice in plain words and it is made up for you: age, gender, accent, tone, speed, mood.</p>
+    <label>Describe the voice</label><input type="text" id="instructDesign" placeholder="e.g. an older man, deep and calm, a slight rasp">
+  </div>
+  <div class="pane" id="p-clone">
+    <p class="hint">Give it 5 to 15 seconds of one person speaking clearly, without music. <b>Copy only your own voice, or the voice of somebody who said yes to it.</b> The recording and the copied voice stay on this PC.</p>
+    <div class="row" style="margin-top:0">
+      <label class="b" for="refFile" style="margin:0;color:var(--text)">Choose audio file</label><input id="refFile" type="file" accept="audio/*">
+      <button class="b" id="rec" type="button">● Record from mic</button>
+      <span id="refInfo">No sample yet</span>
+    </div>
+    <audio id="refPlay" controls></audio>
+    <label>What is said in the sample (optional, makes the copy more accurate)</label><input type="text" id="refText" placeholder="Type the exact words spoken in the sample">
+  </div>
+
+  <label>What should it say?</label>
+  <textarea id="text" placeholder="e.g. Good morning! The coffee is ready and the sun is out."></textarea>
+  <div class="row">
+    <select id="lang"></select>
+    <button class="b go" id="go">Speak</button>
+    <a id="dl" class="b" style="display:none;text-decoration:none" download>Download</a>
+    <button class="b" id="stop" type="button" style="display:none">Stop</button>
+    <button class="b" id="small" type="button" style="display:none">Small file (MP3)</button>
+    <button class="b" id="folder" type="button">Open folder</button>
+  </div>
+  <div id="status"></div>
+  <audio id="out" controls></audio>
+  <div id="open"></div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const bad = t => { $('status').innerHTML = '<span class="err"></span>'; $('status').firstChild.textContent = t; };
+let mode = 'preset', refWav = null, recorder = null, pace = {};
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
+  mode = b.dataset.m;
+  document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
+  document.querySelectorAll('.pane').forEach(p => p.classList.toggle('on', p.id === 'p-' + mode));
+});
+fetch('/api/info').then(r => r.json()).then(i => {
+  i.speakers.forEach(([n, d]) => $('speaker').add(new Option(n.replace('_', ' ') + ' - ' + d, n)));
+  i.languages.forEach(l => $('lang').add(new Option(l === 'Auto' ? 'Language: auto-detect' : l, l)));
+  
+  pace = i.pace || {};
+  if (i.styles === false) { $('style').style.display = 'none'; $('p-preset').querySelector('.hint').textContent = 'Pick a built-in voice. For another way of speaking, make up a voice and describe it.'; }
+  document.querySelectorAll('.tabs button').forEach(b => { b.style.display = i.can.includes(b.dataset.m) ? '' : 'none'; });
+});
+setInterval(() => document.visibilityState === 'visible' && fetch('/health?page').catch(() => { }), 60000);
+$('folder').onclick = () => fetch('/open-folder');
+
+// Any audio the browser can play -> mono 24 kHz WAV, so the server only ever sees plain WAV.
+async function toWav(blob) {
+  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+  const buf = await ctx.decodeAudioData(await blob.arrayBuffer());
+  const rate = 24000, len = Math.ceil(buf.duration * rate);
+  const off = new OfflineAudioContext(1, len, rate), src = off.createBufferSource();
+  src.buffer = buf; src.connect(off.destination); src.start();
+  const r = await off.startRendering(), d = r.getChannelData(0), out = new DataView(new ArrayBuffer(44 + d.length * 2));
+  const w = (o, s) => [...s].forEach((c, i) => out.setUint8(o + i, c.charCodeAt(0)));
+  w(0, 'RIFF'); out.setUint32(4, 36 + d.length * 2, true); w(8, 'WAVEfmt '); out.setUint32(16, 16, true); out.setUint16(20, 1, true);
+  out.setUint16(22, 1, true); out.setUint32(24, rate, true); out.setUint32(28, rate * 2, true); out.setUint16(32, 2, true); out.setUint16(34, 16, true);
+  w(36, 'data'); out.setUint32(40, d.length * 2, true);
+  d.forEach((v, i) => out.setInt16(44 + i * 2, Math.max(-1, Math.min(1, v)) * 32767, true));
+  return { blob: new Blob([out], { type: 'audio/wav' }), secs: buf.duration };
+}
+async function setRef(blob) {
+  try {
+    const { blob: wav, secs } = await toWav(blob);
+    const fr = new FileReader();
+    fr.onload = () => { refWav = fr.result; };
+    fr.readAsDataURL(wav);
+    $('refPlay').src = URL.createObjectURL(wav); $('refPlay').style.display = 'block';
+    $('refInfo').textContent = 'Sample ready: ' + secs.toFixed(1) + ' s' + (secs < 3 ? ' (a bit short, 5 to 15 s works best)' : secs > 30 ? ' (long, 5 to 15 s works best)' : '');
+  } catch (e) { $('refInfo').textContent = 'Could not read that audio file.'; }
+}
+$('refFile').onchange = e => e.target.files[0] && setRef(e.target.files[0]);
+$('rec').onclick = async () => {
+  if (recorder) { recorder.stop(); return; }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true }), chunks = [];
+    recorder = new MediaRecorder(stream);
+    recorder.ondataavailable = e => chunks.push(e.data);
+    recorder.onstop = () => { stream.getTracks().forEach(t => t.stop()); recorder = null; $('rec').textContent = '● Record from mic'; setRef(new Blob(chunks)); };
+    recorder.start(); $('rec').textContent = '■ Stop recording'; $('refInfo').textContent = 'Recording… speak for 5 to 15 seconds';
+  } catch (e) { $('refInfo').textContent = 'Microphone not available.'; }
+};
+// Long texts are made piece by piece: they can be stopped, and what is done is still there next time.
+let last = '';
+const clock = s => s < 90 ? Math.max(5, Math.ceil(s / 5) * 5) + ' s' : s < 5400 ? Math.ceil(s / 60) + ' minutes' : (Math.ceil(s / 1800) / 2) + ' hours';
+async function unfinished() {
+  const list = (await (await fetch('/api/info')).json()).unfinished || [], box = $('open'); box.textContent = '';
+  list.forEach(x => {
+    const d = document.createElement('div'), t = document.createElement('span'), a = document.createElement('button'), b = document.createElement('button');
+    d.className = 'row'; t.textContent = 'Not finished: \u201C' + x.begins + '\u2026\u201D (' + x.done + ' of ' + x.total + ' parts)'; t.style.flex = '1 1 220px';
+    a.className = b.className = 'b'; a.textContent = 'Go on'; b.textContent = 'Throw away';
+    a.onclick = () => speak({ go_on: x.id }, 0);
+    b.onclick = async () => { if (b.dataset.sure) { await fetch('/api/forget', { method: 'POST', body: JSON.stringify({ id: x.id }) }); unfinished(); } else { b.dataset.sure = 1; b.textContent = 'Really throw away?'; } };
+    d.append(t, a, b); box.append(d);
+  });
+}
+$('stop').onclick = () => { $('stop').disabled = true; $('stop').textContent = 'Stopping after this part'; fetch('/api/stop', { method: 'POST', body: '{}' }); };
+$('small').onclick = async () => {
+  $('small').disabled = true; $('small').textContent = 'One moment';
+  try {
+    const r = await fetch('/api/small', { method: 'POST', body: JSON.stringify({ path: last }) });
+    if (!r.ok) return bad((await r.json()).error);
+    const a = document.createElement('a'); a.href = URL.createObjectURL(await r.blob()); a.download = decodeURIComponent(r.headers.get('X-Saved-To')).split('\\').pop(); a.click();
+  } catch (e) { bad('The small file could not be made.'); } finally { $('small').disabled = false; $('small').textContent = 'Small file (MP3)'; }
+};
+$('go').onclick = () => {
+  const body = { mode, text: $('text').value.trim(), language: $('lang').value };
+  if (mode === 'preset') { body.speaker = $('speaker').value; body.instruct = $('instructPreset').value; }
+  if (mode === 'design') body.instruct = $('instructDesign').value;
+  if (mode === 'clone') { body.ref_audio = refWav; body.ref_text = $('refText').value; }
+  speak(body, body.text.length);
+};
+async function speak(body, letters) {
+  $('go').disabled = true; for (const x of ['out', 'dl', 'small']) $(x).style.display = 'none';
+  $('open').textContent = ''; let part = '';
+  const guess = letters && pace[mode] ? Math.ceil(letters / 14 * pace[mode]) : 0;   // measured on this PC; people say about 14 letters a second
+  const about = guess ? ', usually about ' + clock(guess) : '';
+  const look = setInterval(async () => { try { const p = (await (await fetch('/health?page')).json()).progress; if (p) { part = ', part ' + Math.min(p.done + 1, p.total) + ' of ' + p.total; $('stop').style.display = 'inline-block'; } } catch (e) { } }, 1000);
+  const t0 = Date.now(), tick = setInterval(() => $('status').textContent = 'Speaking… ' + Math.round((Date.now() - t0) / 1000) + ' s' + part + about + (part ? '' : ' (the first one takes longer)'), 500);
+  try {
+    const r = await fetch('/api/speak', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    clearInterval(tick);
+    if (!r.ok) { const j = await r.json(); if (j.stopped) $('status').textContent = j.error; else bad(j.error); return; }
+    const url = URL.createObjectURL(await r.blob()), saved = decodeURIComponent(r.headers.get('X-Saved-To') || '');
+    $('out').src = url; $('out').style.display = 'block'; $('out').play();
+    $('dl').href = url; $('dl').download = saved.split('\\').pop() || 'voice.wav'; $('dl').style.display = 'inline-block'; last = saved; if (saved && +r.headers.get('X-Audio-Seconds') > 60) $('small').style.display = 'inline-block';
+    $('status').textContent = r.headers.get('X-Audio-Seconds') + ' s of speech made in ' + r.headers.get('X-Seconds') + ' s.' + (saved ? ' Saved in your Voices folder.' : ' It could not be saved in your Voices folder. Click Download to keep it.');
+    pace = (await (await fetch('/api/info')).json()).pace || pace;
+  } catch (e) { clearInterval(tick); bad('The voice maker has gone to sleep. Close this page and open it again from KryoSuite.'); }
+  finally { clearInterval(look); $('go').disabled = false; $('stop').style.display = 'none'; $('stop').disabled = false; $('stop').textContent = 'Stop'; unfinished().catch(() => { }); }
+}
+// The page was closed or loaded again while a long text is being made: show it, and let it be stopped.
+async function running() {
+  let was = '';
+  for (;;) {
+    const p = (await (await fetch('/health?page')).json()).progress;
+    if (!p || $('go').disabled && !was) break;
+    was = p.id; $('go').disabled = true; $('stop').style.display = 'inline-block';
+    $('status').textContent = 'A long text is being made, part ' + Math.min(p.done + 1, p.total) + ' of ' + p.total;
+    await new Promise(r => setTimeout(r, 1000));
+  }
+  await unfinished();
+  if (!was) return;
+  $('go').disabled = false; $('stop').style.display = 'none'; $('stop').disabled = false; $('stop').textContent = 'Stop';
+  const left = ((await (await fetch('/api/info')).json()).unfinished || []).some(x => x.id === was);
+  $('status').textContent = left ? 'The long text has stopped. What is done is kept: you can go on.' : 'The long text is finished. It is in your Voices folder.';
+}
+running().catch(() => { });
+</script>
+</body>
+</html>

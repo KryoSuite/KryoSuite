@@ -1,0 +1,1818 @@
+{
+ "features": [
+  {
+   "id": "model-picker",
+   "name": "Model picker (the brain)",
+   "kind": "setting",
+   "synonyms": [
+    "brain picker",
+    "brain",
+    "model",
+    "which ai",
+    "ai picker",
+    "dropdown at the top",
+    "switch model",
+    "change model"
+   ],
+   "path": [
+    "Header",
+    "first dropdown"
+   ],
+   "purpose": "Chooses which AI model answers this chat. 🔓 means uncensored; the number is its writing speed.",
+   "value": "@chat_model",
+   "fixes": [
+    {
+     "problem": "Names look old or wrong",
+     "fix": "The window refreshes itself within 20 s after updates."
+    },
+    {
+     "problem": "Switching takes a while",
+     "fix": "Normal: the new model loads onto the graphics cards. Watch the Loaded line."
+    }
+   ],
+   "ui": {
+    "sel": "#model"
+   },
+   "related": [
+    "default-model",
+    "uncensored",
+    "edit-models"
+   ],
+   "undo": "Pick the old model in the same dropdown."
+  },
+  {
+   "id": "uncensored",
+   "name": "Uncensored models (🔓)",
+   "kind": "feature",
+   "synonyms": [
+    "uncensored switch",
+    "uncensored",
+    "unlocked",
+    "heretic",
+    "refusals",
+    "be",
+    "free",
+    "no filter",
+    "lock icon"
+   ],
+   "path": [
+    "Header",
+    "model picker",
+    "entries with 🔓"
+   ],
+   "purpose": "Models with refusals removed. Picking one also makes picture/video use the uncensored reader.",
+   "value": "@chat_uncensored",
+   "fixes": [
+    {
+     "problem": "Picture still came out changed",
+     "fix": "Settings → Pictures & video → Your words = Exact."
+    },
+    {
+     "problem": "Using PC control or Browser switches my model",
+     "fix": "Only a model with a short memory hands over, to its own long-memory version. Type /keepmodel to stop that for one chat."
+    }
+   ],
+   "ui": {
+    "sel": "#model"
+   },
+   "related": [
+    "model-picker",
+    "picture-words",
+    "keepmodel"
+   ],
+   "undo": "Pick an official model in the model picker."
+  },
+  {
+   "id": "harness",
+   "name": "Harness (who drives the model)",
+   "kind": "setting",
+   "synonyms": [
+    "harness",
+    "agent",
+    "kryosuite agent",
+    "claude code",
+    "opencode",
+    "driver",
+    "second dropdown"
+   ],
+   "path": [
+    "Header",
+    "second dropdown"
+   ],
+   "purpose": "KryoSuite agent (built in, tools), or Claude Code / OpenCode running on your local model.",
+   "value": "@chat_harness",
+   "fixes": [
+    {
+     "problem": "Claude Code harness is slow to start",
+     "fix": "Normal: it reads a long instruction first. A model with a short memory is swapped for its long-memory version by itself."
+    }
+   ],
+   "ui": {
+    "sel": "#harness"
+   },
+   "related": [
+    "default-harness"
+   ]
+  },
+  {
+   "id": "chat-kind",
+   "name": "Method: Chat / Workflow / Plan",
+   "kind": "setting",
+   "synonyms": [
+    "workflow",
+    "plan mode",
+    "plain chat",
+    "chat type",
+    "third dropdown",
+    "method",
+    "chat mode",
+    "workflow mode",
+    "approach"
+   ],
+   "path": [
+    "Header",
+    "Method (third list)"
+   ],
+   "purpose": "Chat = normal. Workflow = the AI also follows your written working rules. Plan = it writes a plan and changes nothing until you say yes.",
+   "value": "@chat_kind",
+   "ui": {
+    "sel": "#kind"
+   }
+  },
+  {
+   "id": "thinking",
+   "name": "Think level",
+   "kind": "setting",
+   "synonyms": [
+    "thinking",
+    "think",
+    "reasoning",
+    "think high",
+    "how hard it thinks",
+    "effort"
+   ],
+   "path": [
+    "Header",
+    "Think dropdown"
+   ],
+   "purpose": "How much the model reasons before answering. Higher = smarter but slower.",
+   "value": "@settings.thinking",
+   "fixes": [
+    {
+     "problem": "Short answers come back empty",
+     "fix": "Thinking used up the reply budget; lower Think or ask for a longer answer."
+    }
+   ],
+   "ui": {
+    "sel": "#thinking"
+   }
+  },
+  {
+   "id": "stats",
+   "name": "Speed and graphics-card meters",
+   "kind": "panel",
+   "synonyms": [
+    "stats",
+    "vram",
+    "gpu meter",
+    "speed",
+    "tok/s",
+    "memory bars",
+    "crawl light",
+    "crawling",
+    "health",
+    "spill"
+   ],
+   "path": [
+    "Header",
+    "numbers next to the dropdowns"
+   ],
+   "purpose": "Shows each graphics card's memory, the last writing speed and whether the model is spilling into slow system memory (crawling).",
+   "value": "@health",
+   "fixes": [
+    {
+     "problem": "Crawl light on / very slow",
+     "fix": "The model spilled out of graphics memory: close games/big apps or pick a smaller model; Kill everything frees the cards."
+    }
+   ],
+   "ui": {
+    "sel": "#stats"
+   },
+   "related": [
+    "kill",
+    "nvidia-setting"
+   ]
+  },
+  {
+   "id": "kill",
+   "name": "Kill everything",
+   "kind": "button",
+   "synonyms": [
+    "kill",
+    "stop everything",
+    "panic",
+    "free the gpu",
+    "unload",
+    "stop all"
+   ],
+   "path": [
+    "Header",
+    "Kill everything"
+   ],
+   "purpose": "Stops every AI job and frees [[both graphics cards||the graphics card]].",
+   "fixes": [
+    {
+     "problem": "PC feels slow after AI work",
+     "fix": "Press Kill everything. It stops the AI and frees the graphics memory. To start it again, open Settings, Health & Fix it, and press Fix it."
+    }
+   ],
+   "ui": {
+    "sel": "#kill-btn"
+   },
+   "undo": "Nothing is deleted. To start the AI again press Fix it in Settings, Health & Fix it."
+  },
+  {
+   "id": "theme",
+   "name": "Light / dark",
+   "kind": "button",
+   "synonyms": [
+    "dark mode",
+    "light mode",
+    "colors",
+    "light and dark"
+   ],
+   "path": [
+    "Header",
+    "◑"
+   ],
+   "purpose": "Switches between light and dark (Ctrl+Shift+L).",
+   "value": "@settings.theme",
+   "ui": {
+    "sel": "#theme-btn"
+   }
+  },
+  {
+   "id": "settings",
+   "name": "Settings",
+   "kind": "panel",
+   "synonyms": [
+    "settings",
+    "gear",
+    "options",
+    "preferences",
+    "config"
+   ],
+   "path": [
+    "Header",
+    "⚙"
+   ],
+   "purpose": "All KryoSuite settings (Ctrl+,).",
+   "ui": {
+    "sel": "#settings-btn"
+   }
+  },
+  {
+   "id": "default-model",
+   "name": "Default model",
+   "kind": "setting",
+   "synonyms": [
+    "default model",
+    "starting model",
+    "model for new chats"
+   ],
+   "path": [
+    "⚙ Settings",
+    "Default model"
+   ],
+   "purpose": "Model new chats start with.",
+   "value": "@settings.default_model",
+   "ui": {
+    "dialog": "settingsDialog",
+    "sel": "#s-model"
+   },
+   "undo": "Pick the old one and press Save."
+  },
+  {
+   "id": "default-harness",
+   "name": "Default harness",
+   "kind": "setting",
+   "synonyms": [
+    "default harness",
+    "default agent"
+   ],
+   "path": [
+    "⚙ Settings",
+    "Default harness"
+   ],
+   "purpose": "Harness new chats start with.",
+   "value": "@settings.default_harness",
+   "ui": {
+    "dialog": "settingsDialog",
+    "sel": "#s-h"
+   }
+  },
+  {
+   "id": "auto-compact",
+   "name": "Auto-compact",
+   "kind": "setting",
+   "synonyms": [
+    "context",
+    "memory length",
+    "context full",
+    "compact",
+    "summarise old messages",
+    "chat too long",
+    "memory bar"
+   ],
+   "path": [
+    "⚙ Settings",
+    "Auto-compact when context is this full (%)"
+   ],
+   "purpose": "When a chat has filled this much of the model's memory, the older messages are summed up by themselves so the chat can go on. You still see them all.",
+   "value": "@settings.auto_compact_pct",
+   "fixes": [
+    {
+     "problem": "Model forgets early parts of a long chat",
+     "fix": "Normal after auto-compact; start a new chat or use a long-memory model."
+    }
+   ],
+   "ui": {
+    "dialog": "settingsDialog",
+    "sel": "#s-ac"
+   },
+   "related": [
+    "context-bar"
+   ]
+  },
+  {
+   "id": "context-bar",
+   "name": "Context bar",
+   "kind": "panel",
+   "synonyms": [
+    "context",
+    "memory bar",
+    "how full",
+    "tokens used"
+   ],
+   "path": [
+    "Under the message box",
+    "thin bar"
+   ],
+   "purpose": "How much of the model's memory this chat is using.",
+   "ui": {
+    "sel": "#ctx-bar"
+   }
+  },
+  {
+   "id": "workspace",
+   "name": "Working folder",
+   "kind": "setting",
+   "synonyms": [
+    "working folder",
+    "workspace",
+    "where files go",
+    "folder"
+   ],
+   "path": [
+    "⚙ Settings",
+    "Working folder"
+   ],
+   "purpose": "Folder the AI reads and writes files in.",
+   "value": "@settings.workspace",
+   "ui": {
+    "dialog": "settingsDialog",
+    "sel": "#s-ws"
+   }
+  },
+  {
+   "id": "blocked-paths",
+   "name": "Blocked paths",
+   "kind": "setting",
+   "synonyms": [
+    "blocked paths",
+    "private folders",
+    "off limits",
+    "never touch"
+   ],
+   "path": [
+    "⚙ Settings",
+    "Blocked paths"
+   ],
+   "purpose": "Folders the AI can never touch.",
+   "value": "@settings.blocked_paths",
+   "ui": {
+    "dialog": "settingsDialog",
+    "sel": "#s-bp"
+   }
+  },
+  {
+   "id": "pictures-video",
+   "name": "Pictures & video settings",
+   "kind": "panel",
+   "synonyms": [
+    "pictures and video",
+    "studio",
+    "image settings",
+    "video settings",
+    "painter settings"
+   ],
+   "path": [
+    "⚙ Settings",
+    "Pictures & video"
+   ],
+   "purpose": "Which picture/video maker, reader and helper are used.",
+   "ui": {
+    "dialog": "studioDialog"
+   }
+  },
+  {
+   "id": "picture-words",
+   "name": "Your words for pictures and video",
+   "kind": "setting",
+   "synonyms": [
+    "exact words",
+    "my words",
+    "prompt changed",
+    "it changed my prompt",
+    "rewrote my prompt"
+   ],
+   "path": [
+    "⚙ Settings",
+    "Pictures & video",
+    "Your words"
+   ],
+   "purpose": "Exact = your message goes to the picture maker unchanged. My words first = your message, then details the AI adds. The third choice lets the AI write it all.",
+   "value": "@settings.picture_words",
+   "fixes": [
+    {
+     "problem": "Picture doesn't match what I typed",
+     "fix": "Set this to Exact; hover the picture in Gallery to see what was sent."
+    }
+   ],
+   "ui": {
+    "dialog": "studioDialog",
+    "sel": "#st-words"
+   },
+   "related": [
+    "gallery",
+    "picture-reader"
+   ],
+   "undo": "Set it back to Exact."
+  },
+  {
+   "id": "picture-engine",
+   "name": "Pictures - painter",
+   "kind": "setting",
+   "synonyms": [
+    "painter",
+    "image model",
+    "qwen image"
+   ],
+   "path": [
+    "⚙ Settings",
+    "Pictures & video",
+    "Pictures - painter"
+   ],
+   "purpose": "Which picture model paints.",
+   "value": "@studio.picture_engine",
+   "ui": {
+    "dialog": "studioDialog",
+    "sel": "#st-pe"
+   }
+  },
+  {
+   "id": "picture-speed",
+   "name": "Pictures - speed",
+   "kind": "setting",
+   "synonyms": [
+    "turbo",
+    "picture speed",
+    "quality vs speed"
+   ],
+   "path": [
+    "⚙ Settings",
+    "Pictures & video",
+    "Pictures - speed"
+   ],
+   "purpose": "Turbo (fast) or full quality (slower).",
+   "value": "@studio.picture_speed",
+   "ui": {
+    "dialog": "studioDialog",
+    "sel": "#st-ps"
+   }
+  },
+  {
+   "id": "picture-reader",
+   "name": "Pictures - reader",
+   "kind": "setting",
+   "synonyms": [
+    "reader",
+    "text encoder",
+    "uncensored reader",
+    "heretic reader"
+   ],
+   "path": [
+    "⚙ Settings",
+    "Pictures & video",
+    "Pictures - reader"
+   ],
+   "purpose": "The part that reads your words for the painter. Heretic = uncensored. Uncensored chat models switch it to Heretic automatically.",
+   "value": "@studio.picture_reader",
+   "ui": {
+    "dialog": "studioDialog",
+    "sel": "#st-pr"
+   }
+  },
+  {
+   "id": "picture-helper",
+   "name": "Pictures - prompt helper",
+   "kind": "setting",
+   "synonyms": [
+    "prompt helper",
+    "prompt enhancer",
+    "pe",
+    "improve my prompt"
+   ],
+   "path": [
+    "⚙ Settings",
+    "Pictures & video",
+    "Pictures - prompt helper"
+   ],
+   "purpose": "Optionally expands your words with extra detail. Off = your words only.",
+   "value": "@studio.picture_helper",
+   "ui": {
+    "dialog": "studioDialog",
+    "sel": "#st-ph"
+   }
+  },
+  {
+   "id": "video-engine",
+   "name": "Video - maker",
+   "kind": "setting",
+   "synonyms": [
+    "video model",
+    "ltx",
+    "video maker"
+   ],
+   "path": [
+    "⚙ Settings",
+    "Pictures & video",
+    "Video - maker"
+   ],
+   "purpose": "LTX-2.5 makes video with sound.",
+   "value": "@studio.video_engine",
+   "fixes": [
+    {
+     "problem": "Why not use both graphics cards for video?",
+     "fix": "[[It was tested here and is slower. One card is faster.||Video is made on one card.]]"
+    }
+   ],
+   "ui": {
+    "dialog": "studioDialog",
+    "sel": "#st-ve"
+   }
+  },
+  {
+   "id": "video-reader",
+   "name": "Video - reader",
+   "kind": "setting",
+   "synonyms": [
+    "video reader",
+    "video encoder"
+   ],
+   "path": [
+    "⚙ Settings",
+    "Pictures & video",
+    "Video - reader"
+   ],
+   "purpose": "Stock or uncensored (Heretic A/B) reader for video prompts.",
+   "value": "@studio.video_reader",
+   "ui": {
+    "dialog": "studioDialog",
+    "sel": "#st-vr"
+   }
+  },
+  {
+   "id": "video-seconds",
+   "name": "Video length",
+   "kind": "setting",
+   "synonyms": [
+    "video length",
+    "seconds",
+    "how long the video"
+   ],
+   "path": [
+    "⚙ Settings",
+    "Pictures & video",
+    "Video - default length"
+   ],
+   "purpose": "Default video length in seconds.",
+   "value": "@studio.video_seconds",
+   "ui": {
+    "dialog": "studioDialog",
+    "sel": "#st-vs"
+   }
+  },
+  {
+   "id": "tools-mcp",
+   "name": "Tool servers (MCP)",
+   "kind": "panel",
+   "synonyms": [
+    "tools",
+    "mcp",
+    "connectors",
+    "plugins",
+    "tool servers"
+   ],
+   "path": [
+    "Palette (Ctrl+K)",
+    "/tools"
+   ],
+   "purpose": "Turn tool servers on/off or add new ones.",
+   "ui": {
+    "dialog": "mcpDialog"
+   }
+  },
+  {
+   "id": "skills",
+   "name": "Skills",
+   "kind": "panel",
+   "synonyms": [
+    "skills",
+    "instruction packs",
+    "custom instructions"
+   ],
+   "path": [
+    "Palette (Ctrl+K)",
+    "/skills"
+   ],
+   "purpose": "Reusable instruction packs you can add to a chat.",
+   "ui": {
+    "dialog": "skillsDialog"
+   }
+  },
+  {
+   "id": "new-chat",
+   "name": "New chat",
+   "kind": "button",
+   "synonyms": [
+    "new chat",
+    "start over",
+    "fresh chat",
+    "clear"
+   ],
+   "path": [
+    "Left side",
+    "+ New chat"
+   ],
+   "purpose": "Starts a fresh chat (Ctrl+N).",
+   "ui": {
+    "sel": "#new-chat"
+   }
+  },
+  {
+   "id": "search-chats",
+   "name": "Search chats",
+   "kind": "feature",
+   "synonyms": [
+    "search",
+    "find a chat",
+    "old chats",
+    "history"
+   ],
+   "path": [
+    "Left side",
+    "Search box"
+   ],
+   "purpose": "Finds old chats (Ctrl+F).",
+   "ui": {
+    "sel": "#search"
+   }
+  },
+  {
+   "id": "projects",
+   "name": "Projects",
+   "kind": "feature",
+   "synonyms": [
+    "projects",
+    "folders",
+    "group chats",
+    "project instructions",
+    "knowledge"
+   ],
+   "path": [
+    "Left side",
+    "Projects +"
+   ],
+   "purpose": "Groups chats with shared instructions, folder and knowledge files.",
+   "ui": {
+    "sel": "#projects"
+   }
+  },
+  {
+   "id": "show_work",
+   "name": "Show the work / Messages only",
+   "kind": "setting",
+   "synonyms": [
+    "steps",
+    "hide steps",
+    "thinking",
+    "messages only",
+    "too much text"
+   ],
+   "path": [
+    "Tool row",
+    "Show the work"
+   ],
+   "purpose": "Messages only: you see what the AI says, the cards that need you and what was made. The single steps and the thinking are out of the way, one line counts the steps. Show the work brings them back. In Magic the button stands under the newest answer.",
+   "ui": {
+    "sel": "#center .work-btn"
+   }
+  },
+  {
+   "id": "private",
+   "name": "Private chat",
+   "kind": "setting",
+   "synonyms": [
+    "private",
+    "incognito",
+    "don't save",
+    "secret chat"
+   ],
+   "path": [
+    "Tool row",
+    "Private"
+   ],
+   "purpose": "This chat is saved only on this PC. The AI doesn't learn from it, doesn't look in it from other chats, and looks nothing up online in it. A command or program you allow it to start could still go online by itself. You still see it in your list and find it with Search chats.",
+   "ui": {
+    "sel": "#private"
+   }
+  },
+  {
+   "id": "compare",
+   "name": "Compare",
+   "kind": "button",
+   "synonyms": [
+    "compare",
+    "side by side",
+    "two models",
+    "which is better"
+   ],
+   "path": [
+    "Tool row",
+    "Compare"
+   ],
+   "purpose": "Ask two models the same thing side by side.",
+   "ui": {
+    "sel": "#compare-btn"
+   }
+  },
+  {
+   "id": "export",
+   "name": "Export chat",
+   "kind": "button",
+   "synonyms": [
+    "export",
+    "save chat",
+    "markdown",
+    "download chat"
+   ],
+   "path": [
+    "Tool row",
+    "Export"
+   ],
+   "purpose": "Saves this chat as a Markdown file.",
+   "ui": {
+    "sel": "#export-btn"
+   }
+  },
+  {
+   "id": "attach",
+   "name": "Attach files or pictures",
+   "kind": "button",
+   "synonyms": [
+    "attach",
+    "upload",
+    "paperclip",
+    "send a picture",
+    "add a file"
+   ],
+   "path": [
+    "Message box",
+    "📎"
+   ],
+   "purpose": "Attach files or pictures to your message (or drag them in).",
+   "ui": {
+    "sel": "#attach-btn"
+   }
+  },
+  {
+   "id": "message-box",
+   "name": "Message box",
+   "kind": "feature",
+   "synonyms": [
+    "message box",
+    "type here",
+    "input",
+    "prompt box",
+    "slash commands"
+   ],
+   "path": [
+    "Bottom",
+    "message box"
+   ],
+   "purpose": "Type here. Enter sends, Shift+Enter new line, / for commands.",
+   "ui": {
+    "sel": "#input"
+   }
+  },
+  {
+   "id": "stop",
+   "name": "Stop",
+   "kind": "button",
+   "synonyms": [
+    "stop",
+    "cancel reply",
+    "stop writing"
+   ],
+   "path": [
+    "Message box",
+    "Stop (while writing)"
+   ],
+   "purpose": "Stops the current reply.",
+   "ui": {
+    "sel": "#send-btn"
+   }
+  },
+  {
+   "id": "palette",
+   "name": "Command palette",
+   "kind": "feature",
+   "synonyms": [
+    "palette",
+    "commands",
+    "ctrl k",
+    "quick actions"
+   ],
+   "path": [
+    "Ctrl+K"
+   ],
+   "purpose": "Type what you want to do and pick it from the list. This finds every button and command.",
+   "ui": {
+    "call": "openPalette"
+   }
+  },
+  {
+   "id": "preview",
+   "name": "Preview panel",
+   "kind": "panel",
+   "synonyms": [
+    "preview",
+    "side panel",
+    "see the picture",
+    "code view"
+   ],
+   "path": [
+    "Side panel",
+    "Preview"
+   ],
+   "purpose": "Shows pictures, videos, audio and files the AI made.",
+   "ui": {
+    "tab": "preview"
+   }
+  },
+  {
+   "id": "explain",
+   "name": "Explain panel",
+   "kind": "panel",
+   "synonyms": [
+    "explain",
+    "what does this mean",
+    "eli5",
+    "simple explanation"
+   ],
+   "path": [
+    "Side panel",
+    "Explain"
+   ],
+   "purpose": "Explains a topic Simple / Normal / Deep dive (select text + Ctrl+Shift+E).",
+   "ui": {
+    "tab": "explain",
+    "sel": "#explain-topic"
+   }
+  },
+  {
+   "id": "ideas",
+   "name": "Ideas panel",
+   "kind": "panel",
+   "synonyms": [
+    "ideas",
+    "suggestions",
+    "inspire me"
+   ],
+   "path": [
+    "Side panel",
+    "Ideas"
+   ],
+   "purpose": "Gives ideas for what to do next.",
+   "ui": {
+    "tab": "ideas"
+   }
+  },
+  {
+   "id": "gallery",
+   "name": "Gallery",
+   "kind": "panel",
+   "synonyms": [
+    "gallery",
+    "my pictures",
+    "my videos",
+    "outputs",
+    "images",
+    "again button",
+    "remake",
+    "regenerate"
+   ],
+   "path": [
+    "Side panel",
+    "Gallery"
+   ],
+   "purpose": "Everything made. Hover a new item: ↻ Again (same seed) or 🎲 New (new seed), both with your exact words.",
+   "fixes": [
+    {
+     "problem": "No Again/New buttons",
+     "fix": "Only things whose words were saved have these buttons. Older ones don't."
+    }
+   ],
+   "ui": {
+    "tab": "gallery"
+   },
+   "related": [
+    "picture-words"
+   ]
+  },
+  {
+   "id": "jobs",
+   "name": "Jobs",
+   "kind": "panel",
+   "synonyms": [
+    "jobs",
+    "queue",
+    "what's running",
+    "background tasks",
+    "kitchen"
+   ],
+   "path": [
+    "Side panel",
+    "Jobs"
+   ],
+   "purpose": "Everything running or finished.",
+   "ui": {
+    "tab": "jobs"
+   }
+  },
+  {
+   "id": "hide-panel",
+   "name": "Hide side panel",
+   "kind": "button",
+   "synonyms": [
+    "hide panel",
+    "close side panel",
+    "more room"
+   ],
+   "path": [
+    "Side panel",
+    "×"
+   ],
+   "purpose": "Hides/shows the right panel (Ctrl+\\).",
+   "ui": {
+    "sel": "#panel-close"
+   }
+  },
+  {
+   "id": "keepmodel",
+   "name": "Keep my model",
+   "kind": "feature",
+   "synonyms": [
+    "keepmodel",
+    "don't switch my model",
+    "it changed my model"
+   ],
+   "path": [
+    "Message box",
+    "/keepmodel"
+   ],
+   "purpose": "Keeps your chosen model even for PC/browser-control chats in this chat.",
+   "ui": {
+    "sel": "#input"
+   }
+  },
+  {
+   "id": "auto-refresh",
+   "name": "Auto-refresh after updates",
+   "kind": "feature",
+   "synonyms": [
+    "refresh",
+    "reload",
+    "ctrl r",
+    "update didn't show"
+   ],
+   "path": [
+    "automatic"
+   ],
+   "purpose": "The window reloads itself within ~20 s after KryoSuite is updated (only when not writing and the box is empty).",
+   "fixes": [
+    {
+     "problem": "Change still not showing",
+     "fix": "Wait about 20 s; the window refreshes itself."
+    }
+   ]
+  },
+  {
+   "id": "tool-switches",
+   "name": "Tool switches for this chat",
+   "kind": "setting",
+   "synonyms": [
+    "studio checkbox",
+    "files checkbox",
+    "tools for this chat",
+    "checkboxes",
+    "what it can use"
+   ],
+   "path": [
+    "Tool row",
+    "Studio / Files / PC control / Browser checkboxes"
+   ],
+   "purpose": "Ticks decide which tools this chat may use.",
+   "undo": "Tick or untick the box again.",
+   "ui": {
+    "sel": ".chat-tools"
+   }
+  },
+  {
+   "id": "pc-control",
+   "name": "PC control",
+   "kind": "setting",
+   "synonyms": [
+    "pc control",
+    "control my computer",
+    "mouse and keyboard",
+    "click for me",
+    "computer use"
+   ],
+   "path": [
+    "Tool row",
+    "PC control"
+   ],
+   "purpose": "Lets the AI see your screen and click/type for you in this chat.",
+   "fixes": [
+    {
+     "problem": "It switched me to another model",
+     "fix": "Only a model with a short memory hands over, to its own long-memory version, or any model if the official-model switch in Settings is on. Type /keepmodel to stop that in one chat."
+    }
+   ],
+   "undo": "Untick PC control.",
+   "ui": {
+    "sel": "[data-group=pc]"
+   },
+   "related": [
+    "keepmodel",
+    "full-control"
+   ]
+  },
+  {
+   "id": "browser",
+   "name": "Browser control",
+   "kind": "setting",
+   "synonyms": [
+    "browser",
+    "web browser",
+    "open websites",
+    "playwright",
+    "surf the web"
+   ],
+   "path": [
+    "Tool row",
+    "Browser"
+   ],
+   "purpose": "Lets the AI drive its own private Edge browser in this chat.",
+   "undo": "Untick Browser.",
+   "ui": {
+    "sel": "[data-group=browser]"
+   }
+  },
+  {
+   "id": "freedom",
+   "name": "No watering down",
+   "kind": "setting",
+   "synonyms": [
+    "no watering down",
+    "freedom",
+    "guardrails",
+    "no disclaimers",
+    "no lectures",
+    "toned down",
+    "censored answers"
+   ],
+   "path": [
+    "⚙ Settings",
+    "Pictures & video",
+    "No watering down"
+   ],
+   "purpose": "Tells the AI: do what you ask fully, no warnings, disclaimers or tamer versions.",
+   "value": "@settings.freedom",
+   "fixes": [
+    {
+     "problem": "Still refuses or softens",
+     "fix": "Pick a 🔓 uncensored model in the model picker; official models can still refuse on their own."
+    }
+   ],
+   "ui": {
+    "dialog": "studioDialog",
+    "sel": "#st-free"
+   },
+   "related": [
+    "uncensored",
+    "picture-words"
+   ]
+  },
+  {
+   "id": "help-panel",
+   "name": "Help panel",
+   "kind": "panel",
+   "synonyms": [
+    "help",
+    "how do i",
+    "guide",
+    "manual",
+    "how to change"
+   ],
+   "path": [
+    "Side panel",
+    "Help"
+   ],
+   "purpose": "Search any setting and get click-by-click steps with a Show me button.",
+   "ui": {
+    "tab": "help"
+   }
+  },
+  {
+   "id": "gallery-tools",
+   "name": "Gallery tools: Edit, Upscale, Sing, 2x, Best, Smooth",
+   "kind": "button",
+   "synonyms": [
+    "upscale",
+    "enhance",
+    "sharpen",
+    "bigger",
+    "4k",
+    "smooth",
+    "frame rate",
+    "fps",
+    "lip sync",
+    "lipsync",
+    "make it sing",
+    "make it talk",
+    "talking head",
+    "edit keep face",
+    "change outfit",
+    "change background",
+    "full verse",
+    "whole song",
+    "music video",
+    "long lip sync"
+   ],
+   "path": [
+    "Side panel",
+    "Gallery tab",
+    "hover a picture or video"
+   ],
+   "purpose": "Pictures: Edit (change anything, face stays the same; Qwen Edit 2511), Upscale (SeedVR2), Sing (pick a song/voice clip; choose the WHOLE clip - full verses, slow - or a quick 3 s test; InfiniteTalk). Videos: 2x (NVIDIA RTX, quick), Best (SeedVR2, slow), Smooth (double frames). Point at a button to see how long it takes on this PC. Results land in the Gallery; progress in Jobs.",
+   "fixes": [
+    {
+     "problem": "Best upscale takes long",
+     "fix": "Use 2x for quick results; Best is for final videos."
+    },
+    {
+     "problem": "Want a full verse",
+     "fix": "Press Sing, pick the song, then OK for the whole clip. Progress (part X of N, minutes left) shows in Jobs."
+    }
+   ],
+   "ui": {
+    "tab": "gallery"
+   },
+   "related": [
+    "auto-painter",
+    "parked-models"
+   ],
+   "undo": "Delete the result from the Gallery folder."
+  },
+  {
+   "id": "status-line",
+   "name": "Card meters + status line (Working / Ready / Empty)",
+   "kind": "panel",
+   "synonyms": [
+    "busy",
+    "loaded down",
+    "is it working",
+    "what is it doing",
+    "memory full",
+    "gpu full",
+    "cooking",
+    "idle",
+    "why are the cards full"
+   ],
+   "path": [
+    "Header",
+    "next to the [[{big}/{small} meters||graphics card meter]]"
+   ],
+   "purpose": "Each card bar has a label. WORKING (orange, pulsing) = busy making something right now. READY: <model> loaded, waiting (calm blue) = the model sits in memory to answer fast but does no work. EMPTY = free. The line at the top sums it up: Resting or Working. Hover a bar for a plain explanation.",
+   "fixes": [
+    {
+     "problem": "Cards look full but nothing is happening",
+     "fix": "That is a parked model, ready for your next message. Jobs tab -> Unload frees the memory."
+    }
+   ],
+   "related": [
+    "parked-models",
+    "pause-tests"
+   ]
+  },
+  {
+   "id": "clear-preview",
+   "name": "Clear preview",
+   "kind": "button",
+   "synonyms": [
+    "clear preview",
+    "empty preview",
+    "reset preview",
+    "remove preview",
+    "clean preview panel"
+   ],
+   "path": [
+    "Side panel",
+    "Preview tab",
+    "✕ Clear preview (top right)"
+   ],
+   "purpose": "Empties the Preview panel so it is blank again. Nothing is deleted: pictures and videos stay in the Gallery and their folders. Shortcut Ctrl+Shift+X, or type /clearpreview in the palette (Ctrl+K).",
+   "ui": {
+    "tab": "preview"
+   },
+   "related": [
+    "gallery-tools"
+   ]
+  },
+  {
+   "id": "mid-task",
+   "name": "Add to a task while it works",
+   "kind": "behaviour",
+   "synonyms": [
+    "send while busy",
+    "interrupt",
+    "add a thought",
+    "queue message",
+    "mid task"
+   ],
+   "path": [
+    "Chat",
+    "type and press Enter while it answers"
+   ],
+   "purpose": "Messages sent while an answer runs are folded into the job in progress after the current step (KryoSuite agent, Claude Code). OpenCode gets them after it finishes. Stop & send now stops and sends it fresh.",
+   "ui": {
+    "sel": "#input"
+   }
+  },
+  {
+   "id": "health",
+   "name": "Health & Fix it",
+   "kind": "dialog",
+   "synonyms": [
+    "fix it",
+    "self-check",
+    "health check",
+    "something is broken",
+    "repair",
+    "watchdog",
+    "roll back comfyui",
+    "pins"
+   ],
+   "path": [
+    "Settings",
+    "Health & Fix it"
+   ],
+   "purpose": "Shows whether every part works. Fix it starts what should be running and checks again. Below that: the room your files use, what was restarted by itself, and saved versions of the picture and video maker.",
+   "ui": {
+    "dialog": "health"
+   }
+  },
+  {
+   "id": "step-limit",
+   "name": "Step-limit Continue",
+   "kind": "behaviour",
+   "synonyms": [
+    "stopped halfway",
+    "paused",
+    "30 steps",
+    "continue"
+   ],
+   "path": [
+    "Chat",
+    "Continue button under the answer"
+   ],
+   "purpose": "An answer goes on until the job is done. If it gets nowhere any more, it stops, says so and shows Continue.",
+   "ui": {
+    "sel": "#input"
+   }
+  },
+  {
+   "id": "always-ask",
+   "name": "Installs and downloads: when it asks",
+   "kind": "safety",
+   "synonyms": [
+    "approval",
+    "install",
+    "download"
+   ],
+   "path": [
+    "Chat",
+    "Allow / Deny card"
+   ],
+   "purpose": "Installing, downloading and code from GitHub always ask first. With Full control on, nothing asks.",
+   "ui": {
+    "sel": "#input"
+   }
+  },
+  {
+   "id": "full-control",
+   "name": "Full control",
+   "kind": "button",
+   "synonyms": [
+    "full control",
+    "autopilot",
+    "dont ask me",
+    "stop asking me",
+    "act without asking",
+    "auto approve",
+    "permissions",
+    "work by itself",
+    "unattended",
+    "no approvals"
+   ],
+   "path": [
+    "Header",
+    "Full control"
+   ],
+   "purpose": "The AI does every step in this chat without asking: deleting files, installing programs, changing Windows. Folders you blocked are open to it in this chat, too. A red edge around the window shows that it is on. The first time on a PC a short warning comes. Best used in a sandbox.",
+   "fixes": [
+    {
+     "problem": "It asks before every step",
+     "fix": "Click Full control at the top, or \"Turn on Full control\" on the card. The waiting step is done, too."
+    }
+   ],
+   "ui": {
+    "sel": "#full-btn"
+   },
+   "related": [
+    "step-limit",
+    "always-ask"
+   ],
+   "undo": "Click Full control again."
+  },
+  {
+   "id": "desk",
+   "name": "Desktop: the AI uses your screen, mouse and keyboard",
+   "kind": "setting",
+   "synonyms": [
+    "desktop",
+    "computer use",
+    "control my pc",
+    "click for me",
+    "screenshot",
+    "mouse and keyboard"
+   ],
+   "path": [
+    "Tool row",
+    "Desktop tick box"
+   ],
+   "purpose": "The AI looks at your screen and clicks and types for you. It asks before it clicks or types, unless Full control is on.",
+   "fixes": [
+    {
+     "problem": "It says a browser is look-only",
+     "fix": "Normal: for websites tick Browser instead."
+    },
+    {
+     "problem": "It clicks in the wrong place",
+     "fix": "Ask it to use find (by name) or zoom first; turn Think up if it keeps missing."
+    }
+   ],
+   "ui": {
+    "sel": "[data-group=desk]"
+   },
+   "related": [
+    "full-control"
+   ],
+   "undo": "Untick Desktop."
+  },
+  {
+   "id": "status-board",
+   "name": "Status board (project status)",
+   "kind": "panel",
+   "synonyms": [
+    "status",
+    "project status",
+    "projects board",
+    "what's done",
+    "whats left",
+    "to do list",
+    "todo",
+    "progress",
+    "what are we working on",
+    "waiting on me"
+   ],
+   "path": [
+    "Side panel",
+    "Status"
+   ],
+   "purpose": "Live list of every project: what's done, in progress, queued for test night, ideas, and what's waiting on you. It updates itself as work gets done - you never edit it.",
+   "fixes": [
+    {
+     "problem": "Something looks out of date",
+     "fix": "It refreshes by itself every 15 s. Ask the AI to update the board if a change was missed."
+    }
+   ],
+   "ui": {
+    "tab": "status"
+   },
+   "related": [
+    "preview"
+   ],
+   "undo": "Nothing to undo - it is read-only."
+  },
+  {
+   "id": "mode-work",
+   "name": "Priority: AI",
+   "kind": "button",
+   "synonyms": [
+    "work mode",
+    "full power",
+    "both cards",
+    "all gpu",
+    "priority",
+    "ai",
+    "power",
+    "pc mode"
+   ],
+   "path": [
+    "Header",
+    "AI"
+   ],
+   "purpose": "The AI may use as much of the graphics card and memory as it can make good use of. Your other programs keep running, but heavy ones can get slow.",
+   "value": "@mode",
+   "ui": {
+    "sel": "[data-mode=work]"
+   },
+   "related": [
+    "mode-desk",
+    "mode-game"
+   ],
+   "undo": "Click the one that was on before."
+  },
+  {
+   "id": "mode-desk",
+   "name": "Priority: Shared",
+   "kind": "button",
+   "synonyms": [
+    "desk mode",
+    "[[{small} only||second card only]]",
+    "keep pc smooth",
+    "light mode for pc",
+    "priority",
+    "shared",
+    "balanced",
+    "pc mode"
+   ],
+   "path": [
+    "Header",
+    "Shared"
+   ],
+   "purpose": "The AI makes more room for your other programs. Answers can be slower.",
+   "value": "@mode",
+   "ui": {
+    "sel": "[data-mode=desk]"
+   },
+   "undo": "Click AI to go back."
+  },
+  {
+   "id": "nvidia-setting",
+   "name": "NVIDIA AI setting",
+   "kind": "setting",
+   "synonyms": [
+    "nvidia",
+    "sysmem fallback",
+    "driver setting",
+    "no sysmem fallback"
+   ],
+   "path": [
+    "⚙ Settings",
+    "NVIDIA AI setting"
+   ],
+   "purpose": "Stops the AI engine from silently spilling into slow system memory. Only KryoSuite's own engine is changed; games stay as they are.",
+   "value": "@nvidia",
+   "ui": {
+    "dialog": "nvidiaDialog"
+   },
+   "undo": "⚙ Settings → NVIDIA AI setting → Turn off (undo)."
+  },
+  {
+   "id": "edit-models",
+   "name": "Edit models",
+   "kind": "panel",
+   "synonyms": [
+    "models.ini",
+    "presets",
+    "engine settings",
+    "context size",
+    "add a model"
+   ],
+   "path": [
+    "Palette (Ctrl+K)",
+    "/models"
+   ],
+   "purpose": "Edit the engine's model list (advanced). Takes effect after the engine restarts.",
+   "ui": {
+    "dialog": "modelsDialog"
+   },
+   "undo": "A copy is saved on every Save, next to the list. Put it back to undo."
+  },
+  {
+   "id": "under-hood",
+   "name": "Under the hood",
+   "kind": "feature",
+   "synonyms": [
+    "ports",
+    "logs",
+    "files",
+    "where things live",
+    "backups",
+    "undo",
+    "how it works"
+   ],
+   "path": [
+    "(KryoSuite's own folder)"
+   ],
+   "purpose": "KryoSuite runs only on this PC. Its folder holds the program (home), the engine, the models, your chats and settings (data), and the logs. Settings, Health & Fix it shows what runs and puts changed files back."
+  },
+  {
+   "id": "undo-restore",
+   "name": "Undo / restore anything",
+   "kind": "feature",
+   "synonyms": [
+    "undo",
+    "restore",
+    "go back",
+    "backup",
+    "broke it",
+    "put it back"
+   ],
+   "path": [
+    "Developer",
+    "Settings",
+    "Versions"
+   ],
+   "purpose": "The app itself: in Developer open Settings, then Versions, and go back to an earlier one. When the AI changes a file in a chat, it keeps the old one, and the chat has a button that puts it back.",
+   "fixes": [
+    {
+     "problem": "Something broke after a change",
+     "fix": "Settings, Health & Fix it, then Versions."
+    }
+   ]
+  },
+  {
+   "id": "parked-models",
+   "name": "Parked models + Unload",
+   "kind": "button",
+   "synonyms": [
+    "gpu busy",
+    "both cards busy",
+    "vram full",
+    "unload",
+    "free the graphics card",
+    "leftover model",
+    "parked"
+   ],
+   "path": [
+    "Side panel",
+    "Jobs tab",
+    "top line"
+   ],
+   "purpose": "Shows any AI model still sitting in graphics-card memory (and on which card) with a one-click Unload.",
+   "fixes": [
+    {
+     "problem": "A card shows memory used but nothing is running",
+     "fix": "Jobs tab -> Unload."
+    }
+   ],
+   "ui": {
+    "tab": "jobs"
+   },
+   "related": [
+    "model-picker"
+   ],
+   "undo": "Nothing to undo; the model reloads the next time you chat."
+  },
+  {
+   "id": "pause-tests",
+   "name": "Pause background tests",
+   "kind": "button",
+   "synonyms": [
+    "stop",
+    "free the pc",
+    "free gpu",
+    "pause",
+    "stop background"
+   ],
+   "path": [
+    "Side panel",
+    "Jobs tab",
+    "Pause background tests"
+   ],
+   "purpose": "Stops what KryoSuite does by itself in the background, for one hour, so the PC and graphics card are free. Your own chats and pictures are not touched.",
+   "ui": {
+    "tab": "jobs"
+   },
+   "related": [
+    "parked-models"
+   ],
+   "undo": "It goes on by itself after an hour."
+  },
+  {
+   "id": "song-planner",
+   "name": "Song planner (for Suno)",
+   "kind": "tab",
+   "synonyms": [
+    "suno",
+    "song",
+    "music",
+    "make a song",
+    "lyrics",
+    "structure tags",
+    "key",
+    "mode",
+    "time signature",
+    "bpm",
+    "tempo",
+    "song plan"
+   ],
+   "path": [
+    "Side panel",
+    "Music tab",
+    "Song planner"
+   ],
+   "purpose": "You describe a song (and optionally set BPM, key, mode, time signature, your lyrics). KryoSuite writes Suno-ready Styles and Lyrics boxes with section tags, bars and key/time changes, keeping your words exactly. Copy buttons + Open Suno. Nothing goes to Suno unless you paste it there.",
+   "fixes": [
+    {
+     "problem": "Suno ignores a key or time change",
+     "fix": "Put the change in its own section (the planner writes it into that section tag) and keep the Styles box short; regenerate that section in Suno with Replace Section."
+    },
+    {
+     "problem": "Plan is slow",
+     "fix": "It uses the model that is loaded (or your default). The first plan after a model switch waits for it to load."
+    },
+    {
+     "problem": "My lyrics were moved into one block",
+     "fix": "The model tried to change your words, so KryoSuite kept them exactly in one block; split them by hand in the Lyrics box."
+    }
+   ],
+   "ui": {
+    "tab": "music"
+   },
+   "related": [
+    "music-library",
+    "freedom"
+   ],
+   "undo": "Delete a plan file Remove the tab: restore web\\*.pre-music-* backups"
+  },
+  {
+   "id": "music-library",
+   "name": "Music library (Suno downloads + reference songs)",
+   "kind": "tab",
+   "synonyms": [
+    "music folder",
+    "my songs",
+    "suno downloads",
+    "stems",
+    "midi",
+    "reference song",
+    "add a reference",
+    "not safe to ship"
+   ],
+   "path": [
+    "Side panel",
+    "Music tab",
+    "Library"
+   ],
+   "purpose": "Songs, stems and MIDI you download from Suno after pressing Open Suno are moved here from Downloads. Add a reference song puts a song you own for reading only; those are tagged not safe to ship.",
+   "fixes": [
+    {
+     "problem": "A Suno download did not show up",
+     "fix": "Press Bring in Suno downloads. Only files downloaded after you pressed Open Suno in KryoSuite are moved; older ones you can drag in yourself."
+    }
+   ],
+   "ui": {
+    "tab": "music"
+   },
+   "related": [
+    "song-planner"
+   ],
+   "undo": "Move files back out of"
+  },
+  {
+   "id": "mashup-studio",
+   "name": "Mashup studio",
+   "kind": "tab",
+   "synonyms": [
+    "mashup",
+    "mix two songs",
+    "combine songs",
+    "dj",
+    "stems",
+    "vocals over beat"
+   ],
+   "path": [
+    "Side panel",
+    "Music tab",
+    "Mashup"
+   ],
+   "purpose": "Pick the song for the beat and the song for the vocals. KryoSuite splits them, matches tempo, lines up 8-bar phrases, balances loudness and exports WAV + stems Personal use.",
+   "fixes": [
+    {
+     "problem": "Mostly instrumental result",
+     "fix": "The vocal song has little lead vocal; swap the two songs."
+    },
+    {
+     "problem": "Slow",
+     "fix": "Splitting runs on the {small_long}; a few minutes per new song (cached after)."
+    }
+   ],
+   "ui": {
+    "tab": "music"
+   },
+   "related": [
+    "song-planner",
+    "music-library"
+   ],
+   "undo": "Delete the folder"
+  },
+  {
+   "id": "auto-painter",
+   "name": "Auto painter",
+   "kind": "setting",
+   "synonyms": [
+    "which painter",
+    "best painter",
+    "ming",
+    "z-image",
+    "qwen",
+    "game safe",
+    "sellable"
+   ],
+   "path": [
+    "Settings",
+    "Pictures & video",
+    "Pictures - painter"
+   ],
+   "purpose": "Auto picks the painter that did best in a test for each kind of picture: realism/horror Ming, wide range of subjects Z-Image, text Qwen 2.1; game art only sellable painters. Game-safe tick forces sellable painters everywhere.",
+   "value": "@studio.auto_painter",
+   "ui": {
+    "dialog": "studio"
+   },
+   "related": [
+    "freedom"
+   ],
+   "undo": "Pick a single painter in the same list."
+  },
+  {
+   "id": "free-pc",
+   "name": "Free up my PC",
+   "kind": "button",
+   "synonyms": [
+    "game mode",
+    "gaming mode",
+    "gaming",
+    "i want to play",
+    "play a game",
+    "unload the ai",
+    "free the card"
+   ],
+   "path": [
+    "Header",
+    "Free up my PC"
+   ],
+   "purpose": "The AI leaves the graphics card and the memory, so a game or another program gets everything. KryoSuite and your chats stay. A message or the same button brings the AI back.",
+   "ui": {
+    "sel": "#gm-btn"
+   },
+   "undo": "Press the button again, or send a message."
+  }
+ ]
+}

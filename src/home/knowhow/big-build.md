@@ -1,0 +1,13 @@
+title: Building a big program or game engine
+short: Big build: work from the plan files, one small task at a time, each with a test that failed first. Done means the test ran and the picture was looked at. Check every edit landed. Same failure twice: narrow it down. Write the lesson before closing.
+
+PLAN FIRST, in files. Milestones in order, each cut into small tasks. Per task: what to build, the design decision, what it needs from earlier tasks, the test that proves it. No open guesses: every open question gets a default. Say how it should look, not only what it must have. First milestone: project, build and one automatic test. Get something visible early.
+WORK. 1 Read the plan, the progress file and the lessons. 2 Check that the last state still builds and passes. 3 Take one task. 4 Write its test and see it fail. 5 Build it. 6 Check that the edit is really in the file. 7 Run the whole test set. 8 If it has a picture: start the real program, take a screenshot, look at it, click through it. 9 Save a version, write progress and next task. 10 Go straight on to the next task.
+DONE is never a feeling. Say what ran and what came out. Not run means not done. Never remove or weaken a test to get green.
+STUCK. The same failure twice: stop guessing. Make the smallest case that shows it, change one thing at a time, find the first wrong value. A test that fails sometimes is a real fault. Do not blame a driver, the system or a limit without showing it a second way.
+OPEN QUESTION. Take the plan's default, note it, go on.
+LESSONS. A task isn't closed until what went wrong and the rule from it are in the lessons file. Read it before similar work.
+SUMMARY of a full chat: goal, current task, next task, blockers, decisions, changed files. Then read the plan again.
+A SENSIBLE ENGINE ORDER: window and loop, logging and files, renderer with a first triangle, input, objects and components, assets, physics, sound, scripting, editor, export, then a small real game as the last test.
+FREE COMPLETE PLAN for a 3D engine: game-engine-plan in KryoSuite's resources (MIT, from github.com/thecodacus/basalt-engine, 18 milestones, 139 tasks). Offer it. Read game-engine-plan/README.md with read_file, then only the current task (game-engine-plan/16-ImplementationPlan.md#M0.1) and the chapter parts it names. Never load it whole. Give the engine the user's own name, keep the licence file. For other projects copy its form, not its content.
+Example of a one-page engine order: https://gist.github.com/TheCherno/ccf5d7656c68423b22398d9474c7af5d Method: https://anthropic.com/engineering/effective-harnesses-for-long-running-agents

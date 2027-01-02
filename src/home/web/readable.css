@@ -1,0 +1,64 @@
+/* KryoSuite. Copyright (C) 2026-2027 KryoWare */
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/* readable.css (0.2.19): bigger text and stronger contrast, keyboard and screen reader. Goes with readable.js.
+   RULE: at the normal setting nothing here changes a single pixel. Every rule needs html.ks-strong (stronger contrast), html.ks-key (somebody is using the Tab key right now), a wish of Windows, or a piece of readable.js itself. */
+.ks-say{position:fixed;left:0;top:0;width:1px;height:1px;margin:0;overflow:hidden;color:transparent!important;background:none!important;white-space:nowrap;pointer-events:none} /* no clip-path here: with it the browser mixes the see-through gear of Magic 1 to 2 of 255 steps differently */
+#ks-skip{position:fixed;left:12px;top:-80px;z-index:400;padding:10px 18px;border-radius:12px;border:2px solid #000;background:#fff;color:#000;font:600 16px/1.4 "Segoe UI",system-ui,sans-serif;visibility:hidden}
+html.ks-key #ks-skip{visibility:visible} html.ks-key #ks-skip:focus{top:12px} body.magic #ks-skip,body.th-first #ks-skip,body.th-play #ks-skip{display:none}
+
+/* ---- the two choices in Settings ---- */
+.ks-read .ks-steps{display:flex;align-items:center;gap:8px} .ks-read .ks-steps output{min-width:3.6em;text-align:center;font-variant-numeric:tabular-nums}
+.ks-read .ks-steps button{min-height:40px;padding:0 16px} .ks-read .ks-steps button[aria-disabled=true]{opacity:.5}
+.mg-leave .ks-read .ks-steps button{background:var(--pane);color:var(--ink);border:1px solid var(--line);border-radius:min(var(--round),26px);font-size:17px}
+
+/* ---- with the keyboard: what has the focus is seen, and so is what usually needs the mouse to appear ---- */
+html.ks-key body :is(button,a,summary,select,input,textarea,[tabindex],video,audio):focus-visible{outline:3px solid var(--hot,var(--accent,var(--acc,#2f7de1)))!important;outline-offset:2px!important}
+html.ks-key body :is(#dialog-body,#input,.mg-input,#composer textarea):focus-visible{outline:0!important}
+html.ks-key body .mg-box:focus-within,html.ks-key body #composer:has(#input:focus-visible){outline:3px solid var(--hot,var(--accent,var(--acc,#2f7de1)))!important;outline-offset:2px}
+html.ks-key body .mg-box:has(button:focus-visible){outline:0!important}
+html.ks-key body.next label:has(input:is([type=checkbox],[type=radio]):focus-visible){outline:3px solid var(--hot,var(--accent,#2f7de1))!important;outline-offset:2px}
+html.ks-key :is(#chats,#projects) .item:focus-within :is(.x,.pj-add){width:auto!important;padding:0 4px!important;opacity:1!important;visibility:visible!important}
+html.ks-key body .msg:focus-within :is(.acts,.vo-magic){opacity:1!important} html.ks-key #gallery .gi:focus-within .gb{display:flex!important}
+
+/* ---- stronger contrast: plain grounds, full letters, clear edges. The shapes, fonts and the colour of each look stay ---- */
+html.ks-strong body.next{--rd-ink:#fff;--rd-soft:#eef2f8;--rd-line:#c3ccda;--rd-bg:#0a0d12;--rd-lift:#1a212c}
+html.ks-strong body.next.light:not([data-th]),html.ks-strong body.next[data-th=bubble]{--rd-ink:#000;--rd-soft:#1f2937;--rd-line:#4b5563;--rd-bg:#fff;--rd-lift:#eef1f5}
+html.ks-strong body.next[data-th=glass]{--rd-bg:#0c1033;--rd-lift:#1e2356} html.ks-strong body.next[data-th=cube]{--rd-bg:#120b45;--rd-lift:#241a72} html.ks-strong body.next[data-th=core]{--rd-bg:#050d02;--rd-lift:#14270c}
+html.ks-strong body.next[data-th=ripple]{--rd-bg:#3a1402;--rd-lift:#5a2205} html.ks-strong body.next[data-th=silk]{--rd-bg:#071a2e;--rd-lift:#123050}
+html.ks-strong body.next[data-th=abubble]{--rd-bg:#170919;--rd-lift:#36183c} html.ks-strong body.next[data-th=acube]{--rd-bg:#07051a;--rd-lift:#1f1850} html.ks-strong body.next[data-th=aripple]{--rd-bg:#080518;--rd-lift:#1a1d4a} html.ks-strong body.next[data-th=acyber]{--rd-bg:#070a1c;--rd-lift:#1b1e4c}
+html.ks-strong body.next.next.next.next{--ink:var(--rd-ink);--soft:var(--rd-soft);--fg:var(--rd-ink);--text:var(--rd-ink);--dim:var(--rd-soft);--line:var(--rd-line);--edge:var(--rd-line);--bg:var(--rd-bg);--bg2:var(--rd-bg);--bg3:var(--rd-lift);--card:var(--rd-bg);--card2:var(--rd-lift);--lift:var(--rd-lift);--pane:var(--rd-bg);--sheet:var(--rd-bg);--solid:var(--rd-bg);--code:var(--rd-bg);--fall:var(--rd-bg);--user:var(--rd-lift);--halo:none;--shade:none}
+html.ks-strong body:not(.next),html.ks-strong body:not(.next).light{--rd-ink:#fff;--rd-soft:#eef2f8;--rd-line:#c3ccda;--rd-bg:#0a0d12;--rd-lift:#1a212c;--fg:var(--rd-ink);--dim:var(--rd-soft);--line:var(--rd-line);--bg:var(--rd-bg);--bg2:var(--rd-bg);--bg3:var(--rd-lift);--code:var(--rd-bg);--user:var(--rd-lift)} html.ks-strong body:not(.next).light{--rd-ink:#000;--rd-soft:#1f2937;--rd-line:#4b5563;--rd-bg:#fff;--rd-lift:#eef1f5}
+html.ks-strong body:not(.next) :is(.dim,.meter,::placeholder){opacity:1!important}
+html.ks-strong body.next{background:var(--rd-bg)!important}
+html.ks-strong #th-bg{background:var(--rd-bg)} html.ks-strong body:not(.th-play) #th-bg canvas{opacity:0!important}
+html.ks-strong body :is(.mg-gear,.mg-calm,.mg-try,.mg-foot,.meter,.dim,.rad-k,kbd,.kc-hint,.kc-est,.sm-src,.ml-spill,.mg-new,.who,.acts,.vo-magic){opacity:1!important}
+html.ks-strong body ::placeholder{color:var(--rd-soft)!important;opacity:1!important}
+html.ks-strong body :is(button,select,input,textarea,summary,.kd-skin,.kd-pane,.modal>.box,.mg-box,#composer,.bubble,pre){text-shadow:none!important}
+html.ks-strong body :is(button:not(.sw,.mg-send,.mg-mic,.primary,.danger,.full-ctl,.kc-entry,.mg-new,.mg-try,.on),select,input:not([type=range],[type=checkbox],[type=radio]),textarea:not(.mg-input,#input)){border:1px solid var(--rd-line)!important}
+html.ks-strong body :is(.mg-box,#composer,.modal>.box,#view-pop,#ml-pop,#kmodels,#more-pop,.next-pop,.mg-leave){border:2px solid var(--rd-line)!important;background:var(--rd-bg)!important;backdrop-filter:none!important}
+html.ks-strong body :is(.kd-skin,#sidebar,.kd-pane,#panel){background-color:var(--rd-bg)!important;background-image:none!important}
+html.ks-strong body .md a{text-decoration:underline} html.ks-strong body .msg.user .bubble{background:var(--rd-lift)!important;color:var(--rd-ink)!important;border:1px solid var(--rd-line)!important}
+html.ks-strong body button.primary kbd{color:inherit!important;border-color:currentColor!important}
+html.ks-strong body :is(button.danger){color:#fff!important;background:#a30d18!important;border-color:var(--rd-line)!important}
+html.ks-strong body :is(button.primary,.mg-send,.modes button.on,.pill.on,.vp-presets button.on,#tabs button.on,.mg-stay):not(.danger){background:var(--rd-ink)!important;color:var(--rd-bg)!important;border:2px solid var(--rd-ink)!important;font-weight:600}
+html.ks-strong body :is(.health,.ps-idle,.ps-busy,.gst,#plain-status b,.tag){color:var(--rd-ink)!important}
+html.ks-strong body .full-ctl{background:#b0101c!important;color:#fff!important}
+html.ks-strong body :focus-visible{outline-width:4px!important}
+
+/* ---- Windows' own high contrast: the browser part takes Windows' colours; only what it can't know ---- */
+@media (forced-colors:active){#th-bg,#ks-glow{display:none!important} .sw{border:2px solid ButtonText!important} .sw::after{background:ButtonText!important} .sw[aria-checked=true]{background:Highlight!important;forced-color-adjust:none} .sw[aria-checked=true]::after{background:HighlightText!important}
+  :is(button.on,[aria-pressed=true],.item.on,.item.sel){outline:2px solid Highlight;outline-offset:-3px} :focus-visible{outline:3px solid Highlight!important}}
+/* ---- less motion in Windows: also for what has no rule of its own ---- */
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important;scroll-behavior:auto!important}}
+#ks-read-undo{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:100000;display:flex;align-items:center;gap:16px;padding:10px 12px 10px 20px;width:max-content;max-width:calc(100vw - 32px);box-sizing:border-box;border-radius:14px;background:var(--solid,var(--bg2));color:var(--ink,var(--fg));border:1px solid var(--line);box-shadow:0 10px 40px #0006;font-size:16px}
+#ks-read-undo button{font:inherit;font-weight:600;padding:6px 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg3);color:inherit;cursor:pointer}
+@media (max-height:480px){#ks-read-undo{padding:4px 5px 4px 12px;gap:10px;font-size:14px} #ks-read-undo button{padding:4px 12px}}
+/* ---- big text in a low window: the message box, Full control and Kill everything always stay on the screen. Only in another size (html.ks-in) ---- */
+@media (max-height:480px){html.ks-in body.magic #magic .mg-try{display:none} html.ks-in body.magic #magic .mg-hello{font-size:26px;line-height:1.2;margin:0 48px 6px;padding:0} html.ks-in body.magic #magic .mg-input{max-height:22vh}
+  html.ks-in body.next:not(.magic) :is(#top,#top>.ks-g,#chat-head){display:flex;margin-block:0} html.ks-in body.next:not(.magic) #top{flex-wrap:wrap!important;row-gap:4px} html.ks-in body.next:not(.magic) :is(#top>.ks-g,#chat-head){flex-wrap:nowrap!important} html.ks-in body.next:not(.magic) :is(#top>.ks-g,#chat-head)>*{flex:none!important;margin-block:0}
+  html.ks-in body.next:not(.magic) :is(#top>.ks-chat,#chat-head){overflow-x:auto;scrollbar-width:thin} html.ks-in body.next:not(.magic) #top>*{order:2} html.ks-in body.next:not(.magic) #top>#side-btn{order:0} html.ks-in body.next:not(.magic) #top>.ks-pc{order:1;flex:none!important} html.ks-in body.next:not(.magic) #top>.ks-chat{order:3;flex:1 1 100%!important;min-width:0} html.ks-in body.next:not(.magic) #top :is(.brand,#stats,#health){display:none!important} html.ks-in:not(.ks-waits) body.next:not(.magic) #top #statusrow{display:none!important} html.ks-in body.next:not(.magic) #top #statusrow{order:4}
+  html.ks-in body.next:not(.magic) #composer textarea{min-height:44px;max-height:22vh} html.ks-in body.next:not(.magic) #composer{margin:4px 8px 6px;padding-block:6px}}
+/* the model list: the facts beside it don't squeeze it to nothing when there is little room */
+@media (min-width:700px){html.ks-in body.next:not(.magic) #top #harness{max-width:180px}}   /* the wide letters of Undertow: "KryoSuite agent" lost its last one */
+@media (max-height:480px){html.ks-in body.next:not(.magic) #top>.ks-chat select{width:auto!important;min-width:120px;max-width:200px}}
+@media (max-width:920px){html.ks-in #kmodels .km-list{flex:1 1 auto;min-height:0} html.ks-in #kmodels .km-card{flex:0 1 auto;min-height:0;max-height:38%;overflow:auto}}

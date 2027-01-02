@@ -1,0 +1,4 @@
+{
+ "about": "The page at GitHub where KryoSuite looks for a newer version. project: owner/name, empty = it never looks. Whoever builds an own version puts the own page in.",
+ "project": "KryoSuite/KryoSuite"
+}
